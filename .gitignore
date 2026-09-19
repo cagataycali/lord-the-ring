@@ -5,3 +5,7 @@ apk/*.apk
 apk/jadx/
 evidence/*.tmp
 captures/*.tmp
+captures/*.opus
+captures/*.wav
+captures/*.mp3
+evidence/audio.jsonl

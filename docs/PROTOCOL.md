@@ -178,3 +178,34 @@ observed ring 2 advertising as **`JY-Y3-011A`** (73:01:06:00:01:1A). Facts now [
 - LIVE proof of the on-finger rows (§7b last bullet) — needs a ring worn for ~10 min near the Mac mini.
 - cmd 9 payload; exact `vibrateLED` modes (owner to confirm buzz); which byte in cmd 2 is which; svc 0xFF12 purpose.
 - Chipset detail (DA14531 vs DA14585) — SUOTA version char read returned empty; ask the ring for 0x2A50 only.
+
+## 7c. Audio path — LIVE PROVEN 2026-09-19 (ring 2 JY-Y3-011A, on charger)
+
+| step | wire | result |
+|---|---|---|
+| `2F 00 00` queryAudioState | ← `2F 00 00` | idle; `3D` → `00 00` files |
+| `30 01` controlAudioMode(1 = online) | ← `30 01 00` ack, then `2F` → **`40 00`** for the whole window | **no 0x32/0x33 frames on the charger** — but the ring started an **offline recording to flash** at that instant (state 0x40 = hr7 `Z`; sa0 maps 64 → `onOfflineRecordingCompleted`) |
+| `30 00` stop | ← `30 00 00` | recording continued on-ring (see below), file count → 1 |
+| `40` stopOfflineRecordTransfer · 1 s · `34` getOfflineAudioData | ← **1522 × `34` packets**, header total=1522 index=1..1522, 486-B payload each | 18 264 Opus frames = **6 min 05 s**; then ring pushes **`36 01 00`** (upload completed, remaining=1) |
+| `36 01 00` (echo the ring's number, like LoraFit `clearOfflineAudioData(remaining)`) | `3D` → `00 00` | file deleted |
+
+**Audio packet payload (all 3 audio cmds):** `u32 LE seconds | u16 0000 | 12 × 40 B Opus`. The u32 is the ring clock
+(local-epoch, same base as cmd 1) **at recording start, then +1 per packet** — a sequence counter seeded with the start
+time, not a per-packet timestamp (1522 packets = 240 ms of audio each, counter advanced 1522). First packet of the
+capture read `1789818700` = 11:51:40 local = the second my `30 01` was written. Opus TOC byte is `0xB8` on every frame
+(CELT fullband, 20 ms, mono) — libopus decodes it; ffmpeg accepts our Ogg wrap (`ring.audio.write_ogg_opus`).
+Content check: -31.6 dBFS mean, clicks + a harmonic burst around 100 s → the mic IS live in the charger cradle.
+So: **"mic gated by charging" is wrong**; what is gated is *streaming* — on the charger mode 1 falls back to on-ring recording.
+Open: how long the on-ring recording ran (6 min for an 8-s request → probably until the 0x2F poll/idle-close or a fixed cap; retest worn).
+
+Driver: `ring-cli audio-state | audio-record --seconds N | audio-pull --out memo.opus` (+ .wav via ffmpeg). Audio
+cmds 0x32/0x33/0x34 bypass the transport's multi-packet reassembly (each packet has its own header; `PASSTHROUGH_CMDS`).
+
+## 7d. GOTCHA — macOS pairs the ring as a "Mouse" and hides it from every other central
+
+The ring advertises HID 0x1812 and reports PnP ID VID 0x05AC / PID 0x0220 (Apple!). After a session from the Mac
+(most likely the encrypted BAS 0x2A19 read), **bluetoothd bonded both rings** (`system_profiler`: *Connected*, Minor
+Type *Mouse*) and auto-reconnected them the moment they advertised → they vanished from `ring-cli scan`, from the Pixel
+and from LoraFit for ~15 min until noticed. `blueutil --unpair/--disconnect` silently no-op on LE bonds; fix = System
+Settings → Bluetooth → ⓘ → **Forget This Device** (both). `ring-cli info` no longer reads BAS unless `--bas`. Check with
+`blueutil --paired | grep -iE 'JY|SR116'` (must be empty) whenever a ring "disappears".

@@ -69,16 +69,56 @@ def gatt(address: str = ADDR, evidence: str = EVID):
 
 
 @app.command()
-def info(address: str = ADDR, evidence: str = EVID):
+def info(address: str = ADDR, evidence: str = EVID, bas: bool = typer.Option(False, help="also read GATT Battery Service 0x2A19 (may trigger a macOS pairing → the ring becomes a bonded 'Mouse' and stops advertising for everyone else)")):
     """Device info + features + battery (JY cmds 37/55/6 + BAS 2A19)."""
     async def go():
         r = await _connect(address, evidence)
         try:
             _out(dict(device_info=await C.get_device_info(r), features=await C.get_features(r),
-                      battery=await C.get_battery(r), bas_percent=await r.read_battery_bas()))
+                      battery=await C.get_battery(r), bas_percent=(await r.read_battery_bas()) if bas else None))
         finally:
             await r.__aexit__(None, None, None)
     _run(go())
+
+
+@app.command("audio-state")
+def audio_state_cmd(address: str = ADDR, evidence: str = EVID):
+    """0x2F queryAudioState + 0x3D offline file count."""
+    from . import audio
+    async def go():
+        r = await _connect(address, evidence)
+        try:
+            return {"state": await audio.query_state(r), "offline_files": await audio.file_count(r)}
+        finally:
+            await r.__aexit__(None, None, None)
+    _out(_run(go()))
+
+
+@app.command("audio-pull")
+def audio_pull(out: str = "captures/memo.opus", address: str = ADDR, evidence: str = EVID, no_clear: bool = False,
+               max_s: float = 300.0):
+    """Download the on-ring voice memo(s): 0x40 → 0x34 stream → .opus (+ .wav via ffmpeg) → 0x36 clear."""
+    from . import audio
+    async def go():
+        r = await _connect(address, evidence)
+        try:
+            return await audio.pull_offline(r, out, clear=not no_clear, max_s=max_s)
+        finally:
+            await r.__aexit__(None, None, None)
+    _out(_run(go()))
+
+
+@app.command("audio-record")
+def audio_record(seconds: float = 10.0, out: str = "captures/live.opus", mode: int = 1, address: str = ADDR, evidence: str = EVID):
+    """Phone-style live recording: 0x30 controlAudioMode(mode) → 0x32/0x33 frames → .opus/.wav → 0x30 stop."""
+    from . import audio
+    async def go():
+        r = await _connect(address, evidence)
+        try:
+            return await audio.record_online(r, seconds, out, mode=mode)
+        finally:
+            await r.__aexit__(None, None, None)
+    _out(_run(go()))
 
 
 @app.command()

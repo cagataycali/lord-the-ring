@@ -73,3 +73,24 @@ def test_bridge_step_delta_and_battery():
     assert sorted((s["metric"], s["value"]) for s in b.pending) == [("calories", 1), ("distance", 20), ("steps", 30)]
     b.on_frame(codec.Frame(6, b"\x5b\x01"), {"battery_percent": 91, "charging": 1})
     assert [s["metric"] for s in b.pending[-2:]] == ["battery", "charging"]
+
+
+def test_audio_payload_and_ogg_roundtrip(tmp_path):
+    import shutil, subprocess
+    from ring import audio
+    # a real 20 ms 16 kHz mono Opus silence-ish frame is not needed for muxing: build frames with ffmpeg if present
+    ff = shutil.which("ffmpeg")
+    frames = [bytes([0xF8, 0xFF, 0xFE] + [0] * 37)] * 50  # 0xF8 TOC = SILK NB 20 ms mono; padded to 40 B like the ring
+    fr = codec.Frame(0x34, (1234567).to_bytes(6, "little") + b"".join(frames[:3]) + b"\x01\x02", idx=2, total=9)
+    pk = audio.parse_audio_payload(fr)
+    assert (pk.ts_ms, len(pk.frames), pk.remainder, pk.index, pk.total) == (1234567, 3, b"\x01\x02", 2, 9)
+    out = tmp_path / "m.opus"
+    n = audio.write_ogg_opus(str(out), frames, {"TITLE": "t"})
+    assert n == out.stat().st_size and out.read_bytes().startswith(b"OggS")
+    if ff:
+        p = subprocess.run([shutil.which("ffprobe"), "-v", "error", "-show_entries", "stream=codec_name,sample_rate,channels:format=duration",
+                            "-of", "csv=p=0", str(out)], capture_output=True, text=True)
+        assert p.stdout.startswith("opus,48000,1") and "1.000000" in p.stdout, p.stdout + p.stderr  # decoder rate is always 48k; 50×20 ms = 1.000 s
+        wav = audio.to_wav(str(out))
+        assert wav and (tmp_path / "m.wav").stat().st_size > 16000 * 2 * 0.9  # ~1 s of 16-bit mono
+    assert audio.audio_state_bits(0x50)["offline_done_sync_pending"] and audio.audio_state_bits(0x01)["online_recording"]

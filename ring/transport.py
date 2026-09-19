@@ -15,6 +15,7 @@ from bleak import BleakClient, BleakScanner
 from . import codec
 
 SVC = "000056ff-0000-1000-8000-00805f9b34fb"
+PASSTHROUGH_CMDS = {0x32, 0x33, 0x34}  # online/offline Opus packet streams
 CH_WRITE = "000033f3-0000-1000-8000-00805f9b34fb"
 CH_NOTIFY = "000033f4-0000-1000-8000-00805f9b34fb"
 CH_BATTERY = "00002a19-0000-1000-8000-00805f9b34fb"
@@ -87,7 +88,12 @@ class Ring:
         self._hb_task: asyncio.Task | None = None
 
     async def __aenter__(self):
-        self.client = BleakClient(self.address, timeout=20.0)
+        # The ring stops advertising for up to ~40 s after a disconnect; scan for it first instead of failing fast.
+        hit = await find_ring(45.0, address=self.address)
+        target = hit[0] if hit else self.address
+        if hit is None:
+            self.ev.log(kind="scan_miss", address=self.address)
+        self.client = BleakClient(target, timeout=20.0)
         await self.client.connect()
         self.ev.log(kind="connect", address=self.address, mtu=getattr(self.client, "mtu_size", None))
         await self.client.start_notify(CH_NOTIFY, self._on_notify)
@@ -147,6 +153,14 @@ class Ring:
         except ValueError as e:
             hl = codec.parse_headerless(b)
             self.ev.log(kind="rx_headerless" if hl else "rx_unparsed", hex=b.hex(), decoded=hl, error=None if hl else str(e))
+            return
+        if fr.cmd in PASSTHROUGH_CMDS:  # audio streams: every packet has its own ts header — never glue them
+            decoded = {"audio": True, "idx": fr.idx, "total": fr.total, "bytes": len(fr.payload)}
+            self.ev.log(kind="audio", cmd=fr.cmd, idx=fr.idx, total=fr.total, payload_hex=fr.payload.hex())
+            if self.verbose and (fr.idx == 1 or fr.idx == fr.total or fr.idx % 50 == 0):
+                print(f"<- cmd {fr.cmd:3d} audio pkt {fr.idx}/{fr.total} {len(fr.payload)} B")
+            for fn in self.listeners:
+                fn(fr, decoded)
             return
         parts = self._parts.setdefault(fr.cmd, [])
         parts.append(fr)
