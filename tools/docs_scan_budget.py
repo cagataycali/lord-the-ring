@@ -132,7 +132,7 @@ def landing_words(template: str) -> int:
         return 0
     src = tpl.read_text(encoding="utf-8")
     blocks = [m for m in _LANDING_BLOCK.findall(src) if m.strip()] or [src]
-    text = re.sub(r"<(style|script).*?</\1>", " ", "\n".join(blocks), flags=re.S)
+    text = re.sub(r"<(style|script|pre).*?</\1>", " ", "\n".join(blocks), flags=re.S)  # code is not prose
     text = _TAG.sub(" ", _JINJA.sub(" ", text))
     return len(_WORD.findall(text))
 

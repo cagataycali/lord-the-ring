@@ -1,4 +1,5 @@
 {#- home.html — the landing. Extends main.html; Material's header/tabs/search/drawer stay. -#}
+{#- Budget: this page's visible prose is counted by tools/docs_scan_budget.py like any other (≤ 750 words). -#}
 {% extends "main.html" %}
 
 {% block hero %}
@@ -6,12 +7,13 @@
 
   <section class="l-hero">
     <div class="l-copy">
-      <p class="l-kicker">SR116 · JY-Y3 · LoraFit rings</p>
+      <p class="l-kicker">SR116 · JY-Y3 · LoraFit rings — reverse engineered</p>
       <h1 class="l-h1">A $30 AI ring, freed.</h1>
-      <p>A heart-rate sensor, a microphone and a radio on your finger — and a vendor app in between. This is the ring's protocol, proven byte for byte, and a driver that makes <a href="https://tiny.technology">tiny</a> the app instead.</p>
+      <p>A heart-rate sensor, a microphone and a radio on your finger, with a vendor app in between. This is the ring's protocol proven byte for byte, a driver, and <a href="https://tiny.technology">tiny</a> as the app instead. Every page here reads in under three minutes.</p>
       <p>
-        <a class="l-btn l-btn--primary" href="{{ 'getting-started/' | url }}">Get started</a>
-        <a class="l-btn" href="{{ 'protocol/' | url }}">Read the protocol</a>
+        <a class="l-btn l-btn--primary" href="{{ 'three-minutes/' | url }}">Understand it in 3 minutes</a>
+        <a class="l-btn" href="{{ 'getting-started/' | url }}">Use it</a>
+        <a class="l-btn" href="{{ 'protocol/' | url }}">Protocol</a>
       </p>
       <p class="l-fine">Python 3.11+, any BLE adapter. <code>pip install git+https://github.com/cagataycali/lord-the-ring && ring-cli scan</code></p>
     </div>
@@ -26,63 +28,50 @@
     </div>
   </section>
 
+  <section class="l-strip">
+    <div class="l-facts l-facts--strip">
+      <div class="l-fact"><b>1 day</b><span>APK read → live capture → driver, 2026-09-19</span></div>
+      <div class="l-fact"><b>28</b><span>commands proven live, every one with a JSONL line</span></div>
+      <div class="l-fact"><b>21</b><span><code>ring-cli</code> verbs, bridge and Python API</span></div>
+      <div class="l-fact"><b>0 keys</b><span>no auth, no checksum — the ring trusts anyone in range</span></div>
+    </div>
+  </section>
+
   <section>
-    <h2>Three things it does. All yours now.</h2>
+    <h2>Pick your door.</h2>
     <div class="l-pillars">
-      <div class="l-pillar">
-        <h3>Vitals</h3>
-        <p>Heart rate every five seconds while worn, SpO₂, skin temperature, steps, sleep buckets — pulled per day, posted to your health timeline.</p>
-        <code class="l-cmd">ring-cli hr --seconds 30 · ring-cli sync --days 2</code>
-      </div>
-      <div class="l-pillar">
-        <h3>Memos</h3>
-        <p>Tap the ring four times and talk. The Opus frames on its flash come off as a file, land in your inbox and get transcribed — by your agent, not theirs.</p>
-        <code class="l-cmd">ring-cli audio-pull → memo.opus + memo.wav</code>
-      </div>
-      <div class="l-pillar">
-        <h3>Voice</h3>
-        <p>The same microphone streams live, 16 kHz mono, 40-byte frames — the raw material for a voice agent that answers on your phone.</p>
-        <code class="l-cmd">ring-cli audio-record --seconds 10</code>
-      </div>
+      <a class="l-pillar l-door" href="{{ 'getting-started/' | url }}">
+        <h3>I have the ring →</h3>
+        <p>Install, scan, read battery and heart rate, pull a voice memo, run the bridge. Ten minutes, one Mac or Pi.</p>
+        <code class="l-cmd">ring-cli battery · hr · audio-pull · bridge</code>
+      </a>
+      <a class="l-pillar l-door" href="{{ 'protocol/' | url }}">
+        <h3>I want the protocol →</h3>
+        <p>One service, a ten-byte header, the commands, the audio path, and how each fact was proven — APK, capture, live.</p>
+        <code class="l-cmd">FE FC | cmd | total | index | len | payload</code>
+      </a>
+      <a class="l-pillar l-door" href="{{ 'tiny/' | url }}">
+        <h3>I want it in tiny →</h3>
+        <p>Your phone is the gateway, your account the store, your agent the app: vitals, memos that become messages, "find my ring".</p>
+        <code class="l-cmd">ring → phone → /api/health → your agent</code>
+      </a>
     </div>
   </section>
 
   <section class="l-split">
-    <div>
-      <h2>The protocol, in one screen.</h2>
-      <p>One service, two characteristics, a ten-byte header. No checksum, no authentication — every claim tagged with where it was proven.</p>
-      <div class="l-facts">
-        <div class="l-fact"><b>56FF</b><span>GATT service · write 33F3 · notify 33F4</span></div>
-        <div class="l-fact"><b>40+</b><span>commands mapped, 30 proven live</span></div>
-        <div class="l-fact"><b>512</b><span>byte MTU, packets never glued for audio</span></div>
-        <div class="l-fact"><b>0 keys</b><span>the ring trusts anyone in range</span></div>
-      </div>
-    </div>
-    <pre>FE FC | cmd u16 | total u16 | index u16 | len u16 | payload
-
-→ 01  ts6 00            set time
-← 01  ea07 09 13 0b 1b 33   2026-09-19 11:27:51
-→ 07                    open heart rate
+    <pre>→ 07                    open heart rate
 ← 0B  ts6 55            85 bpm
 ← 0B  ts6 56            86 bpm
 ← 11                    session ended
+
 → 3D  ← 3D 01 00        one memo waiting
 → 40 · 34               pull it
 ← 34 × 1522             6 min 05 s of Opus
 ← 36 01 00  → 36 01 00  delete it</pre>
-  </section>
-
-  <section class="l-split">
-    <pre>ring ──BLE──▶ phone (tiny iOS / Android)
-              or ring-cli bridge on a Mac
-         ──HTTPS──▶ tiny worker
-                    /api/health/ingest
-                    /api/health/media
-         ──▶ your agent · your inbox · /health</pre>
     <div>
-      <h2>tiny is the app.</h2>
-      <p>The ring holds one Bluetooth link. In daily use that is the tiny app on your phone; this driver is the reference, the capture toolkit and a bridge for a desk machine. Same contract either way.</p>
-      <p class="l-cta--center" style="text-align:left"><a class="l-btn" href="{{ 'tiny/' | url }}">How the tiny side works</a></p>
+      <h2>Proven, not guessed.</h2>
+      <p>Three sources had to agree before a row went ✅: the decompiled app, an HCI capture of that app talking to a ring, and our own client's answers in <code>evidence/*.jsonl</code>. Where they disagreed, the bytes won — the header field order was wrong until a 1522-packet audio stream settled it.</p>
+      <p><a class="l-btn" href="{{ 'reverse-engineering/' | url }}">How it was done</a> <a class="l-btn" href="{{ 'tiny/takeover/' | url }}">What tiny does instead of LoraFit</a></p>
     </div>
   </section>
 
