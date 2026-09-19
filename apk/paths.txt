@@ -1,0 +1,3 @@
+package:/data/app/~~r3TW3EhzBsnlppg1BHQ_mw==/com.wq.lorafit-wrGbKIRZXVKh3dE6-KfJvw==/base.apk
+package:/data/app/~~r3TW3EhzBsnlppg1BHQ_mw==/com.wq.lorafit-wrGbKIRZXVKh3dE6-KfJvw==/split_config.arm64_v8a.apk
+package:/data/app/~~r3TW3EhzBsnlppg1BHQ_mw==/com.wq.lorafit-wrGbKIRZXVKh3dE6-KfJvw==/split_config.xxhdpi.apk
