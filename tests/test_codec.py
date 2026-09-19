@@ -114,3 +114,15 @@ def test_bridge_debounces_battery_and_skips_cradle_sleep():
     b.on_frame(fr, dict(battery_percent=99, charging=1))
     assert sum(s["metric"] == "battery" for s in b.pending) == 2
     assert b.stats["charging"] is True
+
+
+def test_ogg_helpers_read_ring_ts_and_duration():
+    from ring import export, audio
+    import struct
+    # minimal fake: OpusHead with pre_skip 312, a comment page carrying RING_TS_MS, last page granule 48000*10+312
+    head = b"OggS" + b"\x00" * 2 + struct.pack("<q", 0) + b"\x00" * 12 + b"OpusHead" + struct.pack("<BBHIhB", 1, 1, 312, 48000, 0, 0)
+    tags = b"OggS" + b"\x00" * 2 + struct.pack("<q", 0) + b"\x00" * 12 + b"OpusTags" + b"RING_TS_MS=1789818700000"
+    last = b"OggS" + b"\x00" * 2 + struct.pack("<q", 48000 * 10 + 312) + b"\x00" * 12
+    data = head + tags + last
+    assert export._ring_ts_from_ogg(data) == 1789818700.0
+    assert export._ogg_duration_s(data) == 10.0

@@ -113,6 +113,13 @@ def audio_pull(out: str = "captures/memo.opus", address: str = ADDR, evidence: s
     _out(_run(go()))
 
 
+@app.command("audio-post")
+def audio_post(path: str, name: str = "JY-Y3-011A", ble_address: str = "73:01:06:00:01:1A"):
+    """POST an already-pulled .opus memo to tiny (/api/health/media). Idempotent server-side (sha256)."""
+    from . import export as X
+    _out(X.post_media(path, {"name": name, "ble_address": ble_address}))
+
+
 @app.command("audio-record")
 def audio_record(seconds: float = 10.0, out: str = "captures/live.opus", mode: int = 1, address: str = ADDR, evidence: str = EVID):
     """Phone-style live recording: 0x30 controlAudioMode(mode) → 0x32/0x33 frames → .opus/.wav → 0x30 stop."""

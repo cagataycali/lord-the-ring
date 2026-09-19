@@ -85,6 +85,37 @@ class Bridge:
         elif cmd == 68 and "name" in d:
             self.device["name"] = d["name"]
 
+    # ---- voice memos -------------------------------------------------------------------------------------
+    MEMO_DIR = "~/.tiny/ring/private/memos"
+
+    async def sync_memos(self, r: Ring) -> None:
+        """If the ring holds recorded memos: pull them (0x40 → 0x34 stream) into MEMO_DIR, POST to /api/health/media,
+        and let the ring delete its copy (the file on disk is the durable copy; unposted files are retried next sync)."""
+        from pathlib import Path
+        from . import audio
+        d = Path(self.MEMO_DIR).expanduser()
+        d.mkdir(parents=True, exist_ok=True)
+        try:
+            n = await audio.file_count(r)
+        except Exception as e:  # noqa: BLE001
+            _log(f"memo count failed: {e}")
+            return
+        if n:
+            out = d / f"memo-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.opus"
+            res = await audio.pull_offline(r, str(out), clear=True)
+            _log(f"memo pulled: files={n} frames={res.get('frames')} bytes={res.get('opus_bytes')} → {out.name}"
+                 f" (ring now {res.get('file_count_after_clear')})")
+            self.stats["memos"] = self.stats.get("memos", 0) + (1 if res.get("opus_bytes") else 0)
+        for f in sorted(d.glob("memo-*.opus")):  # post everything not yet posted (idempotent server-side by sha256)
+            if f.with_suffix(".posted.json").exists() or not self.post:
+                continue
+            res = await asyncio.to_thread(X.post_media, str(f), self.device)
+            if res.get("ok"):
+                f.with_suffix(".posted.json").write_text(json.dumps(res))
+                _log(f"memo posted: {f.name} → {res.get('id')} dup={res.get('duplicate')} inbox={res.get('inbox_id')}")
+            else:
+                _log(f"memo post failed ({res.get('status') or res.get('error')}): {f.name} — kept for retry")
+
     # ---- history -----------------------------------------------------------------------------------------
     async def sync_history(self, r: Ring) -> None:
         for day in range(self.days):
@@ -137,6 +168,7 @@ class Bridge:
             hs = await C.handshake(r, auto_hr=True, interval_min=self.auto_hr_min, heartbeat=True)
             _log(f"handshake ok: {self.device.get('name')} fw={self.device.get('firmware')} battery={self.stats['battery']}")
             await self.sync_history(r)
+            await self.sync_memos(r)
             await r.send(Cmd.OPEN_HR, reply=-1)  # live HR while worn (LoraFit does this when the HR screen is open)
             last_flush = last_sync = time.monotonic()
             while r.client and r.client.is_connected and not self._stop.is_set():
@@ -148,6 +180,7 @@ class Bridge:
                     await C.get_steps(r)
                     await C.get_battery(r)
                     await self.sync_history(r)
+                    await self.sync_memos(r)
                     last_sync = time.monotonic()
             await self.flush()
 

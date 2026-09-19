@@ -162,3 +162,68 @@ def flush_fallback(device_default: dict[str, Any] | None = None) -> dict[str, An
     if res.get("ok"):
         FALLBACK.unlink()
     return res
+
+
+MEDIA_URL = os.environ.get("TINY_HEALTH_MEDIA", "https://tiny.technology/api/health/media")
+
+
+def post_media(path: str, device: dict[str, Any], *, started_at: float | None = None, duration_s: float | None = None,
+               url: str = MEDIA_URL, timeout: float = 60) -> dict[str, Any]:
+    """POST one Ogg Opus voice memo to /api/health/media (lane H door, 16:40Z). 201 new · 200 duplicate (sha256) · 413 > 8 MB.
+    started_at defaults to the file's RING_TS_MS Ogg comment, else its mtime."""
+    import base64
+    p = Path(path)
+    data = p.read_bytes()
+    if len(data) > 8 * 1024 * 1024:
+        return {"ok": False, "status": 413, "error": f"{len(data)} bytes > 8 MB door limit — split the memo first"}
+    if started_at is None:
+        started_at = _ring_ts_from_ogg(data) or p.stat().st_mtime
+    if duration_s is None:
+        duration_s = _ogg_duration_s(data)
+    creds = _device_creds()
+    body: dict[str, Any] = dict(device={"kind": "sr116", "hw": "HR3918", **device}, kind="audio_note", started_at=iso(started_at),
+                                mime="audio/ogg", data_base64=base64.b64encode(data).decode())
+    if duration_s:
+        body["duration_s"] = round(duration_s, 1)
+    if creds:
+        body.update(deviceId=creds[0], token=creds[1])
+    try:
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                     headers={"content-type": "application/json", "user-agent": "tiny-ring-driver/0.1 (+lord-the-ring)"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return {"http": resp.status, **json.loads(resp.read().decode() or "{}")}
+    except urllib.error.HTTPError as e:
+        try:
+            err = json.loads(e.read().decode())
+        except Exception:  # noqa: BLE001
+            err = {}
+        return {"ok": False, "status": e.code, **err}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "error": str(e)}
+
+
+def _ring_ts_from_ogg(data: bytes) -> float | None:
+    i = data.find(b"RING_TS_MS=")
+    if i < 0:
+        return None
+    j = i + len(b"RING_TS_MS=")
+    k = j
+    while k < len(data) and data[k:k + 1].isdigit():
+        k += 1
+    try:
+        ms = int(data[j:k])
+    except ValueError:
+        return None
+    return ms / 1000.0 if ms > 10_000_000_000 else float(ms)  # ring stamps ms since epoch; tolerate seconds
+
+
+def _ogg_duration_s(data: bytes) -> float | None:
+    """Last Ogg page granule position / 48000 (Opus granules are always 48 kHz), minus pre-skip."""
+    import struct as _s
+    last = data.rfind(b"OggS")
+    if last < 0 or last + 14 > len(data):
+        return None
+    granule = _s.unpack_from("<q", data, last + 6)[0]
+    head = data.find(b"OpusHead")
+    pre_skip = _s.unpack_from("<H", data, head + 10)[0] if head >= 0 else 0
+    return max(granule - pre_skip, 0) / 48000.0
