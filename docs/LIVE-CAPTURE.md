@@ -84,3 +84,10 @@ Ring on charger the whole time (matters: sensors refuse). Firmware shown by the 
 Not captured: on-ring 4-tap recording (needs a human to tap the ring; owner notified 15:42Z, no answer in 3 min) — that is
 the only remaining LoraFit-side proof for the Opus path (0x3D count>0 → 0x40/0x34 transfer → 0x36).
 Tool: `tools/capture.sh start|mark|stop` (btsnoop socket reader + action markers).
+
+### 0x19 confirmed in the APK (hr7.java = JiangYunRingDevice, onDataReceived)
+`case 23` (0x17) → log "open/close SpO2 reply"; `case 24` (0x18) → `getBloodOxygenOnce(true, ts, y,m,d,h,mi,s, spo2)` (map keys
+`timestamp`, `spo2`); **`case 25` (0x19) → log "device reply 0019, SpO2 test" → `setBloodStatus(false)`** = measurement ended
+without a value (ring not worn / on charger). HR path: 7 open-HR echo, 8 close-HR echo, 11 (0x0B) live `{timestamp, heartRate}`
+→ `getHeartRateOnce(...)`; 10 (0x0A) is a multi-sport status `{current_sport_id, pause_status}`, 27 (0x1B) a sport summary.
+There is no HR "fail" op — the ring simply sends no 0x0B frames when not worn (client must time out).
