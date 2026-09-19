@@ -96,6 +96,10 @@ class Bridge:
         d = Path(self.MEMO_DIR).expanduser()
         d.mkdir(parents=True, exist_ok=True)
         try:
+            st = await audio.query_state(r)
+            if st.get("offline_recording") or st.get("online_recording") or st.get("ai_dialog"):
+                _log(f"memo sync skipped: recording in progress (audio_state=0x{st.get('state', 0):02x})")
+                return
             n = await audio.file_count(r)
         except Exception as e:  # noqa: BLE001
             _log(f"memo count failed: {e}")
@@ -173,6 +177,10 @@ class Bridge:
             last_flush = last_sync = time.monotonic()
             while r.client and r.client.is_connected and not self._stop.is_set():
                 await asyncio.sleep(1.0)
+                if self.paused():
+                    await self.flush()
+                    _log("pause file present → releasing the ring (rm ~/.tiny/ring/pause to resume)")
+                    return
                 if len(self.pending) >= 50 or time.monotonic() - last_flush >= self.flush_s:
                     await self.flush()
                     last_flush = time.monotonic()
@@ -184,9 +192,19 @@ class Bridge:
                     last_sync = time.monotonic()
             await self.flush()
 
+    PAUSE_FILE = "~/.tiny/ring/pause"
+
+    def paused(self) -> bool:
+        """Another agent wants the ring: `touch ~/.tiny/ring/pause` → bridge disconnects within ~1 s and waits; `rm` → reconnects."""
+        from pathlib import Path
+        return Path(self.PAUSE_FILE).expanduser().exists()
+
     async def run(self) -> None:
         backoff = 5.0
         while not self._stop.is_set():
+            if self.paused():
+                await asyncio.sleep(2.0)
+                continue
             try:
                 await self.session()
                 backoff = 5.0
