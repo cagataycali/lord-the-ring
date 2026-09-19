@@ -65,3 +65,17 @@ Status: ✅ done · 🟡 partial · ❌ missing · 📄 documented only (never i
 Lane dir `~/.tiny/ring-takeover-20260919/` (STATUS.md, JOURNAL.md, INBOX.md). Sibling lane H (`~/tinyai-id-health`,
 INBOX-H.md) owns iOS `RingGateway.swift` multi-ring build 102 — takeover lane works worker/web/agent + the memo/realtime
 port spec until H posts "BUILD 102 BOTH RINGS", then takes the gateway.
+
+## Design note — row 23, ring as a fleet endpoint (not built)
+
+The fleet registry (`devices`, migration 0013) is token-bearing and `kind ∈ daemon|browser|cli|endpoint`; `use_device invoke`
+on an endpoint POSTs a prompt to the device's own URL. A ring has neither a token nor a URL — it is reachable only through
+the phone that holds the BLE link, and that phone already IS a fleet device. Proposal, deferred until the owner asks:
+- keep rings in `health_devices` (source of truth) and **project** them into `/api/devices` as `kind:"ring"` rows
+  (`id: hd_…`, `name: label`, `capabilities: ["find","battery","status","measure_hr","measure_spo2","set_auto_hr","sync","memo_pull"]`,
+  `last_seen: health_devices.last_seen`, `via: fleet_device_id`) — read-only, no token, never revocable/rotatable;
+- `use_device invoke` on a `ring` row = `ring_command` (cmd + args parsed from the prompt by the caller's agent), result
+  returned as the command's result; presence dot = last_seen < 15 min.
+Cost: worker devices.ts projection + web /devices + iOS/Android device lists render a fourth kind → touches the devices UI
+lanes, so it needs a charter of its own. Everything an agent needs today is already there via `ring_command` +
+`health_devices`.
