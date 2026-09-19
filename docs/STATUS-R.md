@@ -1,37 +1,33 @@
-# STATUS-R — Lane R (ring protocol + driver) — iteration 1 · 2026-09-19 ~15:25Z
+# STATUS-R — Lane R (ring protocol + driver) — iteration 2 · 2026-09-19 ~15:50Z
 
-Repo: github.com/cagataycali/lord-the-ring (private) · worktree ~/lord-the-ring-lane · head see `git log`.
+Repo: github.com/cagataycali/lord-the-ring main @ c08e9b0 · worktree ~/lord-the-ring-lane · 7 unit tests green.
 
-## Proven (from APK — not yet on the metal)
-- Family identified: **"JiangYun (JY) ring"**, vendor SDK `com.watchfun.bleManager` (class JiangYunRingDevice /
-  BLEProtocolManager, log tag "JY RING"). NOT Colmi/QRing/YC/DaFit. Chip-agnostic plain GATT.
-- GATT: service **0x56FF**, write **0x33F3**, notify **0x33F4**, + standard BAS 0x180F/0x2A19.
-- Frame: `FE FC | cmd u16 | idx u16 | total u16 | len u16 | payload` LE, **no checksum**. Timestamps = 6-byte LE
-  local-time seconds.
-- 40+ commands mapped with payload layouts (docs/PROTOCOL.md §4): time, user, battery, live HR (7 → cmd-11 stream
-  `ts6+bpm`, verified against the APK's own test vector = 95 bpm), SpO2 (23→24), temperature (20→21, /100 °C),
-  steps now (29), step history (33, 16-B items), sleep (34, 8-B items quality+motion), health records (36, 14-B
-  items HR/SpO2/temp), device info (37: fw, MAC, mfr 0x22EB, model), features (55), alarms (65/69), vibrate/find
-  (4), button events (40), unbind (67), multi-sport realtime (27), offline Opus audio (52/61/63/64/47/48/49).
-- BP/HRV: request cmd 15 exists but the APK has **no parser branch** for a reply → likely unsupported on SR116.
-- Advertising manufacturer data (huahen layer): cid 0x22EB, pid, state, MAC XOR 0xAD — codec implemented.
+## PROVEN LIVE (ring 1 SR116-088D from the Mac mini via bleak; evidence/*.jsonl in repo, PROTOCOL.md §7b)
+- GATT: svc 56FF (33F3 write h22 / 33F4 notify h24), BAS, PnP, **Dialog/Renesas DA145xx SUOTA svc FEF5** (= chipset;
+  never written), unknown vendor svc FF12. Adv: mfr id 0x594A "JY" = MAC in clear + fw; svcs FEF5 + 1812 HID.
+  Ring 2 advertises as **JY-Y3-011A** (not SR116-*): fixed scan filter.
+- Frames decode exactly as the APK predicted: devinfo (fw 152, mfr A5DA, model A001), name (cmd 68, new),
+  features, battery (cmd 6: 77→85 % charging; BAS 2A19 lies = 100), step snapshot, set-time echo (Y/M/D/h/m/s),
+  app-info/close-HR/auto-HR acks = echo, alarms query (empty), vibrate cmd 4 mode 1 ack, open/close HR acks.
+- History: 33/34/36 + day → item packets → terminator 42/43/45 with the day's midnight ts; sleep bucket = 300 s.
+- FCC: "2BSR6-SR116" is NOT on the box and the FCC DB has no such filing → chipset came from GATT instead.
 
-## Built
-- `ring/codec.py` (frame + all decoders), `ring/transport.py` (bleak, GATT dump, reassembly, evidence JSONL),
-  `ring/commands.py` (one fn per capability), `ring/cli.py` (`ring-cli scan|gatt|info|battery|hr|spo2|temp|steps|
-  sleep|sync|settime|find|alarms|raw|listen`). Installed in `.venv` (uv, py3.12).
+## BUILT
+ring/{codec,transport,commands,cli,export}.py · ring-cli (scan gatt handshake info battery steps settime find alarms
+hr spo2 temp sleep sync raw listen) · export.py normalizes to CONTRACT §1 + POSTs to /api/health/ingest with the Mac's
+device token, JSONL fallback (door not live yet → queued) · tools/fcc.mjs, tools/scan.py · docs/raw decompile refs.
 
-## Blocked
-- **No ring on air**: three scans (12 s + 20 s + 20 s) from the Mac mini saw 40 advertisers, zero SR1*/0x56FF/0x22EB.
-  Ring 1 is held by LoraFit on the iPhone; ring 2 presumably in the box/on charger.
+## NOT YET PROVEN (needs a ring ON A FINGER within ~3 m of the Mac mini for ~10 min)
+live HR values (cmd 11), SpO2 (23→24), temperature (20→21), health records (36) with data, step buckets (33) with
+data, button events (40), physical vibration, audio path (52). Everything is scripted: `ring-cli hr / spo2 / temp / sync`.
 
 ## OWNER ASK
-1. **Take ring 2 out of the box, charge it ≥1 min, then take it OFF the charger and leave it within 2 m of the Mac
-   mini.** (If it never advertises: press/tap it once — some JY rings need a wake.) Keep ring 1 on LoraFit as the
-   reference. Then I run `ring-cli gatt` + `info` + `hr` and prove every row.
-2. Optional: wear ring 2 + Apple Watch for a 60 s HR comparison when I ask.
-3. Do NOT need the Pixel signed in — the APK is already pulled (adb) and decompiled.
+1. **Wear ring 2 (JY-Y3-011A) for 10+ minutes near the Mac mini** (not on the charger; LoraFit must NOT be connected
+   to it). Tell me when — I run hr/spo2/temp/sync and compare HR with your Apple Watch if you have it on.
+2. When I say "find", tell me whether the ring buzzed (cmd 4 mode 1 was acked but I can't feel it).
+3. Ring 1 is advertising right now (LoraFit dropped it) — fine by me; reconnect LoraFit whenever you like.
 
-## Next
-- FCC 2BSR6-SR116 internal photos via headless Chrome → chipset.
-- Live proof loop as soon as ring 2 advertises; `ring/export.py` once H publishes the ingest endpoint.
+## COORDINATION
+- Lane H: §8 answers posted in INBOX-H.md; export.py waits for /api/health/ingest (currently Next 404 HTML).
+- Lane DYN: RING2 MINE/BACK protocol used; capture asks queued with them; their HCI bytes corroborate §3/§4.
+- Lane S (APK static) overlaps my §0–§5 — nothing needed from them.
