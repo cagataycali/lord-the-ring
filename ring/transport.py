@@ -5,12 +5,14 @@ Every raw frame in/out is appended to an evidence JSONL (default evidence/raw.js
 from __future__ import annotations
 
 import asyncio
+import sys
 import json
 import time
 from pathlib import Path
 from typing import Any, Callable
 
 from bleak import BleakClient, BleakScanner
+from bleak.backends.device import BLEDevice
 
 from . import codec
 
@@ -42,6 +44,28 @@ def decode_mfr(mfr: dict[int, bytes]) -> dict[str, Any] | None:
     mac = ":".join(f"{x ^ 0xAD:02X}" for x in b[7:13])
     return dict(bid=int.from_bytes(b[2:4], "little"), pid=int.from_bytes(b[4:6], "little"),
                 connected=b[6], mac=mac, reserve=b[13:29].hex(), raw=raw.hex())
+
+
+async def system_connected_rings(address: str | None = None) -> list[BLEDevice]:
+    """Rings macOS ALREADY holds connected (it bonds them as a HID 'Mouse' — PROTOCOL §7d). Attaching to such a
+    peripheral takes ~10 ms, needs no advertising and steals nothing from other centrals. macOS only."""
+    if sys.platform != "darwin":
+        return []
+    try:
+        from bleak.backends.corebluetooth.CentralManagerDelegate import CentralManagerDelegate
+        from CoreBluetooth import CBUUID
+    except Exception:  # noqa: BLE001
+        return []
+    cmd = CentralManagerDelegate()
+    await cmd.wait_until_ready()
+    peers = cmd.central_manager.retrieveConnectedPeripheralsWithServices_([CBUUID.UUIDWithString_("56FF")])
+    out = []
+    for p in peers:
+        ident = str(p.identifier().UUIDString())
+        if address and ident.upper() != address.upper():
+            continue
+        out.append(BLEDevice(ident, p.name(), (p, cmd)))
+    return out
 
 
 async def find_ring(timeout: float = 20.0, address: str | None = None):
@@ -86,16 +110,24 @@ class Ring:
         self.write_gap = 0.3  # LoraFit spaces writes >=300 ms (hr7.H), 150 ms during audio transfer
         self._last_write = 0.0
         self._hb_task: asyncio.Task | None = None
+        self.attached_to_system_link = False
 
     async def __aenter__(self):
-        # The ring stops advertising for up to ~40 s after a disconnect; scan for it first instead of failing fast.
-        hit = await find_ring(45.0, address=self.address)
-        target = hit[0] if hit else self.address
-        if hit is None:
-            self.ev.log(kind="scan_miss", address=self.address)
+        # 1) macOS already holds the (bonded) ring → attach instantly, no radio contention.
+        held = await system_connected_rings(self.address)
+        if held:
+            target: Any = held[0]
+            self.attached_to_system_link = True
+        else:
+            # 2) The ring stops advertising for up to ~40 s after a disconnect; scan for it first instead of failing fast.
+            hit = await find_ring(45.0, address=self.address)
+            target = hit[0] if hit else self.address
+            if hit is None:
+                self.ev.log(kind="scan_miss", address=self.address)
         self.client = BleakClient(target, timeout=20.0)
         await self.client.connect()
-        self.ev.log(kind="connect", address=self.address, mtu=getattr(self.client, "mtu_size", None))
+        self.ev.log(kind="connect", address=self.address, mtu=getattr(self.client, "mtu_size", None),
+                    via="system_link" if self.attached_to_system_link else "scan")
         await self.client.start_notify(CH_NOTIFY, self._on_notify)
         return self
 

@@ -201,11 +201,25 @@ Open: how long the on-ring recording ran (6 min for an 8-s request → probably 
 Driver: `ring-cli audio-state | audio-record --seconds N | audio-pull --out memo.opus` (+ .wav via ffmpeg). Audio
 cmds 0x32/0x33/0x34 bypass the transport's multi-packet reassembly (each packet has its own header; `PASSTHROUGH_CMDS`).
 
-## 7d. GOTCHA — macOS pairs the ring as a "Mouse" and hides it from every other central
+## 7d. macOS bonds the ring as a "Mouse" — and that is the BEST transport on a Mac
 
-The ring advertises HID 0x1812 and reports PnP ID VID 0x05AC / PID 0x0220 (Apple!). After a session from the Mac
-(most likely the encrypted BAS 0x2A19 read), **bluetoothd bonded both rings** (`system_profiler`: *Connected*, Minor
-Type *Mouse*) and auto-reconnected them the moment they advertised → they vanished from `ring-cli scan`, from the Pixel
-and from LoraFit for ~15 min until noticed. `blueutil --unpair/--disconnect` silently no-op on LE bonds; fix = System
-Settings → Bluetooth → ⓘ → **Forget This Device** (both). `ring-cli info` no longer reads BAS unless `--bas`. Check with
-`blueutil --paired | grep -iE 'JY|SR116'` (must be empty) whenever a ring "disappears".
+The ring advertises HID 0x1812 and reports PnP ID VID 0x05AC / PID 0x0220 (Apple's IDs). During any CoreBluetooth
+session the RING sends an SMP Security Request (HID habit); bluetoothd pairs Just-Works silently, files the ring as a
+*Mouse* and from then on **auto-connects it whenever it advertises** (`system_profiler SPBluetoothDataType` → Connected,
+Minor Type Mouse; `blueutil --paired | grep -iE 'JY|SR116'`). Re-bonding happened within 3 min of "Forget" with no BAS
+read, so it is not something the driver can avoid.
+
+Consequences:
+- **Phones/LoraFit/other centrals cannot see the ring while the Mac holds it.** To hand it over: System Settings →
+  Bluetooth → ⓘ → Forget This Device (blueutil --unpair/--disconnect silently no-op on LE bonds), then keep the Mac's
+  CoreBluetooth apps off it, or turn the Mac's Bluetooth off.
+- **On the Mac it is a gift:** `CBCentralManager.retrieveConnectedPeripheralsWithServices([56FF])` returns the held
+  ring and `BleakClient(device).connect()` attaches in ~10 ms — no scan, no advertising needed, MTU 512, ring answers
+  immediately (`ring-cli battery` end-to-end 0.28 s vs ~10 s via scan). Several processes can attach at once; detaching
+  (`disconnect()`) does not drop the system link. `ring.transport.system_connected_rings()` implements it and
+  `Ring.__aenter__` tries it first (evidence `via: system_link`), falling back to a 45-s scan.
+- The bonded ring stays connected on the charger and off it, as long as it is in range → the bridge never needs to
+  reconnect; battery cost on the ring side is the HID connection interval macOS negotiates (unmeasured yet).
+
+Decision for the owner: the Mac mini becomes the ring's hub (tiny is the app) — or LoraFit keeps the ring and the
+Mac only borrows it while the phone is out of range. Both can't hold it at once.

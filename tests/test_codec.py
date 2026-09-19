@@ -94,3 +94,10 @@ def test_audio_payload_and_ogg_roundtrip(tmp_path):
         wav = audio.to_wav(str(out))
         assert wav and (tmp_path / "m.wav").stat().st_size > 16000 * 2 * 0.9  # ~1 s of 16-bit mono
     assert audio.audio_state_bits(0x50)["offline_done_sync_pending"] and audio.audio_state_bits(0x01)["online_recording"]
+
+
+def test_system_connected_rings_is_safe_off_darwin(monkeypatch):
+    import asyncio
+    from ring import transport
+    monkeypatch.setattr(transport.sys, "platform", "linux")
+    assert asyncio.run(transport.system_connected_rings()) == []

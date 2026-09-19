@@ -9,7 +9,7 @@ import time
 import typer
 
 from . import commands as C
-from .transport import Evidence, Ring, decode_mfr, find_ring
+from .transport import Evidence, Ring, decode_mfr, find_ring, system_connected_rings
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 ADDR = typer.Option(None, "--address", "-a", help="CoreBluetooth UUID / MAC of the ring (else auto-scan)")
@@ -25,6 +25,11 @@ def _out(x):
 
 
 async def _connect(address, evidence, verbose=True) -> Ring:
+    if not address:
+        held = await system_connected_rings()
+        if held:
+            address = held[0].address
+            typer.echo(f"attaching to macOS-held {held[0].name} {address}", err=True)
     if not address:
         hit = await find_ring(20)
         if not hit:
