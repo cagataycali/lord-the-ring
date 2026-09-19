@@ -34,10 +34,24 @@ class Bridge:
         self._stop = asyncio.Event()
 
     # ---- frame → samples --------------------------------------------------------------------------------
+    def _tag_charging(self, start: int) -> None:
+        """Vitals measured while the ring sits in the cradle are optical artefacts (HR 80-103, SpO2 97-99, 31 °C seen
+        on the charger). Keep them but tag raw with ' charging' so the platform can down-weight/hide them."""
+        if not self.stats.get("charging"):
+            return
+        for s in self.pending[start:]:
+            if s["metric"] in ("heart_rate", "spo2", "skin_temp", "hrv"):
+                s["raw"] = ((s.get("raw") or "")[:110] + " charging").strip()
+
     def on_frame(self, fr: codec.Frame, d: dict) -> None:
         self.stats["frames"] += 1
         now = time.time()
         cmd = fr.cmd
+        start = len(self.pending)
+        self._on_frame(fr, d, now, cmd)
+        self._tag_charging(start)
+
+    def _on_frame(self, fr: codec.Frame, d: dict, now: float, cmd: int) -> None:
         if cmd == Cmd.HR_DATA:
             s = X.from_hr(d, fr.payload)
             if s:
@@ -45,6 +59,7 @@ class Bridge:
             self.pending += s
         elif cmd == Cmd.GET_BATTERY:
             self.stats["battery"] = d.get("battery_percent")
+            self.stats["charging"] = bool(d.get("charging"))
             self.pending += X.from_battery(d, fr.payload, now)
         elif cmd == Cmd.SPO2_DATA:
             self.pending += X.from_spo2(d, fr.payload)
@@ -73,7 +88,9 @@ class Bridge:
             night = time.strftime("%Y-%m-%d", time.localtime((sl["day_start_utc"] or time.time()) - 86400 * day))
             self.pending += X.from_sleep(sl["items"], f"sl_{self.device.get('ble_address', 'x').replace(':', '').lower()}_{night}")
             hr = await C.get_health_record(r, day)
+            start = len(self.pending)
             self.pending += X.from_health_record(hr["items"])
+            self._tag_charging(start)
             _log(f"history day-{day}: steps={len(st['items'])} sleep={len(sl['items'])} records={len(hr['items'])}")
         await self.flush()
 
