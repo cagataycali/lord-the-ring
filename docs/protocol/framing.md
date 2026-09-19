@@ -38,31 +38,32 @@ rejects a frame whose length is not `10 + len`.
 | history `33` `34` `36` | a run of `total=1, index=1` frames, each holding several fixed-size **items**, closed by a **terminator** `42` / `43` / `45` carrying the day's 00:00. Empty day = terminator alone. Today's sleep may come with **no `43`** → idle-close after 3 s |
 | audio `0x32` `0x33` `0x34` | the true multi-packet case: `total/index` count the packets of one recording; every packet keeps its header, so the driver passes them through (`PASSTHROUGH_CMDS`) instead of gluing |
 
-## Pacing and keep-alive
+??? note "Pacing and keep-alive — write spacing, heartbeat, MTU, silence after disconnect"
 
-| rule | value | source |
-|---|---|---|
-| gap between writes | ≥ 300 ms (150 ms during audio transfer) | [APK] `hy7` write queue |
-| retries | a write that fails 3× is dropped | [APK] |
-| heartbeat | cmd `62` (`0x3E`) every 2 s once features say storage=1 | [APK] [CAPTURE] |
-| MTU | ring requests 512; write payloads chunk to MTU−3 | [LIVE] |
-| silence after disconnect | 8–40 s before the ring advertises again | [LIVE] |
+    | rule | value | source |
+    |---|---|---|
+    | gap between writes | ≥ 300 ms (150 ms during audio transfer) | [APK] `hy7` write queue |
+    | retries | a write that fails 3× is dropped | [APK] |
+    | heartbeat | cmd `62` (`0x3E`) every 2 s once features say storage=1 | [APK] [CAPTURE] |
+    | MTU | ring requests 512; write payloads chunk to MTU−3 | [LIVE] |
+    | silence after disconnect | 8–40 s before the ring advertises again | [LIVE] |
 
-Two history requests 300–500 ms apart once lost a terminator — wait for the reply, not the clock.
+    Two history requests 300–500 ms apart once lost a terminator — wait for the reply, not the clock.
 
-??? example "Worked example — set-time echo and a live HR tick"
+    ??? example "Worked example — set-time echo and a live HR tick"
 
-    Set-time request and echo **[LIVE]**, 2026-09-19 11:27:51 local:
+        Set-time request and echo **[LIVE]**, 2026-09-19 11:27:51 local:
 
-    ```
-    → FE FC  01 00  01 00  01 00  07 00  b7 7e ae 6a 00 00 00
-                                      ts6 = 0x6aae7eb7 local seconds, + 0x00
-    ← FE FC  01 00  01 00  01 00  07 00  ea 07 09 13 0b 1b 33
-                                      year 2026, month 9, day 19, 11:27:51
-    ```
+        ```
+        → FE FC  01 00  01 00  01 00  07 00  b7 7e ae 6a 00 00 00
+                                          ts6 = 0x6aae7eb7 local seconds, + 0x00
+        ← FE FC  01 00  01 00  01 00  07 00  ea 07 09 13 0b 1b 33
+                                          year 2026, month 9, day 19, 11:27:51
+        ```
 
-    Live HR tick **[APK self-test vector]**:
+        Live HR tick **[APK self-test vector]**:
 
-    ```
-    FE FC  0B 00  01 00  01 00  07 00  29 FA 65 69 00 00  5F      → 95 bpm
-    ```
+        ```
+        FE FC  0B 00  01 00  01 00  07 00  29 FA 65 69 00 00  5F      → 95 bpm
+        ```
+

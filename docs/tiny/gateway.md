@@ -24,16 +24,16 @@ description: "The phone as ring gateway: what the tiny iOS and Android apps do w
 The codec is re-implemented per platform — `RingCodec.swift` (13 tests), `RingCodec.kt` (9), `RingAudio.swift/.kt` (Ogg
 Opus muxer, decode-identical to `ring/audio.py`) — from the hex vectors in `tests/test_codec.py`.
 
-## Things a port must get right
+??? note "Things a port must get right — six gotchas"
 
-| gotcha | rule |
-|---|---|
-| header order | `total` **then** `index` — only multi-packet audio proves it |
-| pacing | writes ≥ 300 ms apart; wait for terminators — two requests too close lost a `43` |
-| the 13-byte headerless frame | advertising data echoed after device info; parse, don't log as garbage |
-| no failure op | HR/SpO₂ off the finger = silence; time out and say "not worn" |
-| cradle | `charging = 1` → drop day-0 sleep, tag vitals; the platform excludes them from summaries |
-| iOS | no macOS-style adoption, but CoreBluetooth **state restoration** is needed to keep the link when backgrounded |
+    | gotcha | rule |
+    |---|---|
+    | header order | `total` **then** `index` — only multi-packet audio proves it |
+    | pacing | writes ≥ 300 ms apart; wait for terminators — two requests too close lost a `43` |
+    | the 13-byte headerless frame | advertising data echoed after device info; parse, don't log as garbage |
+    | no failure op | HR/SpO₂ off the finger = silence; time out and say "not worn" |
+    | cradle | `charging = 1` → drop day-0 sleep, tag vitals; the platform excludes them from summaries |
+    | iOS | no macOS-style adoption, but CoreBluetooth **state restoration** is needed to keep the link when backgrounded |
 
 ## Status (2026-09-19)
 

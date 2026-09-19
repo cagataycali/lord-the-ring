@@ -52,14 +52,15 @@ Anything carrying only **[APK]** is *not yet proven on the metal* and is written
 | battery (BAS) | `2A19` | `0x002c` — **lies** (read 100 % while cmd 6 said 77 %); use cmd 6 |
 | SUOTA (OTA) | `FEF5` + Dialog chars | `0x0001–0x0013` — never touch |
 
-## Connection sequence
+??? note "Connection sequence — what the ring pushes on subscribe, what the app sends back"
 
-| who | order | frames |
-|---|---|---|
-| **ring**, unprompted, on subscribe **[LIVE]** | 1→6 | **37** device info `fw u16 · mac[6] · mfr u16 · model u16` → a **headerless 13-byte** echo of the advertising data `0c · fw · mac · 3a00 · 4800` (not garbage) → **68** name → **55** features `remote_recording · storage` → **29** steps → **6** battery `percent · charging` |
-| **app** (`ring-cli handshake`) **[APK] [CAPTURE]** | 1→5 | **1** set-time (echo `Y u16 M D h m s`) → **26** app id (12 B, not a secret) → **8** close HR → **30** auto-HR `00 00 17 3B <on> <min>` → **55** features → **62** heartbeat every 2 s |
-| pacing | | writes ≥ 300 ms apart (150 ms during audio); a write that fails 3× is dropped |
+    | who | order | frames |
+    |---|---|---|
+    | **ring**, unprompted, on subscribe **[LIVE]** | 1→6 | **37** device info `fw u16 · mac[6] · mfr u16 · model u16` → a **headerless 13-byte** echo of the advertising data `0c · fw · mac · 3a00 · 4800` (not garbage) → **68** name → **55** features `remote_recording · storage` → **29** steps → **6** battery `percent · charging` |
+    | **app** (`ring-cli handshake`) **[APK] [CAPTURE]** | 1→5 | **1** set-time (echo `Y u16 M D h m s`) → **26** app id (12 B, not a secret) → **8** close HR → **30** auto-HR `00 00 17 3B <on> <min>` → **55** features → **62** heartbeat every 2 s |
+    | pacing | | writes ≥ 300 ms apart (150 ms during audio); a write that fails 3× is dropped |
 
-No pairing, no challenge–response, no key exists anywhere in this path.
+    No pairing, no challenge–response, no key exists anywhere in this path.
 
-**Next:** [Framing](framing.md) · [Commands](commands.md) · [Health data](health.md) · [Audio](audio.md) · [Time](time.md) · [macOS transport](macos.md) · how it was captured: [Lab → Live capture](live-capture.md)
+    **Next:** [Framing](framing.md) · [Commands](commands.md) · [Health data](health.md) · [Audio](audio.md) · [Time](time.md) · [macOS transport](macos.md) · how it was captured: [Lab → Live capture](live-capture.md)
+

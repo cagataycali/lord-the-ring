@@ -15,22 +15,22 @@ agent / web ──POST /api/health/ring/commands──▶ worker (pending) ◀�
 agent ◀── GET …/commands/:id (poll ≤ 90 s) ──── worker (done)   ◀──POST …/:id/result ──────── phone gateway ⇄ ring (BLE)
 ```
 
-## The nine verbs (the contract a gateway implements)
+??? note "The nine verbs — args, BLE sequence, result shape (the contract a gateway implements)"
 
-| cmd | args (validated server-side) | BLE sequence (decimal cmds) | result the gateway posts |
-|---|---|---|---|
-| `find` | `mode` 1..3 (default 1) | 4 `vibrateLED(mode)` → echo | `{acked:true}` |
-| `battery` | – | 6 → `pct, charging` | `{battery, charging}` |
-| `status` | – | 37, 6, 0x2F audio state, 0x3D file count, 55 features | `{firmware, mac, battery, charging, audio_state, memo_count, features}` |
-| `measure_hr` | `seconds` 5..120 (default 30) | 7 open → collect 11 ticks for `seconds` → 8 close (also ingest samples) | `{hr:[{ts,bpm}], avg, n}` — `n:0` ⇒ ring off finger |
-| `measure_spo2` | – | 23 `01` → wait 24 (or 0x19 ended-without-value) → 23 `00` | `{spo2}` or `{spo2:null, reason:"no reading"}` |
-| `set_auto_hr` | `enabled` bool, `interval_min` 1..60 (default 5) | 30 `00 00 17 3B <en> <min>` → echo | `{enabled, interval_min}` |
-| `sync` | `days` 1..7 (default 2) | 33/34/36 per day → 42/43/45; ingest via /api/health/ingest | `{samples, days}` |
-| `memo_pull` | – | 0x2F (skip if recording) → 0x3D count → 0x40, 1 s, 0x34 stream → 0x36 echo; POST /api/health/media | `{memos:[{id, duration_s}], remaining}` |
-| `record` | `seconds` (default 30) | 0x30 mode 1 → 0x32/0x33 live stream (on the charger the ring records to flash instead → memo pull) | `{media_id, duration_s, transcript}` |
+    | cmd | args (validated server-side) | BLE sequence (decimal cmds) | result the gateway posts |
+    |---|---|---|---|
+    | `find` | `mode` 1..3 (default 1) | 4 `vibrateLED(mode)` → echo | `{acked:true}` |
+    | `battery` | – | 6 → `pct, charging` | `{battery, charging}` |
+    | `status` | – | 37, 6, 0x2F audio state, 0x3D file count, 55 features | `{firmware, mac, battery, charging, audio_state, memo_count, features}` |
+    | `measure_hr` | `seconds` 5..120 (default 30) | 7 open → collect 11 ticks for `seconds` → 8 close (also ingest samples) | `{hr:[{ts,bpm}], avg, n}` — `n:0` ⇒ ring off finger |
+    | `measure_spo2` | – | 23 `01` → wait 24 (or 0x19 ended-without-value) → 23 `00` | `{spo2}` or `{spo2:null, reason:"no reading"}` |
+    | `set_auto_hr` | `enabled` bool, `interval_min` 1..60 (default 5) | 30 `00 00 17 3B <en> <min>` → echo | `{enabled, interval_min}` |
+    | `sync` | `days` 1..7 (default 2) | 33/34/36 per day → 42/43/45; ingest via /api/health/ingest | `{samples, days}` |
+    | `memo_pull` | – | 0x2F (skip if recording) → 0x3D count → 0x40, 1 s, 0x34 stream → 0x36 echo; POST /api/health/media | `{memos:[{id, duration_s}], remaining}` |
+    | `record` | `seconds` (default 30) | 0x30 mode 1 → 0x32/0x33 live stream (on the charger the ring records to flash instead → memo pull) | `{media_id, duration_s, transcript}` |
 
-Never queued, never sent: 39 reboot / factory reset, 67 unbind, SUOTA `FEF5` (`ring-cli raw` refuses 39|67 too).
-Expiry: anything not done 10 minutes after creation flips to `expired` — a stale *vibrate* never fires an hour later.
+    Never queued, never sent: 39 reboot / factory reset, 67 unbind, SUOTA `FEF5` (`ring-cli raw` refuses 39|67 too).
+    Expiry: anything not done 10 minutes after creation flips to `expired` — a stale *vibrate* never fires an hour later.
 
 ## Tools the agent has
 

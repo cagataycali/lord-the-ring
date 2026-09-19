@@ -37,15 +37,15 @@ Rules: `raw` is printable ASCII ≤ 128 chars · `source` ∈ ring | app | manua
 the device row · send a real `User-Agent` (the edge rejects bare `python-urllib`) · the reply carries `device_id` and
 labels, and a `button` sample may trigger the [hotkey](memos.md#the-button-as-a-hotkey).
 
-## Read it back
+??? note "Read it back — devices, summary, samples, rules, staleness cron"
 
-| | |
-|---|---|
-| `GET /api/health/devices` | one row per ring: name, label, firmware, battery, charging, last sync, `synced_by` |
-| `GET /api/health/summary?day=` | resting/min/max/latest HR, SpO₂, temperature, steps, sleep total + stages, battery; **`cradle_excluded`** = readings taken on that ring's charger, left out. Sleep sessions < 10 min ignored; longest session ending that day wins |
-| `GET /api/health/samples?metric=&from=&to=` | the series behind any chart (cradle rows included, tagged) |
-| `/api/health/notes` · `/api/health/rules` | notes; the owner's switches (`memo_agent`, `button_prompt`, `auto_hr_min`, alert rules) |
-| **staleness cron** | a ring silent > 3 h → one push + `health_stale` event per outage, cleared by the next ingest |
+    | | |
+    |---|---|
+    | `GET /api/health/devices` | one row per ring: name, label, firmware, battery, charging, last sync, `synced_by` |
+    | `GET /api/health/summary?day=` | resting/min/max/latest HR, SpO₂, temperature, steps, sleep total + stages, battery; **`cradle_excluded`** = readings taken on that ring's charger, left out. Sleep sessions < 10 min ignored; longest session ending that day wins |
+    | `GET /api/health/samples?metric=&from=&to=` | the series behind any chart (cradle rows included, tagged) |
+    | `/api/health/notes` · `/api/health/rules` | notes; the owner's switches (`memo_agent`, `button_prompt`, `auto_hr_min`, alert rules) |
+    | **staleness cron** | a ring silent > 3 h → one push + `health_stale` event per outage, cleared by the next ingest |
 
 ## Where you see it
 

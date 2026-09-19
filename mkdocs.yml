@@ -48,7 +48,6 @@ nav:
       - reverse-engineering.md
       - Hardware: hardware.md
       - Live capture: protocol/live-capture.md
-      - btsnoop decoder: protocol/btsnoop.md
       - Capture ledger: dev/LIVE-CAPTURE.md
       - Lane R status: dev/STATUS-R.md
       - Lanes: dev/index.md
@@ -100,7 +99,7 @@ markdown_extensions:
       pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.snippets:
-      base_path: [docs, .]
+      base_path: [., docs]   # repo root first: on case-insensitive disks docs/changelog.md would include itself as CHANGELOG.md
       check_paths: true
   - pymdownx.superfences:
       custom_fences:

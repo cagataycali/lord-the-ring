@@ -4,25 +4,27 @@ description: "What is inside the SR116 / JY-Y3 ring: HR3918 sensor, Dialog radio
 
 # Hardware
 
+!!! tldr "In 10 seconds"
+    HR3918 optical sensor (HR · SpO₂ · skin temp), a microphone and flash for memos, a Dialog DA14xxx BLE radio, a
+    vibration motor, no screen. Two finishes, one firmware (V152). Sensor window on the palm side; four quick taps
+    start a memo; the cradle produces fake vitals. Battery runtime is still unmeasured.
+
 <figure markdown>
 ![The box: SMART RING · AI Recording Ring / AI Translation Ring](assets/box-art.jpg){ width="420" }
 <figcaption>The box. Two finishes — the same firmware inside.</figcaption>
 </figure>
 
-The ring is sold under many brand names with the same specification panel on
-the back of the box. What it says, and what we measured:
+??? note "The box says · we measured — sensor, storage, battery, radio, firmware"
 
-| | box | measured |
-|---|---|---|
-| Heart-rate sensor | **HR3918** | optical PPG: green + red LEDs and a photodiode in one window on the inside of the band — HR, SpO₂ (red/IR ratio) and skin temperature come from here |
-| Storage | 128 KB ROM + 96 KB RAM | that is the MCU. Memos live in a separate flash: a single 6-minute memo pulled off the ring was ≈ 730 KB of Opus, so it is at least that large. Pull memos promptly anyway |
-| Battery | polymer, capacity not stated | runtime not yet measured. Level via cmd 6 — the BLE Battery Service reads 100 % regardless |
-| Charging | magnetic cradle | `charging = 1` in cmd 6; the ring keeps sensing in the cradle (HR 80–103 bpm, 31 °C — the cradle, not you) |
-| Working temperature | 0–50 °C | |
-| Compatibility | Android 5+, iOS 10+, LoraFit | any BLE central — the protocol has no pairing |
-| Radio | — | **Dialog / Renesas DA14xxx** (SUOTA service `FEF5` present); BLE 5, MTU 512; advertises HID `0x1812` and a vendor id of `0x594A` ("JY") |
-| Firmware | V152 (LoraFit device page) | `0x0098` in device info and in the advertising data |
-| Names | | `SR116-088D`, `JY-Y3-011A` — model + last four hex digits of the MAC, a per-unit label |
+    | | box | measured |
+    |---|---|---|
+    | sensor | **HR3918** | PPG, green + red LEDs and a photodiode in one window inside the band — HR, SpO₂, skin temperature |
+    | storage | 128 KB ROM + 96 KB RAM | that is the MCU; memos live in a separate flash — one 6-minute memo came off as ≈ 730 KB of Opus |
+    | battery | polymer, capacity not stated | runtime not measured. Level via cmd 6 — the BLE Battery Service reads 100 % regardless |
+    | charging | magnetic cradle | `charging = 1` in cmd 6; the ring keeps sensing in the cradle (HR 80–103, 31 °C — the cradle, not you) |
+    | compatibility | Android 5+, iOS 10+, LoraFit | any BLE central — no pairing, no key |
+    | radio | — | **Dialog / Renesas DA14xxx** (SUOTA `FEF5`), MTU 512, advertises HID `0x1812` + vendor id `0x594A` |
+    | firmware · names | V152 | `0x0098`; `SR116-088D` / `JY-Y3-011A` = model + last 4 hex of the MAC, per unit |
 
 ## Gestures and feedback
 
@@ -34,26 +36,12 @@ the back of the box. What it says, and what we measured:
 | `ring-cli find` | vibrates | cmd 4 echo `01` |
 | set on the cradle | charging | cmd 6 `charging = 1`, pushed every ~30 s |
 
-The optical window lights up during a measurement (green for heart rate;
-red/infrared for SpO₂, as PPG sensors of this class do). It is the only
-visible indicator; there is no screen.
+The optical window lights during a measurement (green for HR, red/IR for SpO₂) — the only visible indicator. Wear it
+with the window on the **palm side**, snug; no ticks in 30 s of `ring-cli hr` means the sensor does not see skin.
 
-## Wearing it
-
-Sensor window on the **palm side** of the finger, snug enough that it does not
-rotate. No ticks in 30 seconds of `ring-cli hr` means the sensor does not see
-skin — the ring never says so itself.
-
-## What is not there
-
-- No screen, no speaker: feedback is vibration and the LEDs.
-- No time zone: the clock is local seconds set by whoever connects
-  ([Time](protocol/time.md)).
-- No authentication: anyone in range can do everything on this site
-  ([Security](https://github.com/cagataycali/lord-the-ring/blob/main/SECURITY.md)).
-- No FCC filing found for the "2BSR6-SR116" id some listings quote; the box
-  carries only the FC mark. Chip identification came from the GATT table, not
-  from paperwork ([Reverse engineering](reverse-engineering.md)).
+**Not there:** screen, speaker · time zones ([Time](protocol/time.md)) · authentication — anyone in range can do
+everything on this site ([Security](https://github.com/cagataycali/lord-the-ring/blob/main/SECURITY.md)) · an FCC
+filing for the "2BSR6-SR116" id some listings quote (the chip came from the GATT table).
 
 <figure markdown>
 ![Specification panel on the back of the box](assets/box-specs.jpg){ width="360" }

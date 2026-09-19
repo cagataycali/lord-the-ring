@@ -35,13 +35,14 @@ description: "Heart rate, SpO₂, temperature, steps, sleep and health records �
     With `charging = 1` the ring keeps filling sleep buckets and records (HR 80–103, 31 °C). Skip day-0 sleep while
     charging and tag vitals `charging` — the bridge and the gateways do; the platform excludes them from summaries.
 
-## The day-history dance
+??? note "The day-history dance — the request order that never loses a terminator"
 
-```
-→ 33 day     ← 33 items… ← 42 ts6(day 00:00)
-→ 34 day     ← 34 items… ← 43 ts6           (today: items may come with NO 43 → idle-close 3 s)
-→ 36 day     ← 36 items… ← 45 ts6
-```
+    ```
+    → 33 day     ← 33 items… ← 42 ts6(day 00:00)
+    → 34 day     ← 34 items… ← 43 ts6           (today: items may come with NO 43 → idle-close 3 s)
+    → 36 day     ← 36 items… ← 45 ts6
+    ```
 
-Wait for each terminator before the next request; pacing alone once lost a `43`. An empty day is just the terminator.
-What leaves the driver — one row per value for `/api/health/ingest` — is defined in [tiny → Health platform](../tiny/health.md).
+    Wait for each terminator before the next request; pacing alone once lost a `43`. An empty day is just the terminator.
+    What leaves the driver — one row per value for `/api/health/ingest` — is defined in [tiny → Health platform](../tiny/health.md).
+

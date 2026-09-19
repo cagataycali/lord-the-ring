@@ -36,22 +36,23 @@ it exactly as if the owner typed it, reply in one or two sentences"*. It runs wi
 (calendar, reminders, memory, devices, health) and the reply is pushed — `✅ 🎙 ring memo 17:45: …`.
 Off switch: `health_alert_rules {memo_agent: false}`. Empty transcripts (charger rumble) never start a job.
 
-## The button as a hotkey
+??? note "The button as a hotkey — health_alert_rules {button_prompt}"
 
-Taps arrive as `button` samples (cmd 40) → `ring_button` event. Set a standing instruction and each tap runs one agent
-turn (`ring-button-<sha>`), reply pushed:
+    Taps arrive as `button` samples (cmd 40) → `ring_button` event. Set a standing instruction and each tap runs one agent
+    turn (`ring-button-<sha>`), reply pushed:
 
-```
-health_alert_rules {button_prompt: "tell me my next meeting"}
-```
+    ```
+    health_alert_rules {button_prompt: "tell me my next meeting"}
+    ```
 
-Proven on prod with a synthetic tap: *"Your Black ring is at 100% battery, and you've taken 0 steps today."*
-`button_prompt: null` turns it back into a plain event. Real tap codes (1|2) are still to be observed from a finger.
+    Proven on prod with a synthetic tap: *"Your Black ring is at 100% battery, and you've taken 0 steps today."*
+    `button_prompt: null` turns it back into a plain event. Real tap codes (1|2) are still to be observed from a finger.
 
-!!! note "Two things real memos taught us"
-    The ring may **keep recording long after you stop talking** — a 6-minute file held ~30 s of speech; duration is not
-    content. And a local Whisper pass once called a real memo "no speech" while the server found the words — trust the
-    server transcript.
+    !!! note "Two things real memos taught us"
+        The ring may **keep recording long after you stop talking** — a 6-minute file held ~30 s of speech; duration is not
+        content. And a local Whisper pass once called a real memo "no speech" while the server found the words — trust the
+        server transcript.
 
-*"What did I note this morning?"* → `health_memos`. *"Pull my memos"* → `ring_command memo_pull`. Memos are ordinary
-inbox items: forward, summarise, turn into calendar events.
+    *"What did I note this morning?"* → `health_memos`. *"Pull my memos"* → `ring_command memo_pull`. Memos are ordinary
+    inbox items: forward, summarise, turn into calendar events.
+

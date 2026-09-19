@@ -5,23 +5,22 @@ description: "The single-file protocol ledger (formerly PROTOCOL.md), in the ord
 # Full ledger
 
 !!! tldr "In 10 seconds"
-    This is the **lab notebook**: every finding about the JY ring protocol in the order it was made on 2026-09-19,
-    kept verbatim as the audit trail (some early notes were later corrected — the summary table says where).
-    For the organised, current reference read [Protocol](index.md); start here only to check *how* we know.
+    The **lab notebook**: every finding in the order it was made on 2026-09-19, verbatim, as the audit trail — early
+    notes that were later corrected are flagged in the table. The organised reference is [Protocol](index.md).
 
 ## One screen of the ledger
 
 | § | what it established | tag | superseded / current home |
 |---|---|---|---|
-| 0 | LoraFit is four radio stacks; the ring path is selected by a `56FF` service; "JiangYun ring" (`hr7`/`hy7`) | APK | chip "unknown" → **Dialog DA14xxx** (§7b) · [Overview](index.md) |
-| 1 | advertising: name `<model>-<mac4>`, ring silent while held | APK | XOR-0xAD layout does **not** apply → mfr id `0x594A` in clear (§7b) |
+| 0 | LoraFit = four radio stacks; the ring path is "JiangYun ring" (`hr7`/`hy7`), selected by `56FF` | APK | chip "unknown" → **Dialog DA14xxx** (§7b) |
+| 1 | advertising: name `<model>-<mac4>`, silent while held | APK | XOR-0xAD layout does **not** apply (§7b) |
 | 2 | GATT `56FF` · write `33F3` · notify `33F4` · BAS `2A19` | APK | BAS **lies**, use cmd 6 (§7b) |
-| 3 | frame `FE FC · cmd · total · index · len` (u16 LE, no checksum); `ts6` local seconds | APK | field order corrected the same day · [Framing](framing.md) |
+| 3 | frame `FE FC · cmd · total · index · len`, no checksum; `ts6` local seconds | APK | field order corrected the same day |
 | 4 · 4b | 40+ command ids with payloads; connect sequence | APK | [Commands](commands.md) — 28 now ✅ |
 | 5 | audio path: 0x2F/0x30/0x3D/0x40/0x34/0x36, Opus 16 kHz 40 B frames | APK | proven §7c · [Audio](audio.md) |
 | 6 | sample contract proposal | — | shipped as [tiny → Health platform](../tiny/health.md) |
 | 7 | vendor-app HCI capture matched the APK read byte for byte | CAPTURE | [Lab → Live capture](live-capture.md) |
-| 7b | first live session from the Mac: device info, name (68), features, battery, HR, history terminators, alarms empty | LIVE | `evidence/*.jsonl` |
+| 7b | first live session from the Mac: info, name, features, battery, HR, terminators, alarms empty | LIVE | `evidence/*.jsonl` |
 | 7c | a 6-minute memo pulled: 1522 packets, counter semantics, Ogg muxing | LIVE | [Audio](audio.md) |
 | 7d | macOS bonds the ring as a Mouse — and that is the fastest transport | LIVE | [macOS transport](macos.md) |
 | 8–9 | open items of the day | — | current list: [3 minutes → still open](../three-minutes.md#5-still-open) |

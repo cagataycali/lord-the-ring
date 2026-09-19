@@ -17,7 +17,7 @@ connect → handshake (time, app-info, auto-HR every 5 min, features, info, batt
         → flush every --flush-s to POST /api/health/ingest; resync every --resync-s; auto-reconnect
 ```
 
-???+ note "Behaviour worth knowing"
+??? note "Behaviour worth knowing — one bridge, pause file, cradle, recording guard, fallback queue"
 
     - **One bridge only.** `~/.tiny/ring/bridge.pid` names the live process; a second `ring-cli bridge` refuses to start
       (two bridges = every sample posted twice — it happened). Kill the **python** process, not a shell wrapper.

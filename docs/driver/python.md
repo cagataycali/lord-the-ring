@@ -25,7 +25,7 @@ async def main():
 asyncio.run(main())
 ```
 
-???+ note "`ring.transport` — connect, send, listen"
+??? note "`ring.transport` — connect, send, listen"
 
         | | |
     |---|---|

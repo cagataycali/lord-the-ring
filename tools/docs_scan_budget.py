@@ -5,13 +5,13 @@
     python3 tools/docs_scan_budget.py --json     # machine-readable
 
 "Visible prose" = the words of a page after removing front matter, code fences, HTML tags and the bodies of
-collapsed `??? ` details blocks (they are one click away, not on the scan path). `!!!` admonitions, `???+` open
+collapsed `??? ` details blocks (their summary line counts; the body is one click away, not on the scan path). `!!!` admonitions, `???+` open
 details and tabbed content count in full. `--8<--` snippets are resolved (docs/, then repo root) and counted.
 
 Rules (also enforced in CI before `mkdocs build`):
   * every nav page (except the landing) opens with a `!!! tldr` / `!!! abstract` block  — the "In 10 seconds" box
-  * no nav page has more than PAGE_MAX visible words
-  * the sum over all nav pages is at most SITE_MAX visible words  — that IS the "3 minutes to scan" promise
+  * no nav page has more than PAGE_MAX visible words  — 750 words = 3 minutes at 250 wpm: THE promise, per page
+  * the sum over all nav pages is at most SITE_MAX visible words  — a growth guard so the whole site stays one sitting
 
 The same counting function drives the "· N min read" badge (docs/hooks/reading_time.py), so the badge and the
 budget can never disagree.
@@ -25,8 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-PAGE_MAX = 900
-SITE_MAX = 6000
+PAGE_MAX = 750   # 3 minutes at 250 wpm — THE promise, per page
+SITE_MAX = 7500  # growth guard: the whole site stays a single sitting (~30 min)
 WPM = 250
 NO_TLDR_OK = {"index.md"}  # the landing is a template, not prose
 
@@ -53,10 +53,6 @@ def visible_text(markdown: str, *, depth: int = 0) -> str:
     in_fence: str | None = None
     collapsed_indent: int | None = None  # inside a `??? ` block: skip lines indented deeper than its header
     for line in md.splitlines():
-        m = _SNIPPET.match(line)
-        if m and depth < 3:
-            out.append(visible_text(resolve_snippet(m.group(1)), depth=depth + 1))
-            continue
         f = _FENCE.match(line)
         if in_fence:
             if f and f.group(2) == in_fence:
@@ -69,11 +65,18 @@ def visible_text(markdown: str, *, depth: int = 0) -> str:
         indent = len(line) - len(stripped)
         if collapsed_indent is not None:
             if stripped == "" or indent > collapsed_indent:
-                continue  # still inside the collapsed body
+                continue  # still inside the collapsed body (snippets included there stay hidden too)
             collapsed_indent = None
+        m = _SNIPPET.match(line)
+        if m and depth < 3:
+            out.append(visible_text(resolve_snippet(m.group(1)), depth=depth + 1))
+            continue
         if stripped.startswith("??? "):  # `???+` (open by default) is visible and counts in full
             collapsed_indent = indent
-            continue  # the summary line itself is a heading of a closed box, not prose
+            m = re.search(r'"([^"]*)"', stripped)
+            if m:
+                out.append(m.group(1))  # the summary line IS visible — it is what the reader scans
+            continue
         out.append(line)
     text = "\n".join(out)
     text = _TAG.sub(" ", text)
@@ -118,12 +121,31 @@ def nav_pages() -> list[str]:
     return pages
 
 
+_LANDING_BLOCK = re.compile(r"{% block (?:hero|content) %}(.*?){% endblock %}", re.S)
+_JINJA = re.compile(r"{%.*?%}|{{.*?}}", re.S)
+
+
+def landing_words(template: str) -> int:
+    """A template-rendered page (docs/overrides/<template>) has its prose in HTML — count that text too."""
+    tpl = DOCS / "overrides" / template
+    if not tpl.exists():
+        return 0
+    src = tpl.read_text(encoding="utf-8")
+    blocks = [m for m in _LANDING_BLOCK.findall(src) if m.strip()] or [src]
+    text = re.sub(r"<(style|script).*?</\1>", " ", "\n".join(blocks), flags=re.S)
+    text = _TAG.sub(" ", _JINJA.sub(" ", text))
+    return len(_WORD.findall(text))
+
+
 def audit() -> tuple[list[dict], list[str]]:
     rows, problems = [], []
     for rel in nav_pages():
         p = DOCS / rel
         md = p.read_text(encoding="utf-8") if p.exists() else ""
         words = count_words(md)
+        t = re.search(r"^template:\s*(\S+)", md, re.M)
+        if t:
+            words += landing_words(t.group(1))  # template-rendered landing: its hero/prose counts like any page
         tldr = has_tldr(md)
         rows.append(dict(page=rel, words=words, tldr=tldr, read=reading_time(words)))
         if not p.exists():
@@ -134,7 +156,7 @@ def audit() -> tuple[list[dict], list[str]]:
             problems.append(f"{rel}: no `!!! tldr` block after the H1")
     total = sum(r["words"] for r in rows)
     if total > SITE_MAX:
-        problems.append(f"site: {total} visible words > {SITE_MAX} — the 3-minute budget")
+        problems.append(f"site: {total} visible words > {SITE_MAX} — the site-wide guard; collapse or merge")
     return rows, problems
 
 
@@ -151,7 +173,7 @@ def main(argv: list[str]) -> int:
         print(f"\n{len(rows)} nav pages · {total} visible words (budget {SITE_MAX}) · {reading_time(total)} at {WPM} wpm")
         for p in problems:
             print("FAIL", p)
-        print("PASS — the whole site scans in one sitting" if not problems else f"FAIL — {len(problems)} problem(s)")
+        print("PASS — every page scans in 3 minutes" if not problems else f"FAIL — {len(problems)} problem(s)")
     return 1 if problems else 0
 
 

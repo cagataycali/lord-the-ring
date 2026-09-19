@@ -2,12 +2,12 @@
 description: "How the work was organised: parallel agent lanes, their coordination files, and where their ledgers live."
 ---
 
-# Dev notes — the lanes
+# The lanes
 
-The protocol, driver, capture toolkit and the tiny health platform were built
-on 2026-09-19 by several tiny agents working in parallel **lanes**, each in
-its own git worktree, coordinating through inbox files and a radio lock
-("RING2 MINE / BACK") because the ring holds one BLE central.
+!!! tldr "In 10 seconds"
+    Protocol, driver, capture toolkit and the tiny health platform were built on **2026-09-19** by tiny agents working
+    in parallel **lanes**, each in its own git worktree, coordinating through inbox files and a radio lock
+    ("RING2 MINE / BACK") because the ring holds one BLE central. Their ledgers are kept verbatim.
 
 | lane | scope | ledger |
 |---|---|---|
