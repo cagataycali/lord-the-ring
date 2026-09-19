@@ -10,13 +10,14 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
 UNITS = dict(heart_rate="bpm", spo2="%", skin_temp="degC", steps="count", calories="kcal", distance="m",
-             sleep_stage="stage", battery="%", wear="bool")
+             sleep_stage="stage", battery="%", wear="bool", charging="bool", button="event")
 INGEST_URL = os.environ.get("TINY_HEALTH_INGEST", "https://tiny.technology/api/health/ingest")
 FALLBACK = Path(os.environ.get("RING_SAMPLES_JSONL", "evidence/samples.jsonl"))
 # JY sleepQuality → CONTRACT stage (0 awake 1 light 2 deep 3 rem 4 unknown). Provisional until proven live.
@@ -49,8 +50,17 @@ def from_temperature(d: dict, raw: bytes | None = None) -> list[dict]:
     return [sample("skin_temp", round(v, 2), d.get("timestamp"), raw)] if v else []
 
 
-def from_battery(d: dict, raw: bytes | None = None) -> list[dict]:
-    return [sample("battery", d["battery_percent"], None, raw)] if "battery_percent" in d else []
+def from_battery(d: dict, raw: bytes | None = None, ts: float | None = None) -> list[dict]:
+    if "battery_percent" not in d:
+        return []
+    out = [sample("battery", d["battery_percent"], ts, raw)]
+    if "charging" in d:
+        out.append(sample("charging", int(bool(d["charging"])), ts, raw))
+    return out
+
+
+def from_button(d: dict, raw: bytes | None = None, ts: float | None = None) -> list[dict]:
+    return [sample("button", d["event"], ts, raw)] if "event" in d else []
 
 
 def from_step_history(items: Iterable[dict]) -> list[dict]:
@@ -110,10 +120,28 @@ def post(samples: list[dict], device: dict[str, Any], *, url: str = INGEST_URL, 
         body.update(deviceId=creds[0], token=creds[1])
     try:
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                     headers={"content-type": "application/json", "user-agent": "lord-the-ring/0.1"})
+                                     headers={"content-type": "application/json", "user-agent": "tiny-ring-driver/0.1 (+lord-the-ring)"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode() or "{}")
+            ct = resp.headers.get("content-type", "")
+            text = resp.read().decode()
+            if "json" not in ct:
+                raise RuntimeError(f"ingest door returned {ct or 'no content-type'} (not live?)")
+            return json.loads(text or "{}")
+    except urllib.error.HTTPError as e:
+        try:
+            err = json.loads(e.read().decode())
+        except Exception:  # noqa: BLE001
+            err = {}
+        if e.code in (400, 401, 403):  # our fault: do not queue garbage forever
+            return {"ok": False, "status": e.code, **err}
+        exc: Exception = e
+        return _queue(samples, device, exc)
     except Exception as e:  # noqa: BLE001
+        return _queue(samples, device, e)
+
+
+def _queue(samples: list[dict], device: dict[str, Any], e: Exception) -> dict[str, Any]:
+    if True:
         FALLBACK.parent.mkdir(parents=True, exist_ok=True)
         with FALLBACK.open("a") as f:
             for s in samples:

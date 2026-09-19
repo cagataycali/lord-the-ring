@@ -62,3 +62,14 @@ def test_header_total_before_index():
     f = parse(bytes.fromhex("fefc2200" "0500" "0200" "0000"))
     assert (f.total, f.idx) == (5, 2) and not f.last
     assert codec.Frame(0x22, b"", idx=2, total=5).encode().hex() == "fefc220005000200" + "0000"
+
+
+def test_bridge_step_delta_and_battery():
+    from ring.bridge import Bridge
+    b = Bridge(None, "/dev/null", post=False)
+    fr = codec.Frame(29, b"")
+    b.on_frame(fr, {"timestamp": 100, "steps": 1000, "calories": 10, "distance": 400})
+    b.on_frame(fr, {"timestamp": 160, "steps": 1030, "calories": 11, "distance": 420})
+    assert sorted((s["metric"], s["value"]) for s in b.pending) == [("calories", 1), ("distance", 20), ("steps", 30)]
+    b.on_frame(codec.Frame(6, b"\x5b\x01"), {"battery_percent": 91, "charging": 1})
+    assert [s["metric"] for s in b.pending[-2:]] == ["battery", "charging"]

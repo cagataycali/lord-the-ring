@@ -82,6 +82,18 @@ def info(address: str = ADDR, evidence: str = EVID):
 
 
 @app.command()
+def bridge(address: str = ADDR, evidence: str = "evidence/bridge.jsonl", days: int = 2, flush_s: float = 30.0,
+           resync_s: float = 900.0, post: bool = True, auto_hr_min: int = 5):
+    """Stay connected: handshake → history sync → live HR/battery/SpO2/temp/button → POST to tiny health; auto-reconnect."""
+    from .bridge import Bridge
+    b = Bridge(address, evidence, days=days, flush_s=flush_s, resync_s=resync_s, post=post, auto_hr_min=auto_hr_min)
+    try:
+        _run(b.run())
+    except KeyboardInterrupt:
+        _out(b.stats)
+
+
+@app.command()
 def handshake(address: str = ADDR, evidence: str = EVID):
     """LoraFit's post-connect sequence (time, app-info, auto-HR, features, info, battery)."""
     _run(_simple(address, evidence, lambda r: C.handshake(r, heartbeat=False)))
