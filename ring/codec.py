@@ -61,6 +61,7 @@ class Cmd:
     STOP_OFFLINE_TRANSFER = 64
     SET_ALARMS = 65
     UNBIND = 67
+    DEVICE_NAME = 68  # LIVE: unsolicited on connect, payload = len u8 + ASCII BLE name (not in APK parser)
     QUERY_ALARMS = 69
 
 
@@ -84,6 +85,16 @@ class Frame:
 
 def build(cmd: int, payload: bytes = b"") -> bytes:
     return Frame(cmd, payload).encode()
+
+
+def parse_headerless(data: bytes) -> dict[str, Any] | None:
+    """LIVE: ring emits a 13-byte frame without FEFC header on connect and after cmd 6:
+    `0c | fw u16 | mac[6] | 3a00 | 4800` (0c = length 12). Same fields as the 0x594A manufacturer data tail."""
+    if len(data) == 13 and data[0] == 0x0C:
+        return dict(firmware_version=struct.unpack_from("<H", data, 1)[0],
+                    mac_address=":".join(f"{x:02X}" for x in data[3:9]),
+                    w1=struct.unpack_from("<H", data, 9)[0], w2=struct.unpack_from("<H", data, 11)[0])
+    return None
 
 
 def parse(data: bytes) -> Frame:
@@ -178,6 +189,8 @@ def decode(cmd: int, p: bytes) -> dict[str, Any]:
     elif cmd == Cmd.QUERY_ALARMS:
         d["alarms"] = [dict(enabled=p[i] == 1, hour=p[i + 1], minute=p[i + 2], repeat_mask=p[i + 3] & 0x7F)
                        for i in range(0, len(p) - 3, 4) if any(p[i:i + 4])]
+    elif cmd == Cmd.DEVICE_NAME and p and len(p) >= 1 + p[0]:
+        d["name"] = p[1:1 + p[0]].decode("ascii", "replace")
     elif cmd in (Cmd.SET_ALARMS, Cmd.UNBIND) and p:
         d["result"] = p[0]
     elif cmd == Cmd.PAUSE_RESUME_SPORT and len(p) >= 2:

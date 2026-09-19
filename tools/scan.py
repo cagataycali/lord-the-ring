@@ -9,7 +9,7 @@ def cb(dev, adv):
     md = {f"{k:04X}": v.hex() for k, v in adv.manufacturer_data.items()}
     rec = dict(address=dev.address, name=adv.local_name, rssi=adv.rssi, uuids=adv.service_uuids, mfr=md)
     key = dev.address
-    hit = (adv.local_name or "").upper().startswith("SR") or any("56ff" in u for u in adv.service_uuids) or "22EB" in md
+    hit = (adv.local_name or "").upper().startswith(("SR","JY")) or any("56ff" in u for u in adv.service_uuids) or "22EB" in md
     if key not in seen or hit:
         seen[key] = rec
         if hit:

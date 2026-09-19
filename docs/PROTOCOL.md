@@ -110,6 +110,7 @@ convert with `utc = dev - tz_offset_seconds` (`BleCommonUtils.deviceTimestampToU
 | 66 | ? | – | android_connect_request / ios_connect_request / classic_bt_address |
 | 67 | requestDeviceUnbind | – | unbind_result |
 | 69 | queryAlarmList | – | alarms[] (4 B each) |
+| 68 | (event) device name | – | len u8 + ASCII BLE name (LIVE; not in APK parser) |
 | — | clearOfflineAudioData(u16) | u16 | (cmd id TODO) |
 
 ## 4b. Connection sequence [APK: CardManager2.onConnected / hr7.enableNotifications]
@@ -142,8 +143,37 @@ Y/M/D/h/m/s, 0x3E heartbeat every ~2 s, 0x21→0x2A history, 0x07 open HR, 0x1E 
 0x2F, 0x3D. One op **0x44 (68)** ("name") is not in the APK's BLEProtocolManager — bytes requested from DYN.
 Full dumps: `captures/` + docs/LIVE-CAPTURE.md (DYN).
 
+## 7b. LIVE from the Mac mini (bleak, 2026-09-19 15:2x–15:4xZ, evidence/{gatt,handshake,hr,sync,alarms,find}.jsonl)
+
+Connected to **ring 1 `SR116-088D`** (73:01:06:00:08:8D, on charger, fw 0x0098=152, LoraFit had released it) and
+observed ring 2 advertising as **`JY-Y3-011A`** (73:01:06:00:01:1A). Facts now [LIVE]:
+
+- **Advertising**: name `SR116-088D` / `JY-Y3-011A` (per-unit label, NOT a fixed prefix — filter on 0x594A mfr id or
+  FEF5 svc); service UUIDs **0xFEF5 + 0x1812 (HID)**; manufacturer data company id **0x594A ("JY")** =
+  `mac[6] | fw u16 | 3a00 | 4800 | 01 01 | 00×4` (MAC in clear, no XOR — the huahen 0x22EB layout does NOT apply).
+- **Chipset: Dialog/Renesas DA145xx** — service 0xFEF5 with the standard SUOTA characteristic set (5f78df94-…
+  status notify, 8082caa8 mem-dev, 724249f0 gpio-map, 6c53db25 mem-info, 9d84b9a3 patch-len, 457871e8 patch-data,
+  64b4e8b5/42c3dfdd/b7de1eea version/mtu/pd). **Never write these** (OTA). No DIS strings; 0x2A50 PnP ID =
+  `01 ac05 2002 1001` (Bluetooth SIG vendor 0x05AC, product 0x0220, version 0x0110). Extra vendor svc **0xFF12**
+  (FF15 read/write-wo-resp, FF14 notify) — unknown, untouched.
+- **GATT handles**: 33F3 = h22, 33F4 = h24 (matches DYN's 0x0017/0x0019 att handles incl. CCCD), BAS 2A19 = h43
+  (read `64` = 100 % while the JY cmd 6 said 77 % — BAS is not reliable; use cmd 6). MTU negotiated 512 (CoreBluetooth).
+- **On connect (unsolicited, in this order)**: cmd 37 devinfo `9800 73010600088d daa5 01a0` (fw 152, mfr 0xA5DA,
+  model 0xA001), a **headerless 13-B frame** `0c 9800 73010600088d 3a00 4800`, cmd **68 name** `0a "SR116-088D"`,
+  cmd 55 features `00 01` (remote-recording off, storage on), cmd 29 step snapshot, cmd 6 battery `4d 01` (77 %, charging).
+- **Echo semantics**: settings commands (1, 8, 26, 30) are acknowledged by the ring echoing the SAME frame back
+  (set-time echoes decoded Y/M/D/h/m/s `ea07 09 13 0b 1b 33` = 2026-09-19 11:27:51 local).
+- **History syncs**: `33/34/36 + day` → item packets (each `idx=1,total=1`, several items per packet) → terminator
+  **42/43/45** carrying the day's 00:00 local timestamp (`80d0ad6a0000` = 2026-09-19 00:00 EDT). For the in-progress
+  day the sleep sync returned items but no 43 → driver idle-closes after 3 s. **Sleep bucket = 300 s**
+  (`036aae6a…` → `2f6bae6a…`), quality 0 + motion 2 while on the charger.
+- Proven acks: cmd 69 alarms → empty list; cmd 4 vibrate mode 1 → echo `01` (physical vibration not yet confirmed by
+  a human); cmd 7 open HR → ack, **no cmd-11 samples while on charger / off finger** (expected).
+- Not yet proven (need the ring on a finger): live HR values, SpO2 (23→24), temperature (20→21), health records (36),
+  step buckets (33) with non-zero data, button events (40), audio (52).
+
 ## 8–9. Open items
 
-- LIVE proof of every row above (ring 2 needed — see STATUS-R.md OWNER ASK).
-- cmd 42/43/9/11 payloads; exact `vibrateLED` modes; which byte in cmd 2 is which.
-- FCC 2BSR6-SR116 internal photos → chipset.
+- LIVE proof of the on-finger rows (§7b last bullet) — needs a ring worn for ~10 min near the Mac mini.
+- cmd 9 payload; exact `vibrateLED` modes (owner to confirm buzz); which byte in cmd 2 is which; svc 0xFF12 purpose.
+- Chipset detail (DA14531 vs DA14585) — SUOTA version char read returned empty; ask the ring for 0x2A50 only.

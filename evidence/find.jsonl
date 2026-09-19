@@ -1,0 +1,11 @@
+{"kind": "connect", "address": "BFC89357-0793-86DD-AB1B-6E4C35DFB50E", "mtu": 512, "ts": 1789832068.281038}
+{"kind": "tx", "cmd": 4, "hex": "fefc040001000100010001", "ts": 1789832068.325243}
+{"kind": "rx", "hex": "fefc37000100010002000001", "ts": 1789832068.355243}
+{"kind": "msg", "cmd": 55, "packets": 1, "payload_hex": "0001", "decoded": {"remote_recording_enabled": false, "recording_storage_enabled": true}, "ts": 1789832068.3554912}
+{"kind": "rx", "hex": "fefc1d00010001000e004373ae6a00000000000000000000", "ts": 1789832068.384346}
+{"kind": "msg", "cmd": 29, "packets": 1, "payload_hex": "4373ae6a00000000000000000000", "decoded": {"timestamp": 1789832067, "steps": 0, "calories": 0, "distance": 0}, "ts": 1789832068.3845172}
+{"kind": "rx", "hex": "fefc06000100010002005501", "ts": 1789832068.4163089}
+{"kind": "msg", "cmd": 6, "packets": 1, "payload_hex": "5501", "decoded": {"battery_percent": 85, "charging": 1}, "ts": 1789832068.416474}
+{"kind": "rx", "hex": "fefc040001000100010001", "ts": 1789832068.4302652}
+{"kind": "msg", "cmd": 4, "packets": 1, "payload_hex": "01", "decoded": {}, "ts": 1789832068.430448}
+{"kind": "disconnect", "address": "BFC89357-0793-86DD-AB1B-6E4C35DFB50E", "ts": 1789832068.4605162}

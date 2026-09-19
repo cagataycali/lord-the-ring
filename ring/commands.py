@@ -35,18 +35,53 @@ async def get_steps(r: Ring):
     return await r.send(Cmd.GET_STEP_INFO)
 
 
+async def _collect(r: Ring, cmd: int, done_cmd: int, day: int, timeout: float) -> dict[str, Any]:
+    """History syncs (LIVE 2026-09-19): request cmd+day → 0..n item packets (each idx/total 1/1) → terminator
+    `done_cmd` carrying the day's 00:00 local timestamp. Collect items until the terminator or timeout."""
+    items: list[dict] = []
+    raw: list[str] = []
+    done: asyncio.Future = asyncio.get_event_loop().create_future()
+    last = [time.monotonic()]
+
+    def lst(fr: codec.Frame, d: dict):
+        if fr.cmd == cmd:
+            items.extend(d.get("items", []))
+            raw.append(fr.payload.hex())
+            last[0] = time.monotonic()
+        elif fr.cmd == done_cmd and not done.done():
+            done.set_result(d.get("timestamp"))
+
+    r.listeners.append(lst)
+    t0 = time.monotonic()
+    try:
+        await r.send(cmd, bytes([day]), reply=-1)
+        day_start = None
+        while time.monotonic() - t0 < timeout:
+            if done.done():
+                day_start = done.result()
+                break
+            # LIVE: for the in-progress day the sleep sync (34) sends its items but no 43 terminator → idle-close
+            if raw and time.monotonic() - last[0] > 3.0:
+                break
+            await asyncio.sleep(0.1)
+    finally:
+        r.listeners.remove(lst)
+    return dict(day=day, day_start_utc=day_start, items=items, packets=len(raw), terminated=day_start is not None)
+
+
 async def get_step_history(r: Ring, day: int = 0):
-    """day 0 = today, 1 = yesterday ... (APK passes a day offset byte)."""
-    return await r.send(Cmd.GET_STEP_HISTORY, bytes([day]), timeout=15)
+    """cmd 33 (day 0 = today, 1 = yesterday…) → 16-B buckets, terminated by cmd 42."""
+    return await _collect(r, Cmd.GET_STEP_HISTORY, 42, day, 20)
 
 
 async def get_sleep(r: Ring, day: int = 0):
-    return await r.send(Cmd.GET_SLEEP, bytes([day]), timeout=15)
+    """cmd 34 → 8-B buckets every 300 s {quality, motion}, terminated by cmd 43."""
+    return await _collect(r, Cmd.GET_SLEEP, 43, day, 20)
 
 
 async def get_health_record(r: Ring, day: int = 0):
-    """Historic HR/SpO2/temperature samples (14-byte items)."""
-    return await r.send(Cmd.GET_HEALTH_RECORD, bytes([day]), timeout=20)
+    """cmd 36 → 14-B items {hr, spo2, temp/10, u32}, terminated by cmd 45."""
+    return await _collect(r, Cmd.GET_HEALTH_RECORD, 45, day, 30)
 
 
 async def hr_live(r: Ring, seconds: float = 30.0, on_sample=None) -> list[dict[str, Any]]:

@@ -19,15 +19,19 @@ CH_WRITE = "000033f3-0000-1000-8000-00805f9b34fb"
 CH_NOTIFY = "000033f4-0000-1000-8000-00805f9b34fb"
 CH_BATTERY = "00002a19-0000-1000-8000-00805f9b34fb"
 CID = 0x22EB
+CID_JY = 0x594A  # "JY" — what ring 2 actually advertises: mac[6] + 98 00 3a 00 48 00 01 01 00 00 00 00
 
 
 def is_ring(name: str | None, uuids: list[str], mfr: dict[int, bytes]) -> bool:
     n = (name or "").upper()
-    return n.startswith("SR1") or any("56ff" in u.lower() for u in uuids) or CID in mfr
+    return n.startswith(("SR1", "JY-")) or any("56ff" in u.lower() for u in uuids) or CID in mfr or CID_JY in mfr
 
 
 def decode_mfr(mfr: dict[int, bytes]) -> dict[str, Any] | None:
     """huahen BleVendorDataParser layout: cid u16 bid u16 pid u16 state u8 mac[6]^0xAD reserve[16]."""
+    if CID_JY in mfr:
+        raw = mfr[CID_JY]
+        return dict(cid="594A", mac=":".join(f"{x:02X}" for x in raw[:6]), tail=raw[6:].hex(), raw=raw.hex())
     raw = mfr.get(CID)
     if raw is None:
         return None
@@ -141,7 +145,8 @@ class Ring:
         try:
             fr = codec.parse(b)
         except ValueError as e:
-            self.ev.log(kind="rx_unparsed", hex=b.hex(), error=str(e))
+            hl = codec.parse_headerless(b)
+            self.ev.log(kind="rx_headerless" if hl else "rx_unparsed", hex=b.hex(), decoded=hl, error=None if hl else str(e))
             return
         parts = self._parts.setdefault(fr.cmd, [])
         parts.append(fr)
