@@ -73,7 +73,8 @@ class Frame:
     total: int = 1
 
     def encode(self) -> bytes:
-        return HEADER.pack(MAGIC, self.cmd, self.idx, self.total, len(self.payload)) + self.payload
+        # wire order = magic | cmd | TOTAL | INDEX | len  (hy7: log "BLE包进度 %d/%d" prints (i3, i2) = index/total)
+        return HEADER.pack(MAGIC, self.cmd, self.total, self.idx, len(self.payload)) + self.payload
 
     @property
     def last(self) -> bool:
@@ -100,7 +101,7 @@ def parse_headerless(data: bytes) -> dict[str, Any] | None:
 def parse(data: bytes) -> Frame:
     if len(data) < HEADER_LEN:
         raise ValueError(f"short frame: {data.hex()}")
-    magic, cmd, idx, total, n = HEADER.unpack_from(data)
+    magic, cmd, total, idx, n = HEADER.unpack_from(data)
     if magic != MAGIC:
         raise ValueError(f"bad magic 0x{magic:04X}: {data.hex()}")
     if len(data) != HEADER_LEN + n:

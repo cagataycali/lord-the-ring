@@ -55,3 +55,10 @@ def test_export_shapes():
     segs = X.from_sleep([dict(timestamp=1, sleepQuality=1, moveIntensity=0), dict(timestamp=2, sleepQuality=1, moveIntensity=3),
                          dict(timestamp=3, sleepQuality=2, moveIntensity=0)], "sl_x")
     assert [x["value"] for x in segs] == [2, 1] and segs[0]["session_id"] == "sl_x"
+
+
+def test_header_total_before_index():
+    # multi-packet frame 2 of 5: wire = FEFC cmd(34) total(5) idx(2) len(0)
+    f = parse(bytes.fromhex("fefc2200" "0500" "0200" "0000"))
+    assert (f.total, f.idx) == (5, 2) and not f.last
+    assert codec.Frame(0x22, b"", idx=2, total=5).encode().hex() == "fefc220005000200" + "0000"

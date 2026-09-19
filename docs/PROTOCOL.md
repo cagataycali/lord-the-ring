@@ -48,8 +48,9 @@ All little-endian, **no checksum, no CRC**:
 offset  size  field
 0       2     magic   0xFCFE  → bytes FE FC on the wire (short -770)
 2       2     cmd     command id (see §4)
-4       2     idx     packet index (1-based); requests always 1
-6       2     total   total packets in this logical message; requests always 1
+4       2     total   total packets in this logical message; requests always 1
+6       2     idx     packet index (1-based); requests always 1   ← order CORRECTED 2026-09-19 (was swapped in v1;
+                      hy7 logs "BLE包进度 %d/%d" with (field6, field4) = index/total; credit lane S)
 8       2     len     payload length N
 10      N     payload
 ```
