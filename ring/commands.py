@@ -142,3 +142,28 @@ async def heartbeat(r: Ring):
 
 async def raw(r: Ring, cmd: int, payload_hex: str = "", reply: int | None = None):
     return await r.send(cmd, bytes.fromhex(payload_hex), reply=reply)
+
+
+APP_ID = bytes.fromhex("6c6f72642d7468652d72696e67")[:12].ljust(12, b"\0")  # "lord-the-rin" — any 12 bytes; LoraFit uses its install UUID
+
+
+async def set_app_info(r: Ring, app_id: bytes = APP_ID):
+    """cmd 26: 0x00 + 12-byte app identity (SimpleDeviceId.get12ByteDeviceId(appUUID)). Not a secret."""
+    return await r.send(Cmd.SET_APP_INFO, b"\x00" + app_id[:12].ljust(12, b"\0"), timeout=3)
+
+
+async def handshake(r: Ring, auto_hr: bool = True, interval_min: int = 5, heartbeat: bool = True):
+    """Mirror LoraFit's post-connect sequence (CardManager2.onConnected → 1 s delay → setTime, setAppInfo,
+    open/closeHR, setAutoHeartRateSetting(0,0,23,59,on,interval), queryDeviceFeature → startAppHeartbeat)."""
+    out = {}
+    await asyncio.sleep(1.0)
+    out["time"] = await set_time(r)
+    out["app_info"] = await set_app_info(r)
+    out["close_hr"] = await r.send(Cmd.CLOSE_HR, timeout=2)
+    out["auto_hr"] = await set_auto_hr(r, 0, 0, 23, 59, auto_hr, interval_min)
+    out["features"] = await get_features(r)
+    out["device_info"] = await get_device_info(r)
+    out["battery"] = await get_battery(r)
+    if heartbeat:
+        r.start_heartbeat(2.0)
+    return out

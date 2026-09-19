@@ -80,11 +80,11 @@ convert with `utc = dev - tz_offset_seconds` (`BleCommonUtils.deviceTimestampToU
 | 19 | setBpCalibration | u16 sys, u16 dia | ack |
 | 20 | openCloseTemperature | u8 | 21: ts6, temperature_raw i16 (/100 °C) |
 | 23 | openCloseSpo2 | u8 | 24: ts6, spo2 u8 |
-| 26 | setAppInfo | 0x00 + 12 bytes | ack |
+| 26 | setAppInfo | 0x00 + 12-byte app id (SimpleDeviceId from app UUID) | ack |
 | 27 | (stream) multi-sport realtime | – | ts6 start, sport_type u8, ts6 now, duration u16, steps u32, calories u16, distance u16, heart_rate u8, temp i16 (/10), spo2 u8 (26 B) |
 | 28 | setAppRunningInfo | u32 | ack |
 | 29 | getStepInfo | – | 29: ts6, steps u32, calories u16, distance u16 |
-| 30 | setAutoHeartRateSetting | u8 ×4, enable u8, u8 | ack |
+| 30 | setAutoHeartRateSetting | start_h, start_m, end_h, end_m, enable u8, interval_min u8 (app: 0,0,23,59,on,5) | ack |
 | 33 | getStepCountInfo(day) | u8 day-offset | items[16 B]: ts6, duration u16, steps u32, calories u16, distance u16 (0xFF-filled = end) |
 | 34 | getSleepData(day) | u8 day-offset | items[8 B]: ts6, sleepQuality u8, moveIntensity u8 |
 | 36 | getHealthRecord(day) | u8 day-offset | items[14 B]: ts6, heart_rate u8, spo2 u8, temperature_tenths i16, u32 (unused) |
@@ -103,7 +103,7 @@ convert with `utc = dev - tz_offset_seconds` (`BleCommonUtils.deviceTimestampToU
 | 54 | ? | – | streaming, audio_source |
 | 55 | queryDeviceFeature | 00 00 | remote_recording_enabled, recording_storage_enabled, classic_bt_supported, alarm_supported (u8 each) |
 | 61 | queryOfflineAudioFileCount | – | offline_file_count u16 |
-| 62 | sendAppHeartbeat | – | – |
+| 62 | sendAppHeartbeat | – | – (sent every 2 s by the app once features are known) |
 | 63 | stopOfflineRecord | – | – |
 | 64 | stopOfflineRecordTransfer | – | – |
 | 65 | setAlarmList | 5 × (enabled u8, hour, minute, repeatMask&0x7F) = 20 B | alarm_set_result |
@@ -111,6 +111,16 @@ convert with `utc = dev - tz_offset_seconds` (`BleCommonUtils.deviceTimestampToU
 | 67 | requestDeviceUnbind | – | unbind_result |
 | 69 | queryAlarmList | – | alarms[] (4 B each) |
 | — | clearOfflineAudioData(u16) | u16 | (cmd id TODO) |
+
+## 4b. Connection sequence [APK: CardManager2.onConnected / hr7.enableNotifications]
+
+1. GATT connect, `requestConnectionPriority(HIGH)`, read BAS 0x2A19, enable CCCD on 0x33F4 (≈100 ms delays between).
+2. +1000 ms: `setTime` (1) → `setAppInfo` (26: `00` + 12-byte app id derived from the app's install UUID — identity,
+   not a secret) → `openHeartRate`(7) if the user enabled live HR, else `closeHeartRate`(8) →
+   `setAutoHeartRateSetting`(30) = `00 00 17 3B <enabled> <interval_min>` (window 00:00–23:59, default 5 min).
+3. `queryDeviceFeature` (55); when recording is supported the app starts `sendAppHeartbeat` (62) every 2000 ms.
+4. Writes are queued and paced ≥300 ms apart (150 ms during audio transfer); a write that fails 3× is dropped.
+No pairing/bonding, no challenge–response was found anywhere in the JY path.
 
 ## 5. Audio ("AI recording") path [APK]
 

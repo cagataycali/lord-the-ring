@@ -82,6 +82,12 @@ def info(address: str = ADDR, evidence: str = EVID):
 
 
 @app.command()
+def handshake(address: str = ADDR, evidence: str = EVID):
+    """LoraFit's post-connect sequence (time, app-info, auto-HR, features, info, battery)."""
+    _run(_simple(address, evidence, lambda r: C.handshake(r, heartbeat=False)))
+
+
+@app.command()
 def battery(address: str = ADDR, evidence: str = EVID):
     _run(_simple(address, evidence, C.get_battery))
 

@@ -78,6 +78,9 @@ class Ring:
         self._waiters: dict[int, list[asyncio.Future]] = {}
         self.listeners: list[Callable[[codec.Frame, dict], None]] = []
         self.raw_listeners: list[Callable[[bytes], None]] = []
+        self.write_gap = 0.3  # LoraFit spaces writes >=300 ms (hr7.H), 150 ms during audio transfer
+        self._last_write = 0.0
+        self._hb_task: asyncio.Task | None = None
 
     async def __aenter__(self):
         self.client = BleakClient(self.address, timeout=20.0)
@@ -86,7 +89,21 @@ class Ring:
         await self.client.start_notify(CH_NOTIFY, self._on_notify)
         return self
 
+    def start_heartbeat(self, period: float = 2.0) -> None:
+        """LoraFit sends cmd 62 every 2 s while connected (hr7.f Runnable, T=2000)."""
+        async def loop():
+            while self.client and self.client.is_connected:
+                await self.send(62, reply=-1)
+                await asyncio.sleep(period)
+        self._hb_task = asyncio.get_event_loop().create_task(loop())
+
+    def stop_heartbeat(self) -> None:
+        if self._hb_task:
+            self._hb_task.cancel()
+            self._hb_task = None
+
     async def __aexit__(self, *exc):
+        self.stop_heartbeat()
         if self.client and self.client.is_connected:
             try:
                 await self.client.stop_notify(CH_NOTIFY)
@@ -154,7 +171,11 @@ class Ring:
         self.ev.log(kind="tx", cmd=cmd, hex=frame.hex())
         if self.verbose:
             print(f"-> cmd {cmd:3d} {frame.hex()}")
+        gap = self.write_gap - (time.monotonic() - self._last_write)
+        if gap > 0:
+            await asyncio.sleep(gap)
         await self.client.write_gatt_char(CH_WRITE, frame, response=False)
+        self._last_write = time.monotonic()
         if fut is None:
             return None
         try:
