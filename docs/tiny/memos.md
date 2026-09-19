@@ -71,6 +71,20 @@ Turn it off with `health_alert_rules {memo_agent: false}` (or
 `PUT /api/health/rules {"memo_agent": false}`) — memos then stay plain inbox
 notes. Memos that transcribe to nothing (charger rumble) never start a job.
 
+## The button as a hotkey
+
+Taps arrive as `button` samples (cmd 40). Every tap logs a `ring_button` event;
+set a standing instruction and the tap becomes a hotkey for your tiny:
+
+```
+health_alert_rules {button_prompt: "tell me my next meeting"}
+```
+
+Each tap then runs one agent turn (`ring-button-<sha>`, idempotent per tap) and
+the one-line reply is pushed. Proven on production with a synthetic tap:
+*"Your Black ring is at 100% battery, and you've taken 0 steps today."*
+`button_prompt: null` turns it back into a plain event.
+
 ## What else the agent does with them
 
 *"What did I note on the ring this morning?"* → `health_memos` → the
