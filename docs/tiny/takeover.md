@@ -31,7 +31,7 @@ Status: ✅ done · 🟡 partial · ❌ missing · 📄 documented only (never i
 | 1 | Link + time sync + app identity | 1, 26, 37, 55, 62 | ✓ | ✅ iOS/Android | ✅ device row fw/mac | ✅ health_devices | heartbeat 62 every 2 s only needed for audio |
 | 2 | Battery + charging | 6 (BAS lies) | ✓ | ✅ | ✅ charging/charging_ts | ✅ | debounce 5 min (H) |
 | 3 | Live HR | 7, 11, 17(end), 8 | ✓ | ✅ | ✅ series | ✅ | wear rule: 0 ticks in 30 s = off finger — 🟡 not surfaced |
-| 4 | Auto-HR schedule | 30 (0x1E) | ✓ 00:00–23:59 / 5 min | 🟡 written fixed 5 min on connect | ✅ queue `set_auto_hr {enabled, interval_min}` | ✅ ring_command set_auto_hr | no persisted setting yet (re-connect resets to 5 min) |
+| 4 | Auto-HR schedule | 30 (0x1E) | ✓ 00:00–23:59 / 5 min | ✅ owner pref applied on link + on change (iOS, next OTA) | ✅ `health_prefs.auto_hr_min` (0045) rides on every claim reply | ✅ health_alert_rules {auto_hr_min: 0\|5..60\|null} | done 2026-09-19 18:30Z |
 | 5 | SpO₂ | 23 (0x17), 24 | ✓ | ❌ | 🟡 records only | 🟡 | request on connect + measure-now |
 | 6 | Skin temperature | records 36 only | ✓ | ✅ via 36 | ✅ | ✅ | cradle 31 °C artefact tagged |
 | 7 | Health records (HR/SpO₂/temp history) | 36 → 45 | ✓ | ✅ | ✅ | ✅ | |
@@ -50,7 +50,8 @@ Status: ✅ done · 🟡 partial · ❌ missing · 📄 documented only (never i
 | 20 | HID paste (translation flow) | 41 | ✓ | ❌ | – | – | 📄 skip (macOS bond side-effect) |
 | 21 | Background sync / reconnect / restoration | – | ✓ | 🟡 single ring; restoration array | – | – | multi-ring build 102 (lane H) |
 | 22 | ⭐ Agent reaches the ring | – | ✗ | ✅ iOS ≥103 claim loop (find/battery/status/hr/spo2/auto_hr/sync/memo_pull) · ✅ Android (same 8 verbs, 29d7aa32; on-metal proof pending — Pixel off USB) | ✅ ring_commands queue (0042, live) | ✅ ring_command tool | gateways must implement [tiny/agent.md](agent.md) |
-| 23 | ⭐ Ring as fleet endpoint | – | ✗ | ❌ | ❌ | ❌ | kind ring, presence = gateway heartbeat |
+| 23 | ⭐ Ring as fleet endpoint | – | ✗ | – | ✅ `health-endpoint.ts`: endpoint-kind device per ring, presence = last sync (15 min), worker hosts `/ring/<hd>/api/{telemetry,chat}` | ✅ `use_device invoke "Silver ring" "battery"` → ring command queue → sentence (prod-proven 18:50Z) | done |
+| 25 | ⭐ Staleness watchdog ("disconnected") | – | badge in app | – | ✅ `health-watch.ts` cron: ring silent > 3 h → one push + `health_stale` per outage, cleared by ingest | – | done 2026-09-19 18:36Z |
 | 24 | ⭐ Health hunk in agent context | – | ✗ | – | ✅ healthBrief | ✅ | done (lane H) |
 
 ## 2. Priority order (drives the lane)
