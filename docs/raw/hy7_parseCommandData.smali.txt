@@ -1,0 +1,1308 @@
+    private void parseCommandData(int r26, byte[] r27, int r28, int r29) {
+            r25 = this;
+            r8 = r25
+            r0 = r26
+            r5 = r27
+            r3 = r28
+            r4 = r29
+            tz6$a r1 = r8.f
+            if (r1 != 0) goto Lf
+            return
+        Lf:
+            java.util.HashMap r9 = new java.util.HashMap
+            r9.<init>()
+            java.nio.ByteBuffer r6 = java.nio.ByteBuffer.wrap(r27)
+            java.nio.ByteOrder r1 = java.nio.ByteOrder.LITTLE_ENDIAN
+            r6.order(r1)
+            java.lang.Integer r1 = java.lang.Integer.valueOf(r28)
+            java.lang.String r2 = "totalPackets"
+            r9.put(r2, r1)
+            java.lang.Integer r1 = java.lang.Integer.valueOf(r29)
+            java.lang.String r2 = "currentPacket"
+            r9.put(r2, r1)
+            java.lang.String r10 = "BLEProtocolManager"
+            r7 = 1
+            if (r0 == r7) goto L6e9
+            r11 = 6
+            if (r0 == r11) goto L6c4
+            r13 = 21
+            java.lang.String r14 = "temperature_celsius"
+            java.lang.String r15 = "timestamp"
+            if (r0 == r13) goto L697
+            r13 = 24
+            java.lang.String r1 = "spo2"
+            if (r0 == r13) goto L677
+            r13 = 27
+            java.lang.String r2 = "duration"
+            r18 = 4294967295(0xffffffff, double:2.1219957905E-314)
+            java.lang.String r12 = "distance"
+            java.lang.String r11 = "calories"
+            java.lang.String r7 = "steps"
+            r21 = r14
+            java.lang.String r14 = "heart_rate"
+            if (r0 == r13) goto L557
+            r13 = 29
+            r22 = r12
+            if (r0 == r13) goto L518
+            r13 = 40
+            r23 = 0
+            if (r0 == r13) goto L4f6
+            r13 = 45
+            if (r0 == r13) goto L4e3
+            r13 = 61
+            if (r0 == r13) goto L4ca
+            r13 = 69
+            if (r0 == r13) goto L4bd
+            r13 = 10
+            if (r0 == r13) goto L497
+            r13 = 11
+            if (r0 == r13) goto L473
+            r13 = 33
+            java.lang.String r12 = "items"
+            if (r0 == r13) goto L3dc
+            r2 = 34
+            r7 = 8
+            if (r0 == r2) goto L37f
+            r2 = 42
+            if (r0 == r2) goto L36e
+            r2 = 43
+            if (r0 == r2) goto L35d
+            switch(r0) {
+                case 36: goto L2ee;
+                case 37: goto L291;
+                case 38: goto L27c;
+                default: goto L91;
+            }
+        L91:
+            switch(r0) {
+                case 47: goto L258;
+                case 48: goto L234;
+                case 49: goto L234;
+                case 50: goto L20c;
+                case 51: goto L20c;
+                case 52: goto L20c;
+                case 53: goto Lb2;
+                case 54: goto L1a4;
+                case 55: goto L142;
+                default: goto L94;
+            }
+        L94:
+            switch(r0) {
+                case 65: goto L11d;
+                case 66: goto Lde;
+                case 67: goto Lba;
+                default: goto L97;
+            }
+        L97:
+            java.lang.StringBuilder r1 = new java.lang.StringBuilder     // Catch: java.lang.Exception -> Lb6
+            r1.<init>()     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = "Unhandled command: "
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = "0x%04X"
+            java.lang.Integer r3 = java.lang.Integer.valueOf(r26)     // Catch: java.lang.Exception -> Lb6
+            java.lang.Object[] r3 = new java.lang.Object[]{r3}     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = java.lang.String.format(r2, r3)     // Catch: java.lang.Exception -> Lb6
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+        Lb2:
+            r4 = r8
+            r3 = r9
+            goto L74b
+        Lb6:
+            r0 = move-exception
+            r4 = r8
+            goto L753
+        Lba:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 1
+            if (r1 < r2) goto Lb2
+            byte r1 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r1 = r1 & 255(0xff, float:3.57E-43)
+            java.lang.String r2 = "unbind_result"
+            java.lang.Integer r3 = java.lang.Integer.valueOf(r1)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r2, r3)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = "unbind_success"
+            r3 = 1
+            if (r1 != r3) goto Ld4
+            r7 = 1
+            goto Ld6
+        Ld4:
+            r7 = r23
+        Ld6:
+            java.lang.Boolean r1 = java.lang.Boolean.valueOf(r7)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r2, r1)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        Lde:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            if (r1 < r7) goto Lb2
+            java.lang.String r1 = "android_connect_request"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            r3 = 1
+            if (r2 != r3) goto Lee
+            r2 = 1
+            goto Lf0
+        Lee:
+            r2 = r23
+        Lf0:
+            java.lang.Boolean r2 = java.lang.Boolean.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r1 = "ios_connect_request"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            r3 = 1
+            if (r2 != r3) goto L104
+            r7 = 1
+            goto L106
+        L104:
+            r7 = r23
+        L106:
+            java.lang.Boolean r2 = java.lang.Boolean.valueOf(r7)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            r1 = 6
+            byte[] r1 = new byte[r1]     // Catch: java.lang.Exception -> Lb6
+            r6.get(r1)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = "classic_bt_address"
+            java.lang.String r1 = r8.formatMacAddress(r1)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r2, r1)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L11d:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 1
+            if (r1 < r2) goto Lb2
+            byte r1 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r1 = r1 & 255(0xff, float:3.57E-43)
+            java.lang.String r2 = "alarm_set_result"
+            java.lang.Integer r3 = java.lang.Integer.valueOf(r1)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r2, r3)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = "alarm_set_success"
+            r3 = 1
+            if (r1 != r3) goto L137
+            r7 = 1
+            goto L139
+        L137:
+            r7 = r23
+        L139:
+            java.lang.Boolean r1 = java.lang.Boolean.valueOf(r7)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r2, r1)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L142:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 2
+            if (r1 < r2) goto Lb2
+            java.lang.String r1 = "remote_recording_enabled"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            if (r2 == 0) goto L152
+            r2 = 1
+            goto L154
+        L152:
+            r2 = r23
+        L154:
+            java.lang.Boolean r2 = java.lang.Boolean.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r1 = "recording_storage_enabled"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            if (r2 == 0) goto L167
+            r2 = 1
+            goto L169
+        L167:
+            r2 = r23
+        L169:
+            java.lang.Boolean r2 = java.lang.Boolean.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 3
+            if (r1 < r2) goto L189
+            java.lang.String r1 = "classic_bt_supported"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            if (r2 == 0) goto L180
+            r2 = 1
+            goto L182
+        L180:
+            r2 = r23
+        L182:
+            java.lang.Boolean r2 = java.lang.Boolean.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+        L189:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 4
+            if (r1 < r2) goto Lb2
+            java.lang.String r1 = "alarm_supported"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            if (r2 == 0) goto L199
+            r7 = 1
+            goto L19b
+        L199:
+            r7 = r23
+        L19b:
+            java.lang.Boolean r2 = java.lang.Boolean.valueOf(r7)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L1a4:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 2
+            if (r1 < r2) goto L1e5
+            java.lang.String r1 = "remaining_file_count"
+            short r2 = r6.getShort()     // Catch: java.lang.Exception -> Lb6
+            r5 = 65535(0xffff, float:9.1834E-41)
+            r2 = r2 & r5
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.StringBuilder r1 = new java.lang.StringBuilder     // Catch: java.lang.Exception -> Lb6
+            r1.<init>()     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = "解析离线音频0x36完成, remaining_file_count="
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = "remaining_file_count"
+            java.lang.Object r2 = r9.get(r2)     // Catch: java.lang.Exception -> Lb6
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = ", totalPackets="
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+            r1.append(r3)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = ", currentPacket="
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+            r1.append(r4)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r1 = r1.toString()     // Catch: java.lang.Exception -> Lb6
+            defpackage.zk8.d(r10, r1)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L1e5:
+            java.lang.StringBuilder r1 = new java.lang.StringBuilder     // Catch: java.lang.Exception -> Lb6
+            r1.<init>()     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = "解析离线音频0x36数据长度不足, dataLength="
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+            int r2 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = ", totalPackets="
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+            r1.append(r3)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = ", currentPacket="
+            r1.append(r2)     // Catch: java.lang.Exception -> Lb6
+            r1.append(r4)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r1 = r1.toString()     // Catch: java.lang.Exception -> Lb6
+            defpackage.zk8.d(r10, r1)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L20c:
+            java.lang.String r1 = "streaming"
+            if (r3 != 0) goto L212
+            r7 = 1
+            goto L214
+        L212:
+            r7 = r23
+        L214:
+            java.lang.Boolean r2 = java.lang.Boolean.valueOf(r7)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r1 = "audio_source"
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r26)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            r1 = r25
+            r2 = r26
+            r3 = r28
+            r4 = r29
+            r5 = r27
+            r7 = r9
+            r1.parseAudioPacketData(r2, r3, r4, r5, r6, r7)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L234:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 2
+            if (r1 < r2) goto Lb2
+            java.lang.String r1 = "action"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r1 = "final_state"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L258:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 2
+            if (r1 < r2) goto Lb2
+            java.lang.String r1 = "audio_state"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r1 = "ext_value"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L27c:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 1
+            if (r1 < r2) goto Lb2
+            java.lang.String r1 = "result"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L291:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 12
+            if (r1 < r2) goto Lb2
+            java.lang.String r1 = "firmware_version"
+            short r2 = r6.getShort()     // Catch: java.lang.Exception -> Lb6
+            r3 = 65535(0xffff, float:9.1834E-41)
+            r2 = r2 & r3
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r1, r2)     // Catch: java.lang.Exception -> Lb6
+            r1 = 6
+            byte[] r1 = new byte[r1]     // Catch: java.lang.Exception -> Lb6
+            r6.get(r1)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r2 = "mac_address"
+            java.lang.String r1 = com.watchfun.bleManager.utils.BleCommonUtils.bytesToHex(r1)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r2, r1)     // Catch: java.lang.Exception -> Lb6
+            short r1 = r6.getShort()     // Catch: java.lang.Exception -> Lb6
+            r2 = 65535(0xffff, float:9.1834E-41)
+            r1 = r1 & r2
+            java.lang.String r2 = "manufacturer_code"
+            java.lang.String r3 = "%04X"
+            java.lang.Integer r1 = java.lang.Integer.valueOf(r1)     // Catch: java.lang.Exception -> Lb6
+            java.lang.Object[] r1 = new java.lang.Object[]{r1}     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r1 = java.lang.String.format(r3, r1)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r2, r1)     // Catch: java.lang.Exception -> Lb6
+            short r1 = r6.getShort()     // Catch: java.lang.Exception -> Lb6
+            r2 = 65535(0xffff, float:9.1834E-41)
+            r1 = r1 & r2
+            java.lang.String r2 = "product_model"
+            java.lang.String r3 = "%04X"
+            java.lang.Integer r1 = java.lang.Integer.valueOf(r1)     // Catch: java.lang.Exception -> Lb6
+            java.lang.Object[] r1 = new java.lang.Object[]{r1}     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r1 = java.lang.String.format(r3, r1)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r2, r1)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L2ee:
+            int r2 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r3 = 14
+            if (r2 < r3) goto Lb2
+            java.util.ArrayList r2 = new java.util.ArrayList     // Catch: java.lang.Exception -> Lb6
+            r2.<init>()     // Catch: java.lang.Exception -> Lb6
+        L2f8:
+            int r4 = r6.remaining()     // Catch: java.lang.Exception -> Lb6
+            if (r4 < r3) goto L358
+            byte[] r4 = new byte[r3]     // Catch: java.lang.Exception -> Lb6
+            int r5 = r6.position()     // Catch: java.lang.Exception -> Lb6
+            r6.get(r4)     // Catch: java.lang.Exception -> Lb6
+            r7 = r23
+        L309:
+            if (r7 >= r3) goto L2f8
+            r3 = r4[r7]     // Catch: java.lang.Exception -> Lb6
+            r11 = -1
+            if (r3 == r11) goto L353
+            r6.position(r5)     // Catch: java.lang.Exception -> Lb6
+            java.util.HashMap r3 = new java.util.HashMap     // Catch: java.lang.Exception -> Lb6
+            r3.<init>()     // Catch: java.lang.Exception -> Lb6
+            long r4 = r8.readTimestamp(r6)     // Catch: java.lang.Exception -> Lb6
+            byte r7 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r7 = r7 & 255(0xff, float:3.57E-43)
+            byte r11 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r11 = r11 & 255(0xff, float:3.57E-43)
+            short r13 = r6.getShort()     // Catch: java.lang.Exception -> Lb6
+            r6.getInt()     // Catch: java.lang.Exception -> Lb6
+            java.lang.Long r4 = java.lang.Long.valueOf(r4)     // Catch: java.lang.Exception -> Lb6
+            r3.put(r15, r4)     // Catch: java.lang.Exception -> Lb6
+            java.lang.Integer r4 = java.lang.Integer.valueOf(r7)     // Catch: java.lang.Exception -> Lb6
+            r3.put(r14, r4)     // Catch: java.lang.Exception -> Lb6
+            java.lang.Integer r4 = java.lang.Integer.valueOf(r11)     // Catch: java.lang.Exception -> Lb6
+            r3.put(r1, r4)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r4 = "temperature_tenths"
+            java.lang.Integer r5 = java.lang.Integer.valueOf(r13)     // Catch: java.lang.Exception -> Lb6
+            r3.put(r4, r5)     // Catch: java.lang.Exception -> Lb6
+            r2.add(r3)     // Catch: java.lang.Exception -> Lb6
+            r3 = 14
+            goto L2f8
+        L353:
+            int r7 = r7 + 1
+            r3 = 14
+            goto L309
+        L358:
+            r9.put(r12, r2)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L35d:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 6
+            if (r1 < r2) goto Lb2
+            long r1 = r8.readTimestamp(r6)     // Catch: java.lang.Exception -> Lb6
+            java.lang.Long r1 = java.lang.Long.valueOf(r1)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r15, r1)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L36e:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            r2 = 6
+            if (r1 < r2) goto Lb2
+            long r1 = r8.readTimestamp(r6)     // Catch: java.lang.Exception -> Lb6
+            java.lang.Long r1 = java.lang.Long.valueOf(r1)     // Catch: java.lang.Exception -> Lb6
+            r9.put(r15, r1)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L37f:
+            int r1 = r5.length     // Catch: java.lang.Exception -> Lb6
+            if (r1 < r7) goto Lb2
+            java.util.ArrayList r1 = new java.util.ArrayList     // Catch: java.lang.Exception -> Lb6
+            r1.<init>()     // Catch: java.lang.Exception -> Lb6
+        L387:
+            int r2 = r6.remaining()     // Catch: java.lang.Exception -> Lb6
+            if (r2 < r7) goto L3d7
+            byte[] r2 = new byte[r7]     // Catch: java.lang.Exception -> Lb6
+            int r3 = r6.position()     // Catch: java.lang.Exception -> Lb6
+            r6.get(r2)     // Catch: java.lang.Exception -> Lb6
+            r4 = r23
+        L398:
+            if (r4 >= r7) goto L387
+            r5 = r2[r4]     // Catch: java.lang.Exception -> Lb6
+            r11 = -1
+            if (r5 == r11) goto L3d4
+            r6.position(r3)     // Catch: java.lang.Exception -> Lb6
+            java.util.HashMap r2 = new java.util.HashMap     // Catch: java.lang.Exception -> Lb6
+            r2.<init>()     // Catch: java.lang.Exception -> Lb6
+            long r3 = r8.readTimestamp(r6)     // Catch: java.lang.Exception -> Lb6
+            byte r5 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r5 = r5 & 255(0xff, float:3.57E-43)
+            byte r11 = r6.get()     // Catch: java.lang.Exception -> Lb6
+            r11 = r11 & 255(0xff, float:3.57E-43)
+            java.lang.Long r3 = java.lang.Long.valueOf(r3)     // Catch: java.lang.Exception -> Lb6
+            r2.put(r15, r3)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r3 = "sleepQuality"
+            java.lang.Integer r4 = java.lang.Integer.valueOf(r5)     // Catch: java.lang.Exception -> Lb6
+            r2.put(r3, r4)     // Catch: java.lang.Exception -> Lb6
+            java.lang.String r3 = "moveIntensity"
+            java.lang.Integer r4 = java.lang.Integer.valueOf(r11)     // Catch: java.lang.Exception -> Lb6
+            r2.put(r3, r4)     // Catch: java.lang.Exception -> Lb6
+            r1.add(r2)     // Catch: java.lang.Exception -> Lb6
+            goto L387
+        L3d4:
+            int r4 = r4 + 1
+            goto L398
+        L3d7:
+            r9.put(r12, r1)     // Catch: java.lang.Exception -> Lb6
+            goto Lb2
+        L3dc:
+            int r1 = r5.length     // Catch: java.lang.Exception -> L459
+            r3 = 16
+            if (r1 < r3) goto L471
+            java.util.ArrayList r1 = new java.util.ArrayList     // Catch: java.lang.Exception -> L459
+            r1.<init>()     // Catch: java.lang.Exception -> L459
+        L3e6:
+            int r4 = r6.remaining()     // Catch: java.lang.Exception -> L459
+            if (r4 < r3) goto L469
+            byte[] r4 = new byte[r3]     // Catch: java.lang.Exception -> L459
+            int r5 = r6.position()     // Catch: java.lang.Exception -> L459
+            r6.get(r4)     // Catch: java.lang.Exception -> L459
+            r13 = r23
+        L3f7:
+            if (r13 >= r3) goto L456
+            r14 = r4[r13]     // Catch: java.lang.Exception -> L459
+            r3 = -1
+            if (r14 == r3) goto L45e
+            r6.position(r5)     // Catch: java.lang.Exception -> L459
+            java.util.HashMap r4 = new java.util.HashMap     // Catch: java.lang.Exception -> L459
+            r4.<init>()     // Catch: java.lang.Exception -> L459
+            long r13 = r8.readTimestamp(r6)     // Catch: java.lang.Exception -> L459
+            short r5 = r6.getShort()     // Catch: java.lang.Exception -> L459
+            r16 = 65535(0xffff, float:9.1834E-41)
+            r5 = r5 & r16
+            int r3 = r6.getInt()     // Catch: java.lang.Exception -> L459
+            r24 = r9
+            long r8 = (long) r3     // Catch: java.lang.Exception -> L459
+            long r8 = r8 & r18
+            short r3 = r6.getShort()     // Catch: java.lang.Exception -> L459
+            r3 = r3 & r16
+            short r17 = r6.getShort()     // Catch: java.lang.Exception -> L459
+            r20 = r17 & r16
+            java.lang.Long r13 = java.lang.Long.valueOf(r13)     // Catch: java.lang.Exception -> L459
+            r4.put(r15, r13)     // Catch: java.lang.Exception -> L459
+            java.lang.Integer r5 = java.lang.Integer.valueOf(r5)     // Catch: java.lang.Exception -> L459
+            r4.put(r2, r5)     // Catch: java.lang.Exception -> L459
+            java.lang.Long r5 = java.lang.Long.valueOf(r8)     // Catch: java.lang.Exception -> L459
+            r4.put(r7, r5)     // Catch: java.lang.Exception -> L459
+            java.lang.Integer r3 = java.lang.Integer.valueOf(r3)     // Catch: java.lang.Exception -> L459
+            r4.put(r11, r3)     // Catch: java.lang.Exception -> L459
+            java.lang.Integer r3 = java.lang.Integer.valueOf(r20)     // Catch: java.lang.Exception -> L459
+            r8 = r22
+            r4.put(r8, r3)     // Catch: java.lang.Exception -> L459
+            r1.add(r4)     // Catch: java.lang.Exception -> L459
+            r22 = r8
+            r9 = r24
+            r3 = 16
+        L456:
+            r8 = r25
+            goto L3e6
+        L459:
+            r0 = move-exception
+            r4 = r25
+            goto L753
+        L45e:
+            r24 = r9
+            r8 = r22
+            int r13 = r13 + 1
+            r3 = 16
+            r8 = r25
+            goto L3f7
+        L469:
+            r3 = r9
+            r3.put(r12, r1)     // Catch: java.lang.Exception -> L459
+        L46d:
+            r4 = r25
+            goto L74b
+        L471:
+            r3 = r9
+            goto L46d
+        L473:
+            r3 = r9
+            int r1 = r5.length     // Catch: java.lang.Exception -> L459
+            r2 = 7
+            if (r1 < r2) goto L46d
+            r4 = r25
+            long r1 = r4.readTimestamp(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.Long r1 = java.lang.Long.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r15, r1)     // Catch: java.lang.Exception -> L494
+            byte r1 = r6.get()     // Catch: java.lang.Exception -> L494
+            r1 = r1 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r1 = java.lang.Integer.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r14, r1)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L494:
+            r0 = move-exception
+            goto L753
+        L497:
+            r4 = r8
+            r3 = r9
+            int r1 = r5.length     // Catch: java.lang.Exception -> L494
+            r2 = 2
+            if (r1 < r2) goto L74b
+            java.lang.String r1 = "current_sport_id"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r1 = "pause_status"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L4bd:
+            r4 = r8
+            r3 = r9
+            java.lang.String r1 = "alarms"
+            java.util.List r2 = r4.parseAlarmList(r6)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L4ca:
+            r4 = r8
+            r3 = r9
+            int r1 = r5.length     // Catch: java.lang.Exception -> L494
+            r2 = 2
+            if (r1 < r2) goto L74b
+            java.lang.String r1 = "offline_file_count"
+            short r2 = r6.getShort()     // Catch: java.lang.Exception -> L494
+            r5 = 65535(0xffff, float:9.1834E-41)
+            r2 = r2 & r5
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L4e3:
+            r4 = r8
+            r3 = r9
+            int r1 = r5.length     // Catch: java.lang.Exception -> L494
+            r2 = 6
+            if (r1 < r2) goto L74b
+            long r1 = r4.readTimestamp(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.Long r1 = java.lang.Long.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r15, r1)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L4f6:
+            r4 = r8
+            r3 = r9
+            int r1 = r5.length     // Catch: java.lang.Exception -> L494
+            r2 = 1
+            if (r1 < r2) goto L74b
+            byte r1 = r6.get()     // Catch: java.lang.Exception -> L494
+            r1 = r1 & 255(0xff, float:3.57E-43)
+            if (r1 == r2) goto L50c
+            r5 = 2
+            if (r1 == r5) goto L509
+            r7 = -1
+            goto L50d
+        L509:
+            r7 = r23
+            goto L50d
+        L50c:
+            r7 = r2
+        L50d:
+            java.lang.String r1 = "button_event"
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r7)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L518:
+            r4 = r8
+            r3 = r9
+            r8 = r22
+            int r1 = r5.length     // Catch: java.lang.Exception -> L494
+            r2 = 14
+            if (r1 < r2) goto L74b
+            long r1 = r4.readTimestamp(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.Long r1 = java.lang.Long.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r15, r1)     // Catch: java.lang.Exception -> L494
+            int r1 = r6.getInt()     // Catch: java.lang.Exception -> L494
+            long r1 = (long) r1     // Catch: java.lang.Exception -> L494
+            long r1 = r1 & r18
+            java.lang.Long r1 = java.lang.Long.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r7, r1)     // Catch: java.lang.Exception -> L494
+            short r1 = r6.getShort()     // Catch: java.lang.Exception -> L494
+            r2 = 65535(0xffff, float:9.1834E-41)
+            r1 = r1 & r2
+            java.lang.Integer r1 = java.lang.Integer.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r11, r1)     // Catch: java.lang.Exception -> L494
+            short r1 = r6.getShort()     // Catch: java.lang.Exception -> L494
+            r1 = r1 & r2
+            java.lang.Integer r1 = java.lang.Integer.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r8, r1)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L557:
+            r4 = r8
+            r3 = r9
+            r8 = r12
+            int r5 = r5.length     // Catch: java.lang.Exception -> L494
+            r9 = 26
+            if (r5 < r9) goto L74b
+            long r12 = r4.readTimestamp(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.String r5 = "start_timestamp"
+            java.lang.Long r9 = java.lang.Long.valueOf(r12)     // Catch: java.lang.Exception -> L494
+            r3.put(r5, r9)     // Catch: java.lang.Exception -> L494
+            java.lang.String r5 = "sport_type"
+            byte r9 = r6.get()     // Catch: java.lang.Exception -> L494
+            r9 = r9 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r9 = java.lang.Integer.valueOf(r9)     // Catch: java.lang.Exception -> L494
+            r3.put(r5, r9)     // Catch: java.lang.Exception -> L494
+            long r12 = r4.readTimestamp(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.String r5 = "current_timestamp"
+            java.lang.Long r9 = java.lang.Long.valueOf(r12)     // Catch: java.lang.Exception -> L494
+            r3.put(r5, r9)     // Catch: java.lang.Exception -> L494
+            short r5 = r6.getShort()     // Catch: java.lang.Exception -> L494
+            r9 = 65535(0xffff, float:9.1834E-41)
+            r5 = r5 & r9
+            java.lang.Integer r5 = java.lang.Integer.valueOf(r5)     // Catch: java.lang.Exception -> L494
+            r3.put(r2, r5)     // Catch: java.lang.Exception -> L494
+            int r5 = r6.getInt()     // Catch: java.lang.Exception -> L494
+            long r12 = (long) r5     // Catch: java.lang.Exception -> L494
+            long r12 = r12 & r18
+            java.lang.Long r5 = java.lang.Long.valueOf(r12)     // Catch: java.lang.Exception -> L494
+            r3.put(r7, r5)     // Catch: java.lang.Exception -> L494
+            short r5 = r6.getShort()     // Catch: java.lang.Exception -> L494
+            r9 = 65535(0xffff, float:9.1834E-41)
+            r5 = r5 & r9
+            java.lang.Integer r5 = java.lang.Integer.valueOf(r5)     // Catch: java.lang.Exception -> L494
+            r3.put(r11, r5)     // Catch: java.lang.Exception -> L494
+            short r5 = r6.getShort()     // Catch: java.lang.Exception -> L494
+            r5 = r5 & r9
+            java.lang.Integer r5 = java.lang.Integer.valueOf(r5)     // Catch: java.lang.Exception -> L494
+            r3.put(r8, r5)     // Catch: java.lang.Exception -> L494
+            byte r5 = r6.get()     // Catch: java.lang.Exception -> L494
+            r5 = r5 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r5 = java.lang.Integer.valueOf(r5)     // Catch: java.lang.Exception -> L494
+            r3.put(r14, r5)     // Catch: java.lang.Exception -> L494
+            short r5 = r6.getShort()     // Catch: java.lang.Exception -> L494
+            float r5 = (float) r5     // Catch: java.lang.Exception -> L494
+            r9 = 1092616192(0x41200000, float:10.0)
+            float r5 = r5 / r9
+            java.lang.Float r5 = java.lang.Float.valueOf(r5)     // Catch: java.lang.Exception -> L494
+            r9 = r21
+            r3.put(r9, r5)     // Catch: java.lang.Exception -> L494
+            byte r5 = r6.get()     // Catch: java.lang.Exception -> L494
+            r5 = r5 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r5 = java.lang.Integer.valueOf(r5)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r5)     // Catch: java.lang.Exception -> L494
+            java.lang.StringBuilder r5 = new java.lang.StringBuilder     // Catch: java.lang.Exception -> L494
+            r5.<init>()     // Catch: java.lang.Exception -> L494
+            java.lang.String r6 = "多运动模式下，实时数据上传 timestamp: "
+            r5.append(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.String r6 = "start_timestamp"
+            java.lang.Object r6 = r3.get(r6)     // Catch: java.lang.Exception -> L494
+            r5.append(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.String r6 = ",sport_type:"
+            r5.append(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.String r6 = "sport_type"
+            java.lang.Object r6 = r3.get(r6)     // Catch: java.lang.Exception -> L494
+            r5.append(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.String r6 = ",current_timestamp:"
+            r5.append(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.String r6 = "current_timestamp"
+            java.lang.Object r6 = r3.get(r6)     // Catch: java.lang.Exception -> L494
+            r5.append(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.String r6 = ",duration:"
+            r5.append(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.Object r2 = r3.get(r2)     // Catch: java.lang.Exception -> L494
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r2 = ",steps:"
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.Object r2 = r3.get(r7)     // Catch: java.lang.Exception -> L494
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r2 = ",calories:"
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.Object r2 = r3.get(r11)     // Catch: java.lang.Exception -> L494
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r2 = ",distance:"
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.Object r2 = r3.get(r8)     // Catch: java.lang.Exception -> L494
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r2 = ",heart_rate:"
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.Object r2 = r3.get(r14)     // Catch: java.lang.Exception -> L494
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r2 = ",temperature_celsius:"
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.Object r2 = r3.get(r9)     // Catch: java.lang.Exception -> L494
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r2 = ",spo2:"
+            r5.append(r2)     // Catch: java.lang.Exception -> L494
+            java.lang.Object r1 = r3.get(r1)     // Catch: java.lang.Exception -> L494
+            r5.append(r1)     // Catch: java.lang.Exception -> L494
+            java.lang.String r1 = r5.toString()     // Catch: java.lang.Exception -> L494
+            defpackage.zk8.d(r10, r1)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L677:
+            r4 = r8
+            r3 = r9
+            int r2 = r5.length     // Catch: java.lang.Exception -> L494
+            r5 = 7
+            if (r2 < r5) goto L74b
+            long r7 = r4.readTimestamp(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.Long r2 = java.lang.Long.valueOf(r7)     // Catch: java.lang.Exception -> L494
+            r3.put(r15, r2)     // Catch: java.lang.Exception -> L494
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L697:
+            r4 = r8
+            r3 = r9
+            r9 = r14
+            int r1 = r5.length     // Catch: java.lang.Exception -> L494
+            r2 = 13
+            if (r1 < r2) goto L74b
+            long r1 = r4.readTimestamp(r6)     // Catch: java.lang.Exception -> L494
+            java.lang.Long r1 = java.lang.Long.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r15, r1)     // Catch: java.lang.Exception -> L494
+            short r1 = r6.getShort()     // Catch: java.lang.Exception -> L494
+            java.lang.String r2 = "temperature_raw"
+            java.lang.Short r5 = java.lang.Short.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r2, r5)     // Catch: java.lang.Exception -> L494
+            double r1 = (double) r1     // Catch: java.lang.Exception -> L494
+            r5 = 4636737291354636288(0x4059000000000000, double:100.0)
+            double r1 = r1 / r5
+            java.lang.Double r1 = java.lang.Double.valueOf(r1)     // Catch: java.lang.Exception -> L494
+            r3.put(r9, r1)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L6c4:
+            r4 = r8
+            r3 = r9
+            int r1 = r5.length     // Catch: java.lang.Exception -> L494
+            r2 = 2
+            if (r1 < r2) goto L74b
+            java.lang.String r1 = "battery_percent"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r1 = "charging"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            goto L74b
+        L6e9:
+            r4 = r8
+            r3 = r9
+            int r1 = r5.length     // Catch: java.lang.Exception -> L494
+            r2 = 7
+            if (r1 < r2) goto L74b
+            java.lang.String r1 = "year"
+            short r2 = r6.getShort()     // Catch: java.lang.Exception -> L494
+            r5 = 65535(0xffff, float:9.1834E-41)
+            r2 = r2 & r5
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r1 = "month"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r1 = "day"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r1 = "hour"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r1 = "minute"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+            java.lang.String r1 = "second"
+            byte r2 = r6.get()     // Catch: java.lang.Exception -> L494
+            r2 = r2 & 255(0xff, float:3.57E-43)
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)     // Catch: java.lang.Exception -> L494
+            r3.put(r1, r2)     // Catch: java.lang.Exception -> L494
+        L74b:
+            tz6$a r1 = r4.f
+            tz6$b r2 = tz6.b.b
+            r1.onDataReceived(r0, r3, r2)
+            return
+        L753:
+            java.lang.String r1 = "Error parsing command data"
+            android.util.Log.e(r10, r1, r0)
+            tz6$a r1 = r4.f
+            java.lang.StringBuilder r2 = new java.lang.StringBuilder
+            r2.<init>()
+            java.lang.String r3 = "数据解析错误: "
+            r2.append(r3)
+            java.lang.String r0 = r0.getMessage()
+            r2.append(r0)
+            java.lang.String r0 = r2.toString()
+            r1.onError(r0)
+            return
+    }
+
+    private long readTimestamp(java.nio.ByteBuffer r7) {
+            r6 = this;
+            r0 = 0
+            r2 = 0
+        L3:
+            r3 = 6
+            if (r2 >= r3) goto L14
+            byte r3 = r7.get()
+            r3 = r3 & 255(0xff, float:3.57E-43)
+            long r3 = (long) r3
+            int r5 = r2 * 8
+            long r3 = r3 << r5
+            long r0 = r0 | r3
+            int r2 = r2 + 1
+            goto L3
+        L14:
+            long r0 = com.watchfun.bleManager.utils.BleCommonUtils.deviceTimestampToUtcTimestamp(r0)
+            return r0
+    }
+
+    public static java.util.Calendar utcTimestampToLocalTime(long r2, java.util.TimeZone r4) {
+            java.util.Calendar r4 = java.util.Calendar.getInstance(r4)
+            r0 = 1000(0x3e8, double:4.94E-321)
+            long r2 = r2 * r0
+            r4.setTimeInMillis(r2)
+            return r4
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] buildPacket(int r4, int r5, int r6, byte[] r7) {
+            r3 = this;
+            r0 = 0
+            if (r7 == 0) goto L5
+            int r1 = r7.length
+            goto L6
+        L5:
+            r1 = r0
+        L6:
+            int r1 = r1 + 10
+            java.nio.ByteBuffer r1 = java.nio.ByteBuffer.allocate(r1)
+            java.nio.ByteOrder r2 = java.nio.ByteOrder.LITTLE_ENDIAN
+            r1.order(r2)
+            r2 = -770(0xfffffffffffffcfe, float:NaN)
+            r1.putShort(r2)
+            short r4 = (short) r4
+            r1.putShort(r4)
+            short r4 = (short) r5
+            r1.putShort(r4)
+            short r4 = (short) r6
+            r1.putShort(r4)
+            if (r7 == 0) goto L25
+            int r0 = r7.length
+        L25:
+            short r4 = (short) r0
+            r1.putShort(r4)
+            if (r7 == 0) goto L31
+            int r4 = r7.length
+            if (r4 <= 0) goto L31
+            r1.put(r7)
+        L31:
+            byte[] r4 = r1.array()
+            return r4
+    }
+
+    public byte[] clearOfflineAudioData() {
+            r1 = this;
+            r0 = 0
+            byte[] r0 = r1.clearOfflineAudioData(r0)
+            return r0
+    }
+
+    public byte[] clearOfflineAudioData(int r4) {
+            r3 = this;
+            r0 = 2
+            java.nio.ByteBuffer r0 = java.nio.ByteBuffer.allocate(r0)
+            java.nio.ByteOrder r1 = java.nio.ByteOrder.LITTLE_ENDIAN
+            java.nio.ByteBuffer r0 = r0.order(r1)
+            short r1 = (short) r4
+            r0.putShort(r1)
+            java.lang.StringBuilder r1 = new java.lang.StringBuilder
+            r1.<init>()
+            java.lang.String r2 = "构建离线音频0x36清除回复, remainingFileCount="
+            r1.append(r2)
+            r1.append(r4)
+            java.lang.String r4 = r1.toString()
+            java.lang.String r1 = "BLEProtocolManager"
+            defpackage.zk8.d(r1, r4)
+            r4 = 1
+            byte[] r0 = r0.array()
+            r1 = 54
+            byte[] r4 = r3.buildPacket(r1, r4, r4, r0)
+            return r4
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] closeHeartRate() {
+            r3 = this;
+            r0 = 1
+            r1 = 0
+            r2 = 8
+            byte[] r0 = r3.buildPacket(r2, r0, r0, r1)
+            return r0
+    }
+
+    public byte[] controlAudioMode(int r3) {
+            r2 = this;
+            byte r3 = (byte) r3
+            r0 = 2
+            byte[] r0 = new byte[r0]
+            r1 = 0
+            r0[r1] = r3
+            r3 = 1
+            r0[r3] = r1
+            r1 = 48
+            byte[] r3 = r2.buildPacket(r1, r3, r3, r0)
+            return r3
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] controlMultiSport(int r4) {
+            r3 = this;
+            byte r4 = (byte) r4
+            r0 = 1
+            byte[] r1 = new byte[r0]
+            r2 = 0
+            r1[r2] = r4
+            r4 = 38
+            byte[] r4 = r3.buildPacket(r4, r0, r0, r1)
+            return r4
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] deviceOperation(int r4) {
+            r3 = this;
+            byte r4 = (byte) r4
+            r0 = 1
+            byte[] r1 = new byte[r0]
+            r2 = 0
+            r1[r2] = r4
+            r4 = 39
+            byte[] r4 = r3.buildPacket(r4, r0, r0, r1)
+            return r4
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] getBattery() {
+            r3 = this;
+            r0 = 2
+            byte[] r0 = new byte[r0]
+            r0 = {x000e: FILL_ARRAY_DATA , data: [0, 0} // fill-array
+            r1 = 6
+            r2 = 1
+            byte[] r0 = r3.buildPacket(r1, r2, r2, r0)
+            return r0
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] getDeviceInfo() {
+            r3 = this;
+            r0 = 0
+            byte[] r0 = new byte[r0]
+            r1 = 37
+            r2 = 1
+            byte[] r0 = r3.buildPacket(r1, r2, r2, r0)
+            return r0
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] getHealthRecord(int r4) {
+            r3 = this;
+            byte r4 = (byte) r4
+            r0 = 1
+            byte[] r1 = new byte[r0]
+            r2 = 0
+            r1[r2] = r4
+            r4 = 36
+            byte[] r4 = r3.buildPacket(r4, r0, r0, r1)
+            return r4
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] getMTU() {
+            r3 = this;
+            r0 = 2
+            byte[] r0 = new byte[r0]
+            r0 = {x000e: FILL_ARRAY_DATA , data: [0, 0} // fill-array
+            r1 = 3
+            r2 = 1
+            byte[] r0 = r3.buildPacket(r1, r2, r2, r0)
+            return r0
+    }
+
+    public byte[] getOfflineAudioData() {
+            r3 = this;
+            r0 = 0
+            byte[] r0 = new byte[r0]
+            r1 = 52
+            r2 = 1
+            byte[] r0 = r3.buildPacket(r1, r2, r2, r0)
+            return r0
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] getSleepData(int r4) {
+            r3 = this;
+            byte r4 = (byte) r4
+            r0 = 1
+            byte[] r1 = new byte[r0]
+            r2 = 0
+            r1[r2] = r4
+            r4 = 34
+            byte[] r4 = r3.buildPacket(r4, r0, r0, r1)
+            return r4
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] getSportStatus() {
+            r3 = this;
+            r0 = 2
+            byte[] r0 = new byte[r0]
+            r0 = {x000e: FILL_ARRAY_DATA , data: [0, 0} // fill-array
+            r1 = 9
+            r2 = 1
+            byte[] r0 = r3.buildPacket(r1, r2, r2, r0)
+            return r0
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] getStepCountInfo(int r4) {
+            r3 = this;
+            byte r4 = (byte) r4
+            r0 = 1
+            byte[] r1 = new byte[r0]
+            r2 = 0
+            r1[r2] = r4
+            r4 = 33
+            byte[] r4 = r3.buildPacket(r4, r0, r0, r1)
+            return r4
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] getStepInfo() {
+            r3 = this;
+            r0 = 1
+            r1 = 0
+            r2 = 29
+            byte[] r0 = r3.buildPacket(r2, r0, r0, r1)
+            return r0
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] openCloseBpBsHrv(int r3, int r4) {
+            r2 = this;
+            byte r3 = (byte) r3
+            byte r4 = (byte) r4
+            r0 = 2
+            byte[] r0 = new byte[r0]
+            r1 = 0
+            r0[r1] = r3
+            r3 = 1
+            r0[r3] = r4
+            r4 = 15
+            byte[] r3 = r2.buildPacket(r4, r3, r3, r0)
+            return r3
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] openCloseSpo2(boolean r4) {
+            r3 = this;
+            r0 = 1
+            byte r4 = (byte) r4
+            byte[] r1 = new byte[r0]
+            r2 = 0
+            r1[r2] = r4
+            r4 = 23
+            byte[] r4 = r3.buildPacket(r4, r0, r0, r1)
+            return r4
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] openCloseTemperature(boolean r4) {
+            r3 = this;
+            r0 = 1
+            byte r4 = (byte) r4
+            byte[] r1 = new byte[r0]
+            r2 = 0
+            r1[r2] = r4
+            r4 = 20
+            byte[] r4 = r3.buildPacket(r4, r0, r0, r1)
+            return r4
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public byte[] openHeartRate() {
+            r3 = this;
+            r0 = 1
+            r1 = 0
+            r2 = 7
+            byte[] r0 = r3.buildPacket(r2, r0, r0, r1)
+            return r0
+    }
+
+    @Override // defpackage.tz6, defpackage.qz6
+    public void parseReceivedData(byte[] r9) {
+            r8 = this;
+            java.lang.String r0 = "BLEProtocolManager"
+            if (r9 == 0) goto L11f
+            int r1 = r9.length
+            r2 = 10
+            if (r1 >= r2) goto Lb
+            goto L11f
+        Lb:
+            java.nio.ByteBuffer r1 = java.nio.ByteBuffer.wrap(r9)
+            java.nio.ByteOrder r2 = java.nio.ByteOrder.LITTLE_ENDIAN
+            r1.order(r2)
+            short r2 = r1.getShort()
+            r3 = -770(0xfffffffffffffcfe, float:NaN)
+            if (r2 == r3) goto L3f
+            java.lang.StringBuilder r9 = new java.lang.StringBuilder
+            r9.<init>()
+            java.lang.String r1 = "JY RING Invalid header: "
+            r9.append(r1)
+            java.lang.Short r1 = java.lang.Short.valueOf(r2)
+            java.lang.Object[] r1 = new java.lang.Object[]{r1}
+            java.lang.String r2 = "0x%04X"
+            java.lang.String r1 = java.lang.String.format(r2, r1)
+            r9.append(r1)
+            java.lang.String r9 = r9.toString()
+            defpackage.zk8.e(r0, r9)
+            return
+        L3f:
+            short r2 = r1.getShort()
+            r3 = 65535(0xffff, float:9.1834E-41)
+            r2 = r2 & r3
+            short r4 = r1.getShort()
+            r4 = r4 & r3
+            short r5 = r1.getShort()
+            r5 = r5 & r3
+            short r6 = r1.getShort()
+            r3 = r3 & r6
+            int r6 = r9.length
+            int r7 = r3 + 10
+            if (r6 == r7) goto L61
+            java.lang.String r9 = "JY RING Data length mismatch"
+            defpackage.zk8.e(r0, r9)
+            return
+        L61:
+            byte[] r6 = new byte[r3]
+            r1.get(r6)
+            r1 = 34
+            if (r2 != r1) goto L7d
+            java.lang.StringBuilder r0 = new java.lang.StringBuilder
+            r0.<init>()
+            java.lang.String r1 = "====睡眠数据====设备响应有数据,16进制值:"
+            r0.append(r1)
+            java.lang.String r9 = com.watchfun.bleManager.utils.BleCommonUtils.bytesToHex(r9)
+            r0.append(r9)
+            goto L11b
+        L7d:
+            r1 = 43
+            java.lang.String r7 = "JYRingDevice"
+            if (r2 != r1) goto L9d
+            java.lang.StringBuilder r0 = new java.lang.StringBuilder
+            r0.<init>()
+            java.lang.String r1 = "====睡眠数据====设备响应睡眠睡觉为空,16进制值:"
+            r0.append(r1)
+            java.lang.String r9 = com.watchfun.bleManager.utils.BleCommonUtils.bytesToHex(r9)
+            r0.append(r9)
+            java.lang.String r9 = r0.toString()
+            defpackage.zk8.d(r7, r9)
+            goto L11b
+        L9d:
+            r1 = 36
+            if (r2 != r1) goto Lb3
+            java.lang.StringBuilder r0 = new java.lang.StringBuilder
+            r0.<init>()
+            java.lang.String r1 = "====健康记录====设备响应有数据,16进制值:"
+            r0.append(r1)
+            java.lang.String r9 = com.watchfun.bleManager.utils.BleCommonUtils.bytesToHex(r9)
+            r0.append(r9)
+            goto L11b
+        Lb3:
+            r1 = 45
+            if (r2 != r1) goto Ld0
+            java.lang.StringBuilder r0 = new java.lang.StringBuilder
+            r0.<init>()
+            java.lang.String r1 = "====健康记录====设备响应为空,16进制值:"
+            r0.append(r1)
+            java.lang.String r9 = com.watchfun.bleManager.utils.BleCommonUtils.bytesToHex(r9)
+            r0.append(r9)
+            java.lang.String r9 = r0.toString()
+            defpackage.zk8.d(r7, r9)
+            goto L11b
+        Ld0:
+            r1 = 52
+            if (r2 != r1) goto Lf9
+            java.lang.StringBuilder r9 = new java.lang.StringBuilder
+            r9.<init>()
+            java.lang.String r1 = "收到离线音频0x34, totalPackets="
+            r9.append(r1)
+            r9.append(r4)
+            java.lang.String r1 = ", currentPacket="
+            r9.append(r1)
+            r9.append(r5)
+            java.lang.String r1 = ", dataLength="
+            r9.append(r1)
+            r9.append(r3)
+            java.lang.String r9 = r9.toString()
+            defpackage.zk8.d(r0, r9)
+            goto L11b
+        Lf9:
+            r0 = 50
+            if (r2 == r0) goto L11b
+            r0 = 51
+            if (r2 == r0) goto L11b
+            if (r2 == r1) goto L11b
+            java.lang.StringBuilder r0 = new java.lang.StringBuilder
+            r0.<init>()
+            java.lang.String r1 = "====蓝牙指令====收到设备指令,16进制值:"
+            r0.append(r1)
+            java.lang.String r9 = com.watchfun.bleManager.utils.BleCommonUtils.bytesToHex(r9)
+            r0.append(r9)
+            java.lang.String r9 = r0.toString()
+            defpackage.zk8.d(r7, r9)
+        L11b:
+            r8.parseCommandData(r2, r6, r4, r5)
+            return
+        L11f:
+            java.lang.StringBuilder r1 = new java.lang.StringBuilder
+            r1.<init>()

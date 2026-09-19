@@ -1,0 +1,127 @@
+# SR116-088D ring — BLE protocol ("JiangYun Ring" / watchfun BLEProtocolManager)
+
+Status legend: **[APK]** = derived from decompiled LoraFit `com.wq.lorafit` (base.apk pulled from Pixel via adb,
+jadx 1.5.x, see `docs/raw/`); **[LIVE]** = confirmed against a real ring (evidence/*.jsonl); **[FCC]** = FCC filing.
+Anything marked only [APK] is *not yet proven on the metal*.
+
+## 0. Identity / family
+
+- App code path: Kotlin source `com/watchfun/bleManager/device/JiangYunRingDevice.kt` (obfuscated `defpackage/hr7`),
+  protocol builder/parser `BLEProtocolManager` (`defpackage/hy7`, log tag `JY RING`). Vendor SDK namespace
+  **watchfun**, family name **JiangYun (JY) ring**. [APK: docs/raw/hy7_BLEProtocolManager.java]
+- LoraFit is a multi-product app: the same binary also carries Jieli RCSP (earbuds/glasses, svc AE00/AE01/AE02,
+  `libjl_*.so`), a "JieTuo" ring protocol (svc 6800/6801/6802, `defpackage/vr7`) and a `com.huahen.btutil`
+  earbud layer (svc DF97/DF98/DF99, adv filter FDB3/DF87). **None of those is the SR116** — the SR116 path is
+  selected when the GATT table contains a service whose UUID string contains `56FF` (`defpackage/t01.checkService`).
+- Chipset: unknown until FCC internal photos are read (TODO §9). The JY protocol is chip-agnostic
+  (plain GATT write/notify, no RCSP framing).
+
+## 1. Advertising [APK]
+
+- Name `SR116-088D` (last 4 hex of MAC). Owner's ring 1 MAC **73:01:06:00:08:8D** (from LoraFit iOS).
+- Manufacturer-specific AD (0xFF) as parsed by `BleVendorDataParser` (huahen layer — may or may not apply to the
+  ring; verify LIVE): `cid u16le` must be **0x22EB**, `bid u16le`, `pid u16le`, `state u8` (0 = free, 1 =
+  connected), `mac[6] XOR 0xAD`, `reserve[16]`; min 29 bytes. [APK: docs/raw/BleVendorDataParser.java]
+- The ring does **not** advertise while connected to a phone (observed: 12 s scan, LoraFit holding ring 1).
+
+## 2. GATT [APK]
+
+| Role | UUID (16-bit, Bluetooth base) | Notes |
+|---|---|---|
+| Service | `0x56FF` → `000056ff-0000-1000-8000-00805f9b34fb` | selected by substring match "56FF" |
+| Write (app → ring) | `0x33F3` | `writeChara` in `mz0.delegateConnect` |
+| Notify (ring → app) | `0x33F4` | `notifyChara`; CCCD 0x2902 enable |
+| Battery | `0x180F` / `0x2A19` | standard BAS, read (`hr7.getBattery`), also JY cmd 6 |
+| Device Info | `0x180A` | standard DIS strings present in APK string table (2A24..2A29) — verify |
+
+MTU: app requests MTU (`getMTU` cmd 3); packets are chunked to the negotiated MTU-3.
+
+## 3. Frame format [APK: hy7.buildPacket / parseReceivedData]
+
+All little-endian, **no checksum, no CRC**:
+
+```
+offset  size  field
+0       2     magic   0xFCFE  → bytes FE FC on the wire (short -770)
+2       2     cmd     command id (see §4)
+4       2     idx     packet index (1-based); requests always 1
+6       2     total   total packets in this logical message; requests always 1
+8       2     len     payload length N
+10      N     payload
+```
+
+Receiver rejects frames where `len(frame) != 10 + len`. Multi-packet replies (cmd 33/34/36/43/45/52) carry
+`idx/total` and are reassembled by the app; `idx == total` = last chunk.
+Timestamps in payloads are **6-byte LE "device time"** = local wall-clock seconds (UTC + tz offset);
+convert with `utc = dev - tz_offset_seconds` (`BleCommonUtils.deviceTimestampToUtcTimestamp`).
+
+## 4. Command matrix (request payloads) [APK: hy7]
+
+| cmd | name (APK) | payload | reply |
+|---|---|---|---|
+| 1 | setTime | ts6 (device time) + 0x00 | 1: year u16, month, day, hour, min, sec |
+| 2 | setUserInfo | u8 ×5 (sex, age, height, weight, ?) + u64 | ack |
+| 3 | getMTU | 00 00 | ? |
+| 4 | vibrateLED(mode) | u8 | ack — **find-ring candidate** |
+| 6 | getBattery | 00 00 | 6: battery_percent u8, charging u8 |
+| 7 | openHeartRate | – | 7 ack; live HR arrives via cmd 27 stream (verify) |
+| 8 | closeHeartRate | – | ack |
+| 9 | getSportStatus | 00 00 | ? |
+| 10 | pauseOrResumeSport(u8) | u8, 0 | 10: pause_status |
+| 11 | ? | – | 11: current_sport_id |
+| 12 | setSportTarget | u32 steps | ack |
+| 13 | setAuxFunction | 13 bytes of flags | ack |
+| 14 | setTimeFormat | u8 (0 = 24h) | ack |
+| 15 | openCloseBpBsHrv(a,b) | u8 a, u8 b | ? (no parser branch → BP/HRV likely unsupported on SR116) |
+| 19 | setBpCalibration | u16 sys, u16 dia | ack |
+| 20 | openCloseTemperature | u8 | 21: ts6, temperature_raw i16 (/100 °C) |
+| 23 | openCloseSpo2 | u8 | 24: ts6, spo2 u8 |
+| 26 | setAppInfo | 0x00 + 12 bytes | ack |
+| 27 | (stream) multi-sport realtime | – | ts6 start, sport_type u8, ts6 now, duration u16, steps u32, calories u16, distance u16, heart_rate u8, temp i16 (/10), spo2 u8 (26 B) |
+| 28 | setAppRunningInfo | u32 | ack |
+| 29 | getStepInfo | – | 29: ts6, steps u32, calories u16, distance u16 |
+| 30 | setAutoHeartRateSetting | u8 ×4, enable u8, u8 | ack |
+| 33 | getStepCountInfo(day) | u8 day-offset | items[16 B]: ts6, duration u16, steps u32, calories u16, distance u16 (0xFF-filled = end) |
+| 34 | getSleepData(day) | u8 day-offset | items[8 B]: ts6, sleepQuality u8, moveIntensity u8 |
+| 36 | getHealthRecord(day) | u8 day-offset | items[14 B]: ts6, heart_rate u8, spo2 u8, temperature_tenths i16, u32 (unused) |
+| 37 | getDeviceInfo | – | firmware_version u16, mac[6], manufacturer_code u16, product_model u16 |
+| 38 | controlMultiSport(u8) | u8 | 38 |
+| 39 | deviceOperation(u8) | u8 | – |
+| 40 | (event) button | – | button_event u8 |
+| 41 | sendPaste | 01 | – (HID paste trigger for translation flow) |
+| 42/43 | ? | – | parsed (TODO) |
+| 45 | (event) health record sync finished | – | ts6 |
+| 47 | queryAudioState | 00 00 | audio_state, ext_value |
+| 48 | controlAudioMode(u8) | u8, 0 | 48/49: action, final_state |
+| 49 | pauseOrResumeAudio(u8) | u8, 0 | |
+| 50/51/52 | offline audio stream | – | 52 = getOfflineAudioData → Opus packets (40 B frames) via `parseAudioPacketData` |
+| 53 | offline audio clear reply | – | |
+| 54 | ? | – | streaming, audio_source |
+| 55 | queryDeviceFeature | 00 00 | remote_recording_enabled, recording_storage_enabled, classic_bt_supported, alarm_supported (u8 each) |
+| 61 | queryOfflineAudioFileCount | – | offline_file_count |
+| 62 | sendAppHeartbeat | – | – |
+| 63 | stopOfflineRecord | – | – |
+| 64 | stopOfflineRecordTransfer | – | – |
+| 65 | setAlarmList | 5 × (enabled u8, hour, minute, repeatMask&0x7F) = 20 B | alarm_set_result |
+| 66 | ? | – | android_connect_request / ios_connect_request / classic_bt_address |
+| 67 | requestDeviceUnbind | – | unbind_result |
+| 69 | queryAlarmList | – | alarms[] (4 B each) |
+| — | clearOfflineAudioData(u16) | u16 | (cmd id TODO) |
+
+## 5. Audio ("AI recording") path [APK]
+
+The ring records to on-board flash (`recording_storage_enabled`) as **Opus, 40-byte frames**, and streams them
+over the same 33F4 notify char in cmd-52 multi-packet messages (`parseAudioPacketData`: totalPackets /
+currentPacket, rate log "离线音频同步速率"). Live "remote recording" (`remote_recording_enabled`) uses cmd 48/49.
+Translation itself happens in the phone (Zego / AIKIT / ChatGPT libs) — the ring is only a mic + storage.
+
+## 6. Normalized sample contract (proposal to lane H)
+
+`{ts, device_id, metric, value, unit, source:"sr116", raw}` with metrics: `heart_rate` bpm, `spo2` %,
+`temperature` °C, `steps` count, `calories` kcal, `distance` m, `sleep_stage` (sleepQuality enum), `battery` %.
+
+## 7–9. Open items
+
+- LIVE proof of every row above (ring 2 needed — see STATUS-R.md OWNER ASK).
+- cmd 42/43/9/11 payloads; exact `vibrateLED` modes; which byte in cmd 2 is which.
+- FCC 2BSR6-SR116 internal photos → chipset.
