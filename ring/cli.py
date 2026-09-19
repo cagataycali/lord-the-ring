@@ -128,9 +128,23 @@ def audio_record(seconds: float = 10.0, out: str = "captures/live.opus", mode: i
 
 @app.command()
 def bridge(address: str = ADDR, evidence: str = "evidence/bridge.jsonl", days: int = 2, flush_s: float = 30.0,
-           resync_s: float = 900.0, post: bool = True, auto_hr_min: int = 5):
-    """Stay connected: handshake → history sync → live HR/battery/SpO2/temp/button → POST to tiny health; auto-reconnect."""
+           resync_s: float = 900.0, post: bool = True, auto_hr_min: int = 5, pidfile: str = "~/.tiny/ring/bridge.pid"):
+    """Stay connected: handshake → history sync → live HR/battery/SpO2/temp/button → POST to tiny health; auto-reconnect.
+    Refuses to start when the pidfile names a live bridge (two bridges = every frame posted twice)."""
+    import os, signal
+    from pathlib import Path
     from .bridge import Bridge
+    pf = Path(pidfile).expanduser()
+    if pf.exists():
+        try:
+            old = int(pf.read_text().strip() or 0)
+            if old and old != os.getpid():
+                os.kill(old, 0)
+                raise typer.Exit(typer.echo(f"bridge already running (pid {old}); stop it or pass --pidfile", err=True) or 2)
+        except (ProcessLookupError, ValueError):
+            pass
+    pf.parent.mkdir(parents=True, exist_ok=True)
+    pf.write_text(str(os.getpid()))
     b = Bridge(address, evidence, days=days, flush_s=flush_s, resync_s=resync_s, post=post, auto_hr_min=auto_hr_min)
     try:
         _run(b.run())

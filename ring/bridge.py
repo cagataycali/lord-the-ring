@@ -29,7 +29,9 @@ class Bridge:
         self.flush_s, self.resync_s, self.post, self.auto_hr_min = flush_s, resync_s, post, auto_hr_min
         self.pending: list[dict] = []
         self.device: dict[str, Any] = {"kind": "sr116", "hw": "HR3918"}
-        self.stats = dict(posted=0, rejected=0, frames=0, reconnects=0, last_hr=None, battery=None)
+        self.stats = dict(posted=0, rejected=0, frames=0, reconnects=0, last_hr=None, battery=None, charging=False)
+        self._last_batt_key: tuple | None = None
+        self._last_batt_post = 0.0
         self.step_prev: dict | None = None
         self._stop = asyncio.Event()
 
@@ -60,7 +62,11 @@ class Bridge:
         elif cmd == Cmd.GET_BATTERY:
             self.stats["battery"] = d.get("battery_percent")
             self.stats["charging"] = bool(d.get("charging"))
-            self.pending += X.from_battery(d, fr.payload, now)
+            # Battery ticks arrive every ~30 s while charging; post one per 5 min unless the level or state changes.
+            key = (d.get("battery_percent"), bool(d.get("charging")))
+            if key != self._last_batt_key or now - self._last_batt_post >= 300:
+                self.pending += X.from_battery(d, fr.payload, now)
+                self._last_batt_key, self._last_batt_post = key, now
         elif cmd == Cmd.SPO2_DATA:
             self.pending += X.from_spo2(d, fr.payload)
         elif cmd == Cmd.TEMPERATURE_DATA:
@@ -86,7 +92,10 @@ class Bridge:
             self.pending += X.from_step_history(st["items"])
             sl = await C.get_sleep(r, day)
             night = time.strftime("%Y-%m-%d", time.localtime((sl["day_start_utc"] or time.time()) - 86400 * day))
-            self.pending += X.from_sleep(sl["items"], f"sl_{self.device.get('ble_address', 'x').replace(':', '').lower()}_{night}")
+            if self.stats.get("charging") and day == 0:
+                _log("sleep day-0 skipped: ring is charging (cradle 'sleep' would become tonight's night)")
+            else:
+                self.pending += X.from_sleep(sl["items"], f"sl_{self.device.get('ble_address', 'x').replace(':', '').lower()}_{night}")
             hr = await C.get_health_record(r, day)
             start = len(self.pending)
             self.pending += X.from_health_record(hr["items"])

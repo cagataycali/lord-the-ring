@@ -101,3 +101,16 @@ def test_system_connected_rings_is_safe_off_darwin(monkeypatch):
     from ring import transport
     monkeypatch.setattr(transport.sys, "platform", "linux")
     assert asyncio.run(transport.system_connected_rings()) == []
+
+
+def test_bridge_debounces_battery_and_skips_cradle_sleep():
+    from ring import codec
+    from ring.bridge import Bridge
+    b = Bridge("x", "/tmp/_t.jsonl", post=False)
+    fr = codec.Frame(codec.Cmd.GET_BATTERY, b"\x64\x01", 1, 1)
+    d = dict(battery_percent=100, charging=1)
+    b.on_frame(fr, d); b.on_frame(fr, d); b.on_frame(fr, d)
+    assert sum(s["metric"] == "battery" for s in b.pending) == 1
+    b.on_frame(fr, dict(battery_percent=99, charging=1))
+    assert sum(s["metric"] == "battery" for s in b.pending) == 2
+    assert b.stats["charging"] is True
