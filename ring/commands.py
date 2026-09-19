@@ -1,0 +1,144 @@
+"""One function per ring capability. Each returns the decoded reply dict (or None on timeout)."""
+from __future__ import annotations
+
+import asyncio
+import struct
+import time
+from typing import Any
+
+from . import codec
+from .codec import Cmd
+from .transport import Ring
+
+
+async def set_time(r: Ring, ts_utc: float | None = None):
+    return await r.send(Cmd.SET_TIME, codec.device_ts(ts_utc) + b"\x00")
+
+
+async def get_battery(r: Ring):
+    return await r.send(Cmd.GET_BATTERY, b"\x00\x00")
+
+
+async def get_device_info(r: Ring):
+    return await r.send(Cmd.GET_DEVICE_INFO)
+
+
+async def get_features(r: Ring):
+    return await r.send(Cmd.QUERY_FEATURES, b"\x00\x00")
+
+
+async def get_mtu(r: Ring):
+    return await r.send(Cmd.GET_MTU, b"\x00\x00")
+
+
+async def get_steps(r: Ring):
+    return await r.send(Cmd.GET_STEP_INFO)
+
+
+async def get_step_history(r: Ring, day: int = 0):
+    """day 0 = today, 1 = yesterday ... (APK passes a day offset byte)."""
+    return await r.send(Cmd.GET_STEP_HISTORY, bytes([day]), timeout=15)
+
+
+async def get_sleep(r: Ring, day: int = 0):
+    return await r.send(Cmd.GET_SLEEP, bytes([day]), timeout=15)
+
+
+async def get_health_record(r: Ring, day: int = 0):
+    """Historic HR/SpO2/temperature samples (14-byte items)."""
+    return await r.send(Cmd.GET_HEALTH_RECORD, bytes([day]), timeout=20)
+
+
+async def hr_live(r: Ring, seconds: float = 30.0, on_sample=None) -> list[dict[str, Any]]:
+    """Open the optical sensor, collect cmd-11 samples for `seconds`, close it."""
+    samples: list[dict[str, Any]] = []
+
+    def lst(fr: codec.Frame, d: dict):
+        if fr.cmd in (Cmd.HR_DATA, Cmd.REALTIME_SPORT) and d.get("heart_rate") is not None:
+            rec = dict(ts=time.time(), **d)
+            samples.append(rec)
+            if on_sample:
+                on_sample(rec)
+
+    r.listeners.append(lst)
+    try:
+        await r.send(Cmd.OPEN_HR, timeout=3)
+        await asyncio.sleep(seconds)
+    finally:
+        r.listeners.remove(lst)
+        await r.send(Cmd.CLOSE_HR, timeout=3)
+    return samples
+
+
+async def spo2_measure(r: Ring, seconds: float = 40.0):
+    fut_samples: list[dict] = []
+    r.listeners.append(lambda fr, d: fut_samples.append(d) if fr.cmd == Cmd.SPO2_DATA else None)
+    try:
+        await r.send(Cmd.SPO2, b"\x01", timeout=3)
+        await asyncio.sleep(seconds)
+    finally:
+        r.listeners.pop()
+        await r.send(Cmd.SPO2, b"\x00", timeout=3)
+    return fut_samples
+
+
+async def temperature_measure(r: Ring, seconds: float = 30.0):
+    out: list[dict] = []
+    r.listeners.append(lambda fr, d: out.append(d) if fr.cmd == Cmd.TEMPERATURE_DATA else None)
+    try:
+        await r.send(Cmd.TEMPERATURE, b"\x01", timeout=3)
+        await asyncio.sleep(seconds)
+    finally:
+        r.listeners.pop()
+        await r.send(Cmd.TEMPERATURE, b"\x00", timeout=3)
+    return out
+
+
+async def bp_hrv(r: Ring, a: int, b: int):
+    """openCloseBpBsHrv(a, b) — semantics unknown; APK has no parser branch. Probe only."""
+    return await r.send(Cmd.BP_BS_HRV, bytes([a, b]), timeout=5)
+
+
+async def find_ring(r: Ring, mode: int = 1):
+    """vibrateLED(mode) — the only actuator in the protocol; mode values to be enumerated live."""
+    return await r.send(Cmd.VIBRATE_LED, bytes([mode]), timeout=3)
+
+
+async def set_user_info(r: Ring, sex: int, age: int, height_cm: int, weight_kg: int, x: int = 0, uid: int = 0):
+    return await r.send(Cmd.SET_USER_INFO, bytes([sex, age, height_cm, weight_kg, x]) + struct.pack("<Q", uid))
+
+
+async def set_auto_hr(r: Ring, a: int, b: int, c: int, d: int, enabled: bool, e: int):
+    return await r.send(Cmd.SET_AUTO_HR, bytes([a, b, c, d, 1 if enabled else 0, e]))
+
+
+async def get_alarms(r: Ring):
+    return await r.send(Cmd.QUERY_ALARMS)
+
+
+async def set_alarms(r: Ring, alarms: list[tuple[bool, int, int, int]]):
+    """alarms: up to 5 × (enabled, hour, minute, repeat_mask bit0..6 = Mon..Sun?)."""
+    buf = bytearray()
+    for i in range(5):
+        if i < len(alarms):
+            en, h, m, mask = alarms[i]
+            buf += bytes([1 if en else 0, h, m, mask & 0x7F])
+        else:
+            buf += b"\x00\x00\x00\x00"
+    return await r.send(Cmd.SET_ALARMS, bytes(buf))
+
+
+async def audio_state(r: Ring):
+    return await r.send(Cmd.QUERY_AUDIO_STATE, b"\x00\x00")
+
+
+async def offline_file_count(r: Ring):
+    return await r.send(Cmd.QUERY_OFFLINE_FILE_COUNT)
+
+
+async def heartbeat(r: Ring):
+    return await r.send(Cmd.APP_HEARTBEAT, timeout=2)
+
+
+async def raw(r: Ring, cmd: int, payload_hex: str = "", reply: int | None = None):
+    return await r.send(cmd, bytes.fromhex(payload_hex), reply=reply)
