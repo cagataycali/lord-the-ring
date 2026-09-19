@@ -26,7 +26,7 @@ Every ✅ on this site has bytes behind it: **[APK]** read from the decompiled a
 
 | | count / fact |
 |---|---|
-| commands mapped | **53** rows in the [command reference](protocol/commands.md) — 29 ✅ live, 7 📡 on air, 17 📖 APK-only |
+| commands mapped | **52** rows in the [command reference](protocol/commands.md) — 28 ✅ live, 6 📡 on air, 16 📖 APK-only, 2 ⛔ never sent |
 | vitals | live HR every ~5 s (cmd 7 → 11 ticks → 17 end), SpO₂ (23/24), skin temp, steps, 300 s sleep buckets, day history with terminators 42/43/45 |
 | voice memos | 4 taps → Opus on flash → `0x3D` count → `0x40` → `0x34` stream (12 × 40 B frames / packet) → `0x36` delete; a 6-min memo = 1522 packets |
 | live mic | `0x30` mode 1 → `0x32/0x33` frames, 16 kHz mono Opus — the phone does the AI |

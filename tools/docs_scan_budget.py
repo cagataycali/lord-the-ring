@@ -5,8 +5,8 @@
     python3 tools/docs_scan_budget.py --json     # machine-readable
 
 "Visible prose" = the words of a page after removing front matter, code fences, HTML tags and the bodies of
-collapsed `??? ` details blocks (they are one click away, not on the scan path). `!!!` admonitions and tabbed
-content count in full. `--8<--` snippets are resolved (docs/, then repo root) and counted.
+collapsed `??? ` details blocks (they are one click away, not on the scan path). `!!!` admonitions, `???+` open
+details and tabbed content count in full. `--8<--` snippets are resolved (docs/, then repo root) and counted.
 
 Rules (also enforced in CI before `mkdocs build`):
   * every nav page (except the landing) opens with a `!!! tldr` / `!!! abstract` block  — the "In 10 seconds" box
@@ -71,7 +71,7 @@ def visible_text(markdown: str, *, depth: int = 0) -> str:
             if stripped == "" or indent > collapsed_indent:
                 continue  # still inside the collapsed body
             collapsed_indent = None
-        if stripped.startswith("???"):
+        if stripped.startswith("??? "):  # `???+` (open by default) is visible and counts in full
             collapsed_indent = indent
             continue  # the summary line itself is a heading of a closed box, not prose
         out.append(line)

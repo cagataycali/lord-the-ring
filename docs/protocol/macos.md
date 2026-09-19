@@ -4,33 +4,21 @@ description: "Why macOS bonds the ring as a Mouse, why that breaks phones, and w
 
 # macOS and the "Mouse"
 
-The ring advertises HID `0x1812` and reports Apple's own PnP ids
-(`VID 0x05AC · PID 0x0220`). During any CoreBluetooth session the **ring**
-sends an SMP Security Request — a HID habit — and `bluetoothd` pairs
-Just-Works, files the ring under *Mouse* and from then on **auto-connects it
-whenever it advertises**. It happened within three minutes of "Forget" with
-nothing but a subscribe; the driver cannot avoid it.
+!!! tldr "In 10 seconds"
+    macOS bonds the ring as a HID *Mouse* within minutes of any session and then holds the link — phones can no longer
+    see it, but `ring-cli` attaches in ~10 ms without a scan. Decide per ring: **phone** or **Mac**, never both.
+    Hand it back: *System Settings → Bluetooth → ⓘ → Forget This Device*.
+
+Why: the ring advertises HID `0x1812` with Apple PnP ids (`05AC:0220`) and itself sends an SMP Security Request;
+`bluetoothd` pairs Just-Works and auto-connects it whenever it advertises. The driver cannot avoid it.
 
 ## Consequences
 
-- **Phones cannot see a ring the Mac holds.** LoraFit and the tiny app scan
-  into silence. To hand the ring back: *System Settings → Bluetooth → ⓘ →
-  Forget This Device*, then keep CoreBluetooth apps off it. `blueutil` cannot
-  remove LE bonds and may hang; read bonds with
-  `/usr/sbin/system_profiler SPBluetoothDataType`.
-- **On the Mac it is a gift.**
-  `CBCentralManager.retrieveConnectedPeripheralsWithServices([56FF])` returns
-  the held ring and `BleakClient(device).connect()` attaches in ~10 ms — no
-  scan, no advertising, MTU 512. `ring-cli battery` runs end-to-end in
-  0.28 s instead of ~10 s. Several processes can attach at once; detaching does
-  not drop the system link. `ring.transport.system_connected_rings()` does
-  this and `Ring.__aenter__` tries it first (`evidence: via: system_link`).
-- The bonded ring stays connected on and off the charger while in range, so a
-  bridge on that Mac never reconnects.
+| | |
+|---|---|
+| **phones go blind** | LoraFit and the tiny app scan into silence. Forget the device in System Settings, then keep CoreBluetooth apps off it. `blueutil` cannot remove LE bonds; read them with `/usr/sbin/system_profiler SPBluetoothDataType` |
+| **the Mac gets a gift** | `retrieveConnectedPeripheralsWithServices([56FF])` returns the held ring; `BleakClient(device).connect()` attaches in ~10 ms — `ring-cli battery` end-to-end in 0.28 s instead of ~10 s. Several processes can attach at once; detaching keeps the system link. `Ring.__aenter__` tries this first (`ring.transport.system_connected_rings()`) |
+| **bridges never reconnect** | the bonded ring stays connected on and off the charger while in range |
 
-## Policy
-
-One ring, one owner-of-the-link. Decide per ring whether the **phone** (tiny
-iOS/Android gateway — the default) or a **Mac** holds it; never both. The
-owner's rings live on the phone; the Mac driver is the reference and the
+**Policy:** the phone (tiny iOS/Android gateway) is the default owner of the link; the Mac driver is the reference and
 capture toolkit, and the bridge is for a ring that lives at a desk.

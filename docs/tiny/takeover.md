@@ -2,7 +2,7 @@
 
 Owner's words (2026-09-19): "fully take over the device". Rings: **silver** `SR116-088D` (73:01:06:00:08:8D, daily ring),
 **black** `JY-Y3-011A` (73:01:06:00:01:1A, dev ring). Both are gatewayed by the owner's iPhone (tiny iOS ≥101 `RingGateway.swift`).
-Protocol reference: [PROTOCOL.md](../PROTOCOL.md) (cmd ids below are decimal unless `0x`).
+Protocol reference: [the full ledger](../protocol/ledger.md) (cmd ids below are decimal unless `0x`).
 
 ## 0. What LoraFit actually does with a JY ring
 

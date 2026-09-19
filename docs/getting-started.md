@@ -4,18 +4,15 @@ description: "From a boxed ring to your first heart-rate reading and your first 
 
 # Getting started
 
-Ten minutes: install the driver, find the ring, read its battery, take a
-heart-rate reading, pull a memo. A phone is **not** required — but if the ring
-is currently paired to one (LoraFit or the tiny app), it will not answer a
-computer until that link is dropped. One central at a time.
+!!! tldr "In 10 seconds"
+    Ten minutes from a boxed ring to a heart-rate reading and a voice memo, on a Mac or Linux box — no phone needed.
+    The ring answers **one** central: unpair it from LoraFit / the tiny app first.
+    `pip install -e . && ring-cli scan`
 
 ## 0. What you need
 
-- A ring from the SR116 / JY-Y3 family (the box says *SMART RING · AI
-  Recording Ring / AI Translation Ring · Heart Rate sensor HR3918 · Compatible
-  software: LoraFit*). Charge it first — the magnetic cradle, an hour.
-- A computer with Bluetooth LE: macOS 14+ or Linux with BlueZ. Python 3.11+.
-- Optional: `ffmpeg` for `.wav` conversion of memos.
+- An SR116 / JY-Y3 ring (box: *AI Recording Ring · HR3918 · LoraFit*), charged an hour on its cradle.
+- macOS 14+ or Linux with BlueZ, Python 3.11+. Optional `ffmpeg` for `.wav` memos.
 
 ## 1. Install
 
@@ -42,15 +39,11 @@ ring-cli scan --seconds 15
   "mfr": {"mac": "73:01:06:00:01:1A", "firmware": 152}}]
 ```
 
-Empty list? The ring is either connected elsewhere, or you disconnected from
-it less than ~40 s ago — it stays quiet for a while. Wait and scan again.
+Empty list? The ring is connected elsewhere, or you disconnected < 40 s ago. Wait, scan again.
 
 !!! warning "macOS will adopt the ring"
-    Within minutes of a session, macOS bonds the ring as a *Mouse* and keeps
-    it connected — great for the Mac (`ring-cli` then attaches in 10 ms), bad
-    for your phone (it can no longer see the ring). Hand it back with
-    *System Settings → Bluetooth → ⓘ → Forget This Device*.
-    [Why](protocol/macos.md).
+    Within minutes macOS bonds the ring as a *Mouse* — `ring-cli` then attaches in 10 ms, but your phone can no
+    longer see it. Hand it back: *System Settings → Bluetooth → ⓘ → Forget This Device*. [Why](protocol/macos.md).
 
 ## 3. Talk to it
 
@@ -62,9 +55,7 @@ ring-cli find -a $RING                    # it vibrates
 ring-cli handshake -a $RING               # set the clock, app identity, auto-HR every 5 min
 ```
 
-Every command appends the frames it sent and received to `evidence/raw.jsonl`
-(`-e` to change) — hex plus decoded values, so a surprising answer is never
-lost.
+Every command appends the frames it sent and received to `evidence/raw.jsonl` (`-e` to change).
 
 ## 4. Vitals
 
@@ -76,9 +67,7 @@ ring-cli steps -a $RING                   # today's snapshot
 ring-cli sync --days 2 -a $RING           # step buckets, sleep buckets, HR/SpO₂/temp records
 ```
 
-`hr` returning `[]` means the ring did not see a finger — there is no error
-frame in this protocol. On the charger you will get *cradle* readings (HR
-80–103, 31 °C); ignore them.
+`[]` from `hr` = the ring saw no finger (there is no error frame). On the charger you get *cradle* readings (HR 80–103, 31 °C) — ignore them.
 
 ## 5. A voice memo
 
@@ -95,20 +84,14 @@ streams the mic live instead (worn, not on the charger).
 
 ## 6. Into tiny
 
-If this machine is enrolled on a tiny.technology account (`npx tiny-tech`
-puts `{deviceId, token}` in `~/.tiny/device.json`):
-
 ```sh
 ring-cli audio-post captures/memo.opus    # → inbox item "ring_memo", transcribed
 ring-cli bridge -a $RING --days 2         # stay connected, post vitals every 60 s
 ```
 
-Or skip the computer entirely: the tiny iOS/Android app is a ring gateway on
-its own — [Phone gateway](tiny/gateway.md). Either way the data shows up at
-`tiny.technology/health` and your agent can answer *"how did I sleep?"*.
+Needs this machine enrolled (`npx tiny-tech` → `~/.tiny/device.json`). No computer? The tiny phone app is a
+[gateway](tiny/gateway.md) by itself. How the bridge behaves: [Bridge daemon](driver/bridge.md).
 
 ## Next
 
-- [Hardware](hardware.md) — what is inside and what the taps and LEDs mean
-- [Protocol](protocol/index.md) — every byte, with its proof
-- [CLI reference](driver/cli.md) — all 21 commands
+[CLI reference](driver/cli.md) — all 21 verbs · [Python API](driver/python.md) · [Hardware](hardware.md) — taps, LEDs, wearing it · [Protocol](protocol/index.md) — every byte, with its proof

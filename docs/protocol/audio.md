@@ -4,12 +4,13 @@ description: "The ring's microphone: 4-tap voice memos on flash, the 0x34 pull, 
 
 # Audio
 
-The ring has a microphone and 128 KB of flash. Tap it four times and it
-records a **voice memo** to flash; the phone later pulls the file. It can also
-**stream** the mic live while a phone runs translation or a chat model. In
-both cases the ring is only mic + storage — every byte of intelligence is on
-the other side of the link. Codec: **Opus, 16 kHz mono, 20 ms frames, fixed
-40 bytes** (16 kbps CBR, TOC byte `0xB8` on every frame).
+!!! tldr "In 10 seconds"
+    Tap 4× → the ring records a **memo** to its flash; pull it with `0x3D` count → `0x40` → `0x34` stream → echo
+    `0x36` to delete. Or stream the mic **live**: `0x30` mode 1 → `0x32/0x33` packets. Same payload everywhere:
+    `u32 counter · u16 0 · 12 × 40 B Opus` (16 kHz mono, 20 ms). `ring-cli audio-pull` · `ring-cli audio-record`
+
+The ring is mic + storage; every byte of intelligence is on the other side of the link. The flash is bigger than the
+MCU's 128 KB ROM — one 6-minute memo came off as ≈ 730 KB of Opus (16 kbps CBR, TOC `0xB8` on every frame).
 
 ## Audio state (cmd 0x2F)
 
@@ -21,9 +22,7 @@ the other side of the link. Codec: **Opus, 16 kHz mono, 20 ms frames, fixed
 | `0x10` | recording (a memo is being dictated — do **not** pull now) |
 | `0x40` | recording to flash after an online-record request that could not stream |
 
-The APK maps state bits through `controlAudioMode` and the audio coordinator
-(`sa0`); `0x40` → `onOfflineRecordingCompleted`. `ring-cli audio-state` also
-reads the file count.
+`ring-cli audio-state` reads state and file count.
 
 ## Pulling a memo **[LIVE]**
 
@@ -37,8 +36,7 @@ reads the file count.
 → 36 remaining        echo it → the ring deletes the file; 3D now says count−1
 ```
 
-A 6-minute memo was 1522 packets. Not echoing `0x36` keeps the file
-(`ring-cli audio-pull --no-clear`).
+A 6-minute memo was 1522 packets (≈ 30 s over the air). Not echoing `0x36` keeps the file (`--no-clear`).
 
 ## Packet payload — all three audio commands
 
@@ -48,14 +46,8 @@ u16      0000
 12 ×     40-byte Opus frame  (12 × 20 ms = 240 ms of audio per packet)
 ```
 
-Packets are **never glued** by the transport — each carries its own header.
-Duration = `packets × 0.24 s`; verified against the muxed file to the frame.
-
-## Muxing
-
-`ring/audio.py` writes the frames as **Ogg Opus** in pure Python (OpusHead,
-OpusTags, one page per packet, correct granule positions); `ffmpeg -i memo.opus
-memo.wav` gives 16 kHz PCM. Zero frames writes nothing and says so.
+Packets are **never glued** — each keeps its header. Duration = `packets × 0.24 s`. `ring/audio.py` muxes the frames
+into **Ogg Opus** in pure Python; `ffmpeg` makes the `.wav`.
 
 ## Live modes (cmd 0x30)
 
@@ -68,15 +60,7 @@ memo.wav` gives 16 kHz PCM. Zero frames writes nothing and says so.
 | 2 | AI dialog | same stream; phone does the model |
 
 !!! note "On the charger"
-    Mode 1 is acknowledged but nothing streams — instead the ring starts an
-    **offline recording to flash** (state `0x40`) that ran 6 minutes for an
-    8-second request. The microphone *is* live in the cradle (the file had
-    content); what is gated is streaming. Test live audio worn.
+    Mode 1 is acknowledged but nothing streams — the ring records **to flash** instead (state `0x40`; 6 minutes for an
+    8-second request). The mic is live in the cradle; streaming is what is gated. Test live audio worn.
 
-## Where memos go
-
-`ring-cli audio-pull` → `captures/memo.opus` (+ `.wav`) → `ring-cli audio-post`
-→ `POST /api/health/media` on tiny → an inbox item `ring_memo` with the audio
-attached, transcribed server-side. The bridge does all three and only asks the
-ring to delete after the upload is acknowledged (sha256-deduped).
-[tiny → memos](../tiny/memos.md).
+Where memos go next — inbox, transcript, agent: [tiny → Voice memos](../tiny/memos.md).

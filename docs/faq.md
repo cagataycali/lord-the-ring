@@ -45,6 +45,6 @@ you type, so do not type 39 or 67. Never write to the `FEF5` service.
 **Is this legal?** — It is interoperability research on hardware we own, with
 no protection bypassed. See [SECURITY.md](https://github.com/cagataycali/lord-the-ring/blob/main/SECURITY.md).
 
-**Where is the raw ledger?** — [PROTOCOL.md](PROTOCOL.md) is the single-file
+**Where is the raw ledger?** — [the full ledger](protocol/ledger.md) is the single-file
 history of every finding; the reference pages under *Protocol* are the
 organised version.

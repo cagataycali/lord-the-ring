@@ -35,7 +35,7 @@ nav:
       - Audio: protocol/audio.md
       - Time: protocol/time.md
       - macOS transport: protocol/macos.md
-      - Full ledger: PROTOCOL.md
+      - Full ledger: protocol/ledger.md
   - tiny:
       - tiny/index.md
       - Phone gateway: tiny/gateway.md
