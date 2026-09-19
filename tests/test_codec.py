@@ -76,7 +76,8 @@ def test_bridge_step_delta_and_battery():
 
 
 def test_audio_payload_and_ogg_roundtrip(tmp_path):
-    import shutil, subprocess
+    import shutil
+    import subprocess
     from ring import audio
     # a real 20 ms 16 kHz mono Opus silence-ish frame is not needed for muxing: build frames with ffmpeg if present
     ff = shutil.which("ffmpeg")
@@ -117,7 +118,7 @@ def test_bridge_debounces_battery_and_skips_cradle_sleep():
 
 
 def test_ogg_helpers_read_ring_ts_and_duration():
-    from ring import export, audio
+    from ring import export
     import struct
     # minimal fake: OpusHead with pre_skip 312, a comment page carrying RING_TS_MS, last page granule 48000*10+312
     head = b"OggS" + b"\x00" * 2 + struct.pack("<q", 0) + b"\x00" * 12 + b"OpusHead" + struct.pack("<BBHIhB", 1, 1, 312, 48000, 0, 0)

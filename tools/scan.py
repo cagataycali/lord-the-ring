@@ -1,5 +1,7 @@
 """Scan for SR116 / JY rings. Prints every advertiser with name, RSSI, service UUIDs, manufacturer data."""
-import asyncio, json, sys, time
+import asyncio
+import json
+import sys
 from bleak import BleakScanner
 
 DUR = float(sys.argv[1]) if len(sys.argv) > 1 else 15

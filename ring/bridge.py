@@ -169,7 +169,7 @@ class Bridge:
         ring = Ring(address, Evidence(self.evidence))
         async with ring as r:
             r.listeners.append(self.on_frame)
-            hs = await C.handshake(r, auto_hr=True, interval_min=self.auto_hr_min, heartbeat=True)
+            await C.handshake(r, auto_hr=True, interval_min=self.auto_hr_min, heartbeat=True)
             _log(f"handshake ok: {self.device.get('name')} fw={self.device.get('firmware')} battery={self.stats['battery']}")
             await self.sync_history(r)
             await self.sync_memos(r)

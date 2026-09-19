@@ -9,7 +9,7 @@ Handles the Android "HCI snoop socket" stream (same btsnoop framing as btsnoop_h
 import json
 import struct
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 
 ATT_OPS = {

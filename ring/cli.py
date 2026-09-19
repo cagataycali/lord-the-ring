@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import sys
 import time
 
 import typer
@@ -138,7 +137,7 @@ def bridge(address: str = ADDR, evidence: str = "evidence/bridge.jsonl", days: i
            resync_s: float = 900.0, post: bool = True, auto_hr_min: int = 5, pidfile: str = "~/.tiny/ring/bridge.pid"):
     """Stay connected: handshake → history sync → live HR/battery/SpO2/temp/button → POST to tiny health; auto-reconnect.
     Refuses to start when the pidfile names a live bridge (two bridges = every frame posted twice)."""
-    import os, signal
+    import os
     from pathlib import Path
     from .bridge import Bridge
     pf = Path(pidfile).expanduser()
