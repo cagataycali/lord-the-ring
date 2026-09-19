@@ -1,4 +1,4 @@
-# STATUS-R — Lane R (ring protocol + driver) — iteration 8 · 2026-09-19 16:53Z
+# STATUS-R — Lane R (ring protocol + driver) — iteration 9 · 2026-09-19 17:00Z · LANE COMPLETE
 
 Repo: github.com/cagataycali/lord-the-ring main @ HEAD (d033a83+) · worktree ~/lord-the-ring-lane · 11 tests green.
 
@@ -34,7 +34,16 @@ Repo: github.com/cagataycali/lord-the-ring main @ HEAD (d033a83+) · worktree ~/
   bridge to borrow the ring, README turned into the operator manual (install, CLI, bridge behaviour, capability table).
 - On return the bridge will pull + post whatever memo the owner just recorded (→ inbox `ring_memo`) automatically.
 
-## OWNER DECISIONS NEEDED
-1. Hub model OK? (Mac mini holds ring 2 permanently; LoraFit can't see it unless you Forget it in Bluetooth settings.)
-2. `tools/launchd-bridge.sh install` to survive reboots (currently a nohup process).
-3. Still: a ring ON A FINGER — ring 2 near the Mac is now the zero-effort choice: put it on, data flows within 60 s.
+## it9 (17:00Z) — LANE COMPLETE. Owner moved BOTH rings to the iPhone (RingGateway, tiny iOS 101) at 16:47Z.
+- Mac side is hands-off by owner decision: bridge stopped, bond forgotten, no launchd. Nothing to run here until told otherwise.
+- Deliverables (repo cagataycali/lord-the-ring, main add0357+): docs/PROTOCOL.md (0 TODOs; 40+ cmds with APK citation + live proof),
+  ring/ driver (transport attach-first, codec, commands, audio Opus mux, export ingest+media, bridge daemon, CLI), 13 tests,
+  evidence/*.jsonl + captures/, README operator manual. Proven end to end on prod: vitals/history → /api/health/ingest,
+  6-min voice memo → /api/health/media (hm_41a292fd, inbox ring_memo).
+- Handoff to lane H (INBOX-H 16:58Z): the exact memo-pull sequence, cradle-aware sleep, wear rule, cmd 68 — the three things the
+  iOS gateway does not do yet. R will review the Swift port on request.
+
+## OWNER DECISIONS (now moot / remaining)
+1. Hub model — DECLINED by owner action (rings live on the iPhone). The Mac driver stays as reference + `ring-cli audio-post`.
+2. Only open item: vitals from a ring ON A FINGER have still never been observed by this lane (ring 2 spent the day charging);
+   the iPhone gateway will be the first to see real HR — worth a look at the summary tomorrow morning.

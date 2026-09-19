@@ -112,7 +112,7 @@ convert with `utc = dev - tz_offset_seconds` (`BleCommonUtils.deviceTimestampToU
 | 67 | requestDeviceUnbind | – | unbind_result |
 | 69 | queryAlarmList | – | alarms[] (4 B each) |
 | 68 | (event) device name | – | len u8 + ASCII BLE name (LIVE; not in APK parser) |
-| — | clearOfflineAudioData(u16) | u16 | (cmd id TODO) |
+| 0x36 (54) | clearOfflineAudioData(u16) | u16 remaining (echo what the ring pushed) | LIVE: ring pushes `0x36 <remaining>` after the last 0x34 packet; app echoes it → file deleted |
 
 ## 4b. Connection sequence [APK: CardManager2.onConnected / hr7.enableNotifications]
 
