@@ -32,7 +32,7 @@ Status: ✅ done · 🟡 partial · ❌ missing · 📄 documented only (never i
 | 2 | Battery + charging | 6 (BAS lies) | ✓ | ✅ | ✅ charging/charging_ts | ✅ | debounce 5 min (H) |
 | 3 | Live HR | 7, 11, 17(end), 8 | ✓ | ✅ | ✅ series | ✅ | wear rule: 0 ticks in 30 s = off finger — 🟡 not surfaced |
 | 4 | Auto-HR schedule | 30 (0x1E) | ✓ 00:00–23:59 / 5 min | ✅ owner pref applied on link + on change (iOS, next OTA) | ✅ `health_prefs.auto_hr_min` (0045) rides on every claim reply | ✅ health_alert_rules {auto_hr_min: 0\|5..60\|null} | done 2026-09-19 18:30Z |
-| 5 | SpO₂ | 23 (0x17), 24 | ✓ | ❌ | 🟡 records only | 🟡 | request on connect + measure-now |
+| 5 | SpO₂ | 23 (0x17), 24 | ✓ | ✅ `measure_spo2` (iOS ≥103, Android) | ✅ series | ✅ ring_command measure_spo2 | on-metal value pending (ring 0x19 = ended w/o value when off finger) |
 | 6 | Skin temperature | records 36 only | ✓ | ✅ via 36 | ✅ | ✅ | cradle 31 °C artefact tagged |
 | 7 | Health records (HR/SpO₂/temp history) | 36 → 45 | ✓ | ✅ | ✅ | ✅ | |
 | 8 | Steps / kcal / distance snapshot + history | 29, 33 → 42 | ✓ | ✅ | ✅ | ✅ | |
@@ -44,7 +44,7 @@ Status: ✅ done · 🟡 partial · ❌ missing · 📄 documented only (never i
 | 14 | Unbind / reboot / factory reset | 67, 39 (0/2) | ✓ | ❌ | – | – | 39 never sent by tiny; 67 = 📄 |
 | 15 | Offline voice memo (4-tap) | 0x2F/0x28, 0x3D, 0x40, 0x34, 0x36 | ✓ list+upload | ✅ iOS build 104 memo_pull (RingAudio.swift, decode-identical to the Mac driver) · ✅ Android (RingAudio.kt, tinyai-id 29d7aa32, not yet installed on the Pixel) · Mac ✅ | ✅ /health/media + inbox | ✅ health_memos list/transcribe/delete | **port memo pull to gateways**, auto after 0x2F idle |
 | 16 | ⭐ Memo → transcript → agent action | – | ✗ | – | ✅ transcribed at ingest + one-shot agent job `ring-memo-<sha>` (health_prefs.memo_agent, default ON) | ✅ health_memos · health_alert_rules {memo_agent} | PROVEN prod 2026-09-19 17:45Z: spoken "what is the battery of my silver ring?" → push "Your silver ring is at 99% battery" in 28 s |
-| 17 | Realtime mic stream ("translation"/ChatAI) | 0x30 mode 1/2, 0x31, 0x32/0x33 | ✓ (phone does AI) | ❌ | ❌ | ❌ | ⭐ → tiny voice session; answer on phone (ring has no speaker) |
+| 17 | Realtime mic stream ("translation"/ChatAI) | 0x30 mode 1/2, 0x31, 0x32/0x33 | ✓ (phone does AI) | ✅ `record {seconds}` iOS OTA 106 `recordLive` + Android (same packet layout as memos: u32 ring-s · u16 0 · 12×40 B Opus; proven fallback: no stream on the charger → on-ring file → memo pull) | ✅ `record` in RING_COMMANDS, "record a 30 second voice note" routing, transcript sentence | ✅ ring_command record · web Record button | 🟡 stream path (0x32/0x33 off-charger) not yet seen on metal — owner: "record 10 seconds through my black ring" on 106 |
 | 18 | Multi-sport | 38, 10, 27, 0x1B | ✓ | ❌ | ❌ | ❌ | low priority; cmd 27 stream decodable |
 | 19 | Button events | 0x28 | (internal) | ✅ ingested as metric `button` (iOS/Android) | ✅ `ring_button` event + optional agent turn: health_prefs.button_prompt → one-shot job `ring-button-<sha>` (0044) | ✅ health_alert_rules {button_prompt} | PROVEN prod 2026-09-19 18:00Z: synthetic tap → "Your Black ring is at 100% battery, and you've taken 0 steps today." in ~30 s; real-tap code mapping (1|2) still to observe |
 | 20 | HID paste (translation flow) | 41 | ✓ | ❌ | – | – | 📄 skip (macOS bond side-effect) |
