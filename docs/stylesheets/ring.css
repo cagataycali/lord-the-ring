@@ -39,7 +39,7 @@
 .landing h2 { font-size: clamp(1.9rem, 4.2vw, 3.2rem); }
 .landing p { font-size: clamp(1.05rem, 1.35vw, 1.25rem); line-height: 1.45; color: var(--ink-2); margin: 0 0 1rem; max-width: 36ch; }
 .landing code { font-family: var(--md-code-font-family); font-size: .85em; background: var(--ink-0); border: var(--hairline); border-radius: 6px; padding: .1em .4em; color: var(--ink-3); }
-.l-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; align-items: center; min-height: calc(100vh - 8rem); }
+.l-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; align-items: center; min-height: min(80vh, 44rem); }
 .l-hero > * { min-width: 0; }
 .l-kicker { font-family: var(--md-code-font-family); font-size: .8rem !important; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.25rem; }
 .l-btn { display: inline-block; padding: .8em 1.4em; border-radius: 999px; border: 1.5px solid var(--ink-3); color: var(--ink-3); font-weight: 600; text-decoration: none; margin: 0 .5rem .5rem 0; transition: transform .25s var(--ease), background .25s, border-color .25s; }
@@ -47,7 +47,7 @@
 .l-btn--primary { background: var(--ink-3); color: var(--paper); }
 .l-btn--primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 .l-fine { font-size: .9rem !important; max-width: none !important; }
-.l-fine code { display: block; max-width: max-content; padding: .55em .9em; margin-top: .5rem; border-radius: 10px; font-size: .78rem; }
+.l-fine code { display: block; max-width: 100%; overflow-wrap: anywhere; box-sizing: border-box; padding: .55em .9em; margin-top: .5rem; border-radius: 10px; font-size: .78rem; }
 .l-hero .l-copy > * { opacity: 0; transform: translateY(.35em); animation: l-rise .5s var(--ease) forwards; }
 .l-hero .l-copy > *:nth-child(2) { animation-delay: .08s; } .l-hero .l-copy > *:nth-child(3) { animation-delay: .16s; }
 .l-hero .l-copy > *:nth-child(4) { animation-delay: .24s; } .l-hero .l-copy > *:nth-child(5) { animation-delay: .32s; }
@@ -68,7 +68,7 @@
 .l-pillar { border: var(--hairline); border-radius: 16px; padding: 1.6rem 1.5rem; background: var(--ink-0); }
 .l-pillar h3 { margin: 0 0 .5rem; font-size: 1.35rem; letter-spacing: -.02em; font-weight: 650; }
 .l-pillar p { font-size: 1rem; max-width: none; }
-.l-pillar .l-cmd { display: block; margin-top: .75rem; font-size: .78rem; }
+.l-pillar .l-cmd { display: block; overflow-wrap: anywhere; margin-top: .75rem; font-size: .78rem; }
 /* facts */
 .l-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
 .l-fact { border-top: 2px solid var(--ink-3); padding-top: .75rem; }
@@ -80,7 +80,7 @@
 .l-family { text-align: center; font-size: .9rem !important; max-width: none !important; color: var(--ink-2); }
 .l-family a { color: var(--ink-3); text-decoration: none; border-bottom: 1px solid var(--ink-1); margin: 0 .3em; }
 @media (max-width: 60em) {
-  .l-hero, .l-split { grid-template-columns: 1fr; min-height: 0; gap: 2rem; }
-  .l-pillars { grid-template-columns: 1fr; } .l-facts { grid-template-columns: repeat(2, 1fr); }
+  .l-hero, .l-split { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 2rem; }
+  .l-pillars { grid-template-columns: minmax(0, 1fr); } .l-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .l-ring { width: min(80vw, 20rem); }
 }
