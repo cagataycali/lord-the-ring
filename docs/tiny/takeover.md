@@ -36,7 +36,7 @@ Status: ✅ done · 🟡 partial · ❌ missing · 📄 documented only (never i
 | 6 | Skin temperature | records 36 only | ✓ | ✅ via 36 | ✅ | ✅ | cradle 31 °C artefact tagged |
 | 7 | Health records (HR/SpO₂/temp history) | 36 → 45 | ✓ | ✅ | ✅ | ✅ | |
 | 8 | Steps / kcal / distance snapshot + history | 29, 33 → 42 | ✓ | ✅ | ✅ | ✅ | |
-| 9 | Sleep buckets + stages | 34 → 43 | ✓ | 🟡 | 🟡 stage map provisional | ✅ | cradle-aware skip (charging=1) — first real night pending |
+| 9 | Sleep buckets + stages · wear rule | 34 → 43 · cmd 6 charging | ✓ (shows cradle readings as if worn) | ✅ cradle rule: day-0 sleep dropped while charging (iOS + Android) | ✅ summary excludes HR/SpO2/temp/HRV/stress/BP taken while THAT ring was on its charger (`cradle_excluded`, worker 5a418ca; live: 9 readings dropped 2026-09-19) | ✅ agent told cradle readings are excluded | first real night pending |
 | 10 | Alarms | 69, 65 | ✓ if supported | ❌ | ❌ | ❌ | cmd 55 reply is 2 B on both rings → `alarm_supported` absent ⇒ **not supported by hardware**; 📄 |
 | 11 | Find ring (vibrate) | 4 | ✗ (dead code) | ✅ button (local) + queue `find` (iOS ≥103, Android) | ✅ queue + web /health Find | ✅ ring_command find | on-metal proof pending (phone not yet on 103: rc_7e5f2ff8 stayed pending 17:56Z) |
 | 12 | Device name | 68 | shows | 🟡 decoded | ✅ | ✅ | labels silver/black (owner) |
