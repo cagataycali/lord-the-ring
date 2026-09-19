@@ -14,9 +14,11 @@ vendor app does, written down.
 - **The ring has no authentication.** Any BLE central in range can connect,
   read vitals, set the time, start a measurement, vibrate it, or pull a stored
   voice memo. This is the vendor's design, not our discovery to fix. The driver
-  therefore refuses the destructive verbs by default: no OTA/DFU on the Dialog
-  SUOTA service (`FEF5`), no factory reset, no unbind, no reboot. `ring-cli raw`
-  will not send `deviceOperation` without an explicit flag.
+  therefore has no verb for the destructive operations: nothing writes to the
+  Dialog SUOTA/OTA service (`FEF5`), and there is no factory-reset, unbind or
+  reboot command in `ring-cli`. `ring-cli raw` sends whatever you type — cmd 39
+  (`deviceOperation`: 0 reboot, 2 factory reset) is documented so you know
+  never to type it.
 - **The ring records audio to flash.** A memo pulled by this driver is written
   to `captures/` (git-ignored) and, if you ask, posted to your own
   tiny.technology account. Nothing is sent anywhere else.
