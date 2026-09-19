@@ -1,0 +1,32 @@
+{"kind": "connect", "address": "244FA1B5-DC4D-F39F-80C5-3EB1A15F6CF0", "mtu": 512, "ts": 1789831540.0817049}
+{"kind": "tx", "cmd": 6, "hex": "fefc06000100010002000000", "ts": 1789831540.121044}
+{"kind": "rx", "hex": "fefc2500010001000c00980073010600011adaa501a0", "ts": 1789831540.1652951}
+{"kind": "msg", "cmd": 37, "packets": 1, "payload_hex": "980073010600011adaa501a0", "decoded": {"firmware_version": 152, "mac_address": "73:01:06:00:01:1A", "manufacturer_code": "A5DA", "product_model": "A001"}, "ts": 1789831540.165697}
+{"kind": "rx", "hex": "0c980073010600011a3a004800", "ts": 1789831540.1819258}
+{"kind": "rx_unparsed", "hex": "0c980073010600011a3a004800", "error": "bad magic 0x980C: 0c980073010600011a3a004800", "ts": 1789831540.182241}
+{"kind": "rx", "hex": "fefc4400010001000b000a4a592d59332d30313141", "ts": 1789831540.1969101}
+{"kind": "msg", "cmd": 68, "packets": 1, "payload_hex": "0a4a592d59332d30313141", "decoded": {}, "ts": 1789831540.197106}
+{"kind": "rx", "hex": "fefc37000100010002000001", "ts": 1789831540.2244968}
+{"kind": "msg", "cmd": 55, "packets": 1, "payload_hex": "0001", "decoded": {"remote_recording_enabled": false, "recording_storage_enabled": true}, "ts": 1789831540.224878}
+{"kind": "rx", "hex": "fefc1d00010001000e003371ae6a00000000000000000000", "ts": 1789831540.225902}
+{"kind": "msg", "cmd": 29, "packets": 1, "payload_hex": "3371ae6a00000000000000000000", "decoded": {"timestamp": 1789831539, "steps": 0, "calories": 0, "distance": 0}, "ts": 1789831540.226223}
+{"kind": "rx", "hex": "fefc06000100010002006401", "ts": 1789831540.254973}
+{"kind": "msg", "cmd": 6, "packets": 1, "payload_hex": "6401", "decoded": {"battery_percent": 100, "charging": 1}, "ts": 1789831540.25546}
+{"kind": "disconnect", "address": "244FA1B5-DC4D-F39F-80C5-3EB1A15F6CF0", "ts": 1789831540.286589}
+{"kind": "connect", "address": "244FA1B5-DC4D-F39F-80C5-3EB1A15F6CF0", "mtu": 512, "ts": 1789831623.775975}
+{"kind": "tx", "cmd": 4, "hex": "fefc040001000100010001", "ts": 1789831623.8187149}
+{"kind": "rx", "hex": "fefc2500010001000c00980073010600011adaa501a0", "ts": 1789831623.850003}
+{"kind": "msg", "cmd": 37, "packets": 1, "payload_hex": "980073010600011adaa501a0", "decoded": {"firmware_version": 152, "mac_address": "73:01:06:00:01:1A", "manufacturer_code": "A5DA", "product_model": "A001"}, "ts": 1789831623.850224}
+{"kind": "rx", "hex": "0c980073010600011a3a004800", "ts": 1789831623.878803}
+{"kind": "rx_unparsed", "hex": "0c980073010600011a3a004800", "error": "bad magic 0x980C: 0c980073010600011a3a004800", "ts": 1789831623.879075}
+{"kind": "rx", "hex": "fefc4400010001000b000a4a592d59332d30313141", "ts": 1789831623.909942}
+{"kind": "msg", "cmd": 68, "packets": 1, "payload_hex": "0a4a592d59332d30313141", "decoded": {}, "ts": 1789831623.910178}
+{"kind": "rx", "hex": "fefc37000100010002000001", "ts": 1789831623.9103029}
+{"kind": "msg", "cmd": 55, "packets": 1, "payload_hex": "0001", "decoded": {"remote_recording_enabled": false, "recording_storage_enabled": true}, "ts": 1789831623.9103732}
+{"kind": "rx", "hex": "fefc1d00010001000e008671ae6a00000000000000000000", "ts": 1789831623.954921}
+{"kind": "msg", "cmd": 29, "packets": 1, "payload_hex": "8671ae6a00000000000000000000", "decoded": {"timestamp": 1789831622, "steps": 0, "calories": 0, "distance": 0}, "ts": 1789831623.9553668}
+{"kind": "rx", "hex": "fefc06000100010002006401", "ts": 1789831623.9557838}
+{"kind": "msg", "cmd": 6, "packets": 1, "payload_hex": "6401", "decoded": {"battery_percent": 100, "charging": 1}, "ts": 1789831623.955888}
+{"kind": "rx", "hex": "fefc040001000100010001", "ts": 1789831623.970422}
+{"kind": "msg", "cmd": 4, "packets": 1, "payload_hex": "01", "decoded": {}, "ts": 1789831623.970927}
+{"kind": "disconnect", "address": "244FA1B5-DC4D-F39F-80C5-3EB1A15F6CF0", "ts": 1789831624.029321}
