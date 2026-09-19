@@ -49,7 +49,7 @@ Status: ✅ done · 🟡 partial · ❌ missing · 📄 documented only (never i
 | 19 | Button events | 0x28 | (internal) | 🟡 logged | ❌ | ❌ | ⭐ button → agent event / memo trigger |
 | 20 | HID paste (translation flow) | 41 | ✓ | ❌ | – | – | 📄 skip (macOS bond side-effect) |
 | 21 | Background sync / reconnect / restoration | – | ✓ | 🟡 single ring; restoration array | – | – | multi-ring build 102 (lane H) |
-| 22 | ⭐ Agent reaches the ring | – | ✗ | ❌ | ❌ ring_commands | ❌ ring_* tools | worker queue → gateway poll → BLE → result |
+| 22 | ⭐ Agent reaches the ring | – | ✗ | ❌ claim loop | ✅ ring_commands queue (0042, live) | ✅ ring_command tool | gateways must implement [tiny/agent.md](tiny/agent.md) |
 | 23 | ⭐ Ring as fleet endpoint | – | ✗ | ❌ | ❌ | ❌ | kind ring, presence = gateway heartbeat |
 | 24 | ⭐ Health hunk in agent context | – | ✗ | – | ✅ healthBrief | ✅ | done (lane H) |
 
