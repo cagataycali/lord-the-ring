@@ -1,4 +1,4 @@
-# STATUS-R — Lane R (ring protocol + driver) — iteration 7 · 2026-09-19 16:46Z
+# STATUS-R — Lane R (ring protocol + driver) — iteration 8 · 2026-09-19 16:53Z
 
 Repo: github.com/cagataycali/lord-the-ring main @ HEAD (d033a83+) · worktree ~/lord-the-ring-lane · 11 tests green.
 
@@ -27,6 +27,12 @@ Repo: github.com/cagataycali/lord-the-ring main @ HEAD (d033a83+) · worktree ~/
   The owner's 6-min memo is on prod: hm_41a292fd… (201, inbox item, GET sha256-identical, re-post = 200 duplicate).
 - Ring 1 explained: it is gatewayed by the owner's iPhone (tiny iOS build 101 RingGateway) — that is why it does not advertise.
   Ring 2 stays on the Mac bridge. Ring 2 still charging (16:42Z handshake), so still no real vitals.
+
+## it8 (16:53Z) — handed the ring to the main agent (RING2 MINE 16:42Z); no BLE from me until RING2 BACK
+- Shipped without the radio (add0357): recording guard (memo sync reads 0x2F and skips while a recording is live — so the
+  bridge can never cut a memo the owner is dictating), pause-file handover (`touch ~/.tiny/ring/pause`) so nobody kills the
+  bridge to borrow the ring, README turned into the operator manual (install, CLI, bridge behaviour, capability table).
+- On return the bridge will pull + post whatever memo the owner just recorded (→ inbox `ring_memo`) automatically.
 
 ## OWNER DECISIONS NEEDED
 1. Hub model OK? (Mac mini holds ring 2 permanently; LoraFit can't see it unless you Forget it in Bluetooth settings.)
