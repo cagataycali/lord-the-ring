@@ -11,45 +11,50 @@ exclude_docs: |
   raw/*
   fcc/*
   overrides/*
+  hooks/*
+
+hooks:
+  - docs/hooks/reading_time.py
 
 extra_css:
   - stylesheets/ring.css
 
 nav:
   - Home: index.md
-  - Getting started: getting-started.md
-  - Hardware: hardware.md
+  - 3 minutes: three-minutes.md
+  - Use it:
+      - getting-started.md
+      - CLI reference: driver/cli.md
+      - Python API: driver/python.md
+      - Bridge daemon: driver/bridge.md
   - Protocol:
-      - Overview: protocol/index.md
+      - protocol/index.md
       - Framing: protocol/framing.md
       - Commands: protocol/commands.md
       - Health data: protocol/health.md
       - Audio: protocol/audio.md
       - Time: protocol/time.md
       - macOS transport: protocol/macos.md
-      - Live capture: protocol/live-capture.md
-      - btsnoop decoder: protocol/btsnoop.md
       - Full ledger: PROTOCOL.md
-  - Driver:
-      - Python API: driver/python.md
-      - CLI reference: driver/cli.md
-      - Bridge daemon: driver/bridge.md
   - tiny:
-      - Overview: tiny/index.md
-      - Health platform: tiny/health.md
+      - tiny/index.md
       - Phone gateway: tiny/gateway.md
       - Voice memos: tiny/memos.md
       - Agent tools: tiny/agent.md
-      - Endpoint enrolment: ENDPOINT.md
+      - Health platform: tiny/health.md
+      - Ring as endpoint: ENDPOINT.md
       - Takeover matrix: tiny/takeover.md
-  - Reverse engineering: reverse-engineering.md
-  - FAQ: faq.md
-  - Changelog: changelog.md
-  - Contributing: contributing.md
-  - Dev notes:
-      - Lanes: dev/index.md
-      - Lane R status: dev/STATUS-R.md
+  - Lab:
+      - reverse-engineering.md
+      - Hardware: hardware.md
+      - Live capture: protocol/live-capture.md
+      - btsnoop decoder: protocol/btsnoop.md
       - Capture ledger: dev/LIVE-CAPTURE.md
+      - Lane R status: dev/STATUS-R.md
+      - Lanes: dev/index.md
+      - FAQ: faq.md
+      - Changelog: changelog.md
+      - Contributing: contributing.md
 
 theme:
   name: material

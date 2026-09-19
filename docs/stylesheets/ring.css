@@ -84,3 +84,14 @@
   .l-pillars { grid-template-columns: minmax(0, 1fr); } .l-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .l-ring { width: min(80vw, 20rem); }
 }
+
+/* ---- 3-minute site: reading-time badge, TL;DR box, compact details ---- */
+.md-typeset .rt-badge { font-family: var(--md-code-font-family); font-size: .62rem; letter-spacing: .04em; color: var(--ink-2); margin: -.6rem 0 1.2rem; text-transform: uppercase; }
+.md-typeset .admonition.tldr, .md-typeset .admonition.abstract { border: var(--hairline); border-left: 4px solid var(--accent); background: var(--ink-0); font-size: .78rem; border-radius: 12px; }
+.md-typeset .admonition.tldr > .admonition-title, .md-typeset .admonition.abstract > .admonition-title { background: transparent; font-family: var(--md-code-font-family); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); padding-left: 2.2rem; }
+.md-typeset .admonition.tldr > .admonition-title::before, .md-typeset .admonition.abstract > .admonition-title::before { background-color: var(--accent); -webkit-mask-image: var(--md-admonition-icon--abstract); mask-image: var(--md-admonition-icon--abstract); }
+.md-typeset .admonition.tldr p, .md-typeset .admonition.abstract p { margin: .3em 0; }
+.md-typeset .admonition.tldr ul, .md-typeset .admonition.abstract ul { margin: .2em 0; }
+.md-typeset details { font-size: .74rem; }
+.md-typeset details > summary { font-weight: 600; }
+.md-typeset details > summary::after { opacity: .6; }

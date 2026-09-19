@@ -13,4 +13,8 @@
   <meta name="twitter:card" content="summary" />
   <meta name="theme-color" content="#f3f2ee" />
   <meta name="color-scheme" content="light dark" />
+  {% if page and page.meta and page.meta.reading_time %}
+  <meta name="reading-time" content="{{ page.meta.reading_time }}" />
+  <meta name="word-count" content="{{ page.meta.word_count }}" />
+  {% endif %}
 {% endblock %}
