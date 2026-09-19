@@ -1,28 +1,28 @@
-# STATUS-R — Lane R (ring protocol + driver) — iteration 3 · 2026-09-19 15:46Z
+# STATUS-R — Lane R (ring protocol + driver) — iteration 4 · 2026-09-19 16:16Z
 
-Repo: github.com/cagataycali/lord-the-ring main @ f9d3d3a · worktree ~/lord-the-ring-lane · 9 tests green.
+Repo: github.com/cagataycali/lord-the-ring main @ 336ff9f · worktree ~/lord-the-ring-lane · 10 tests green.
 
-## NEW THIS ITERATION (all PROVEN on prod / on the metal)
-- **Ring → tiny end-to-end LIVE**: 27 real samples (battery/charging curve, sleep buckets) from ring 1 accepted by
-  POST /api/health/ingest → health device hd_a29a6231… visible in GET /api/health/devices (battery 92).
-- **`ring-cli bridge`** — the daemon: scan → connect → LoraFit-identical handshake → history sync (steps/sleep/records,
-  N days) → live listen (HR 11, battery 6, SpO2 24, temp 21, button 40, step deltas 29) → POST batches every 30 s →
-  reconnect w/ backoff. Ran 80 s against ring 1: handshake, history, 2 posts. `tools/launchd-bridge.sh install` makes it
-  a LaunchAgent (not installed yet — waiting for owner OK + a worn ring).
-- **Codec fix**: header is cmd|TOTAL|INDEX|len (I had index/total swapped — invisible for 1/1 frames, would have
-  broken multi-packet audio). Credit lane S; proven from hy7's progress log.
-- export.py: `charging` + `button` metrics (CONTRACT v1.1), real UA, 4xx not queued, non-JSON door detected.
+## NEW THIS ITERATION (PROVEN on the metal)
+- **VOICE MEMO PATH WORKS**: `ring-cli audio-pull` downloaded a 6 min 05 s recording from ring 2 (1522 × 0x34 packets,
+  18 264 Opus frames) → pure-python Ogg Opus muxer → .opus + .wav (ffmpeg); spectrogram shows real room audio.
+  `0x36 <remaining>` is pushed BY THE RING after the stream; echoing it deletes the file (count → 0). PROTOCOL §7c.
+- **Audio packet format corrected**: `u32 seconds (start time, +1 per packet) | u16 0 | 12×40 B Opus (TOC 0xB8)`.
+- **`controlAudioMode(1)` on the charger** → state 0x40, no streamed frames, BUT the ring records to flash (that is
+  where the 6-min file came from). "Mic gated by charging" is false; streaming is what's gated.
+- **ROOT CAUSE of rings vanishing from every scanner: macOS auto-paired both rings as a "Mouse"** (PnP VID 0x05AC/PID
+  0x0220 + HID 0x1812) and bluetoothd held them connected. Forgotten via System Settings (blueutil can't); both
+  advertise again. `ring-cli info` no longer reads BAS 0x2A19 (the likely trigger) unless `--bas`. PROTOCOL §7d.
+- Transport: 0x32/0x33/0x34 bypass reassembly; connect scans up to 45 s first (ring is silent ~40 s after a disconnect).
+- Header order fix (TOTAL|INDEX) from it3 confirmed against real multi-packet traffic (1522/1522).
+
+## PRIVACY
+Captured audio + its evidence JSONL live in ~/.tiny/ring/private/ (git-ignored). Nothing uploaded. The 6-min file was
+recorded unintentionally by my own 0x30 test on the charger; owner may delete it.
 
 ## STILL NOT PROVEN (needs a ring ON A FINGER)
-live HR (11), SpO2 (24), temperature (21), health records (36) with data, step buckets (33) with data, button (40),
-vibration felt, audio (52). Everything scripted; bridge will post them automatically.
+HR 11 / SpO2 24 / temp 21 / health records 36 with data / step buckets / button 40 / streamed online audio 0x32/0x33.
 
-## OWNER ASK (unchanged, now the only blocker)
-1. Put **ring 2 (JY-Y3-011A)** on a finger for 10+ min within ~3 m of the Mac mini, LoraFit NOT connected to it, tell me.
-   (Ring 1 SR116-088D is fine too — it's free right now, LoraFit on the iPhone dropped it.)
-2. Say OK to `tools/launchd-bridge.sh install` (always-on bridge on the Mac mini) — or I keep it manual.
-3. Tell me if the ring buzzed when I ran `find` (cmd 4 mode 1 acked).
-
-## COORDINATION
-- H: §8 answered, data flowing, "ring 2" row is really ring 1 (INBOX-H). DYN: holds ring 2 + Pixel for capture list;
-  their 0x44/headerless/mfr-data findings are folded into PROTOCOL §7b. S: header-order fix folded in with credit.
+## OWNER ASK
+1. Put a ring on a finger 10+ min near the Mac mini (either ring, both free now) and tell me.
+2. OK to `tools/launchd-bridge.sh install` (always-on bridge)?
+3. Did the ring vibrate on `find`? (it acked)
