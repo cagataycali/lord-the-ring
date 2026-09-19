@@ -1,4 +1,4 @@
-# STATUS-R — Lane R (ring protocol + driver) — iteration 6 · 2026-09-19 16:42Z
+# STATUS-R — Lane R (ring protocol + driver) — iteration 7 · 2026-09-19 16:46Z
 
 Repo: github.com/cagataycali/lord-the-ring main @ HEAD (d033a83+) · worktree ~/lord-the-ring-lane · 11 tests green.
 
@@ -21,6 +21,12 @@ Repo: github.com/cagataycali/lord-the-ring main @ HEAD (d033a83+) · worktree ~/
   TWO bridges running 16:25–16:33Z (kill hit the sh wrapper) → rows in that window may be duplicated (H told).
 - Ring 1 (SR116-088D) is ALSO bonded to the Mac now (my address-less `ring-cli battery` at 16:21Z scan-connected it before
   the attach-first change). It is "paired, not connected" and not advertising. Phone use needs Forget for it too.
+
+## it7 (16:46Z) — voice memos → tiny inbox, end to end
+- Lane H's /api/health/media door is live → `export.post_media` + `ring-cli audio-post` + `Bridge.sync_memos` (801382a).
+  The owner's 6-min memo is on prod: hm_41a292fd… (201, inbox item, GET sha256-identical, re-post = 200 duplicate).
+- Ring 1 explained: it is gatewayed by the owner's iPhone (tiny iOS build 101 RingGateway) — that is why it does not advertise.
+  Ring 2 stays on the Mac bridge. Ring 2 still charging (16:42Z handshake), so still no real vitals.
 
 ## OWNER DECISIONS NEEDED
 1. Hub model OK? (Mac mini holds ring 2 permanently; LoraFit can't see it unless you Forget it in Bluetooth settings.)
