@@ -26,6 +26,7 @@ class Cmd:
     CLOSE_HR = 8
     GET_SPORT_STATUS = 9
     PAUSE_RESUME_SPORT = 10
+    HR_DATA = 11  # live heart-rate notification: ts6 + bpm u8
     SET_SPORT_TARGET = 12
     SET_AUX_FUNCTION = 13
     SET_TIME_FORMAT = 14
@@ -172,13 +173,17 @@ def decode(cmd: int, p: bytes) -> dict[str, Any]:
     elif cmd == Cmd.QUERY_FEATURES and len(p) >= 2:
         keys = ("remote_recording_enabled", "recording_storage_enabled", "classic_bt_supported", "alarm_supported")
         d.update({k: bool(p[i]) for i, k in enumerate(keys) if i < len(p)})
-    elif cmd == Cmd.QUERY_OFFLINE_FILE_COUNT and p:
-        d["offline_file_count"] = p[0]
+    elif cmd == Cmd.QUERY_OFFLINE_FILE_COUNT and len(p) >= 2:
+        d["offline_file_count"] = struct.unpack_from("<H", p)[0]
     elif cmd == Cmd.QUERY_ALARMS:
         d["alarms"] = [dict(enabled=p[i] == 1, hour=p[i + 1], minute=p[i + 2], repeat_mask=p[i + 3] & 0x7F)
                        for i in range(0, len(p) - 3, 4) if any(p[i:i + 4])]
     elif cmd in (Cmd.SET_ALARMS, Cmd.UNBIND) and p:
         d["result"] = p[0]
-    elif cmd == Cmd.PAUSE_RESUME_SPORT and p:
-        d["pause_status"] = p[0]
+    elif cmd == Cmd.PAUSE_RESUME_SPORT and len(p) >= 2:
+        d.update(current_sport_id=p[0], pause_status=p[1])
+    elif cmd == Cmd.HR_DATA and len(p) >= 7:
+        d.update(timestamp=read_device_ts(p), heart_rate=p[6])
+    elif cmd in (42, 43) and len(p) >= 6:
+        d["timestamp"] = read_device_ts(p)
     return d

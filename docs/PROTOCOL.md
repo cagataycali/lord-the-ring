@@ -64,11 +64,11 @@ convert with `utc = dev - tz_offset_seconds` (`BleCommonUtils.deviceTimestampToU
 | 3 | getMTU | 00 00 | ? |
 | 4 | vibrateLED(mode) | u8 | ack — **find-ring candidate** |
 | 6 | getBattery | 00 00 | 6: battery_percent u8, charging u8 |
-| 7 | openHeartRate | – | 7 ack; live HR arrives via cmd 27 stream (verify) |
+| 7 | openHeartRate | – | 7 ack; live HR then streams as **cmd 11** notifications |
 | 8 | closeHeartRate | – | ack |
 | 9 | getSportStatus | 00 00 | ? |
-| 10 | pauseOrResumeSport(u8) | u8, 0 | 10: pause_status |
-| 11 | ? | – | 11: current_sport_id |
+| 10 | pauseOrResumeSport(u8) | u8, 0 | 10: current_sport_id u8, pause_status u8 |
+| 11 | (stream) live heart rate | – | ts6, heart_rate u8 — APK self-test vector `FEFC 0B00 0100 0100 0700 29FA656900 00 5F` = 95 bpm |
 | 12 | setSportTarget | u32 steps | ack |
 | 13 | setAuxFunction | 13 bytes of flags | ack |
 | 14 | setTimeFormat | u8 (0 = 24h) | ack |
@@ -89,7 +89,7 @@ convert with `utc = dev - tz_offset_seconds` (`BleCommonUtils.deviceTimestampToU
 | 39 | deviceOperation(u8) | u8 | – |
 | 40 | (event) button | – | button_event u8 |
 | 41 | sendPaste | 01 | – (HID paste trigger for translation flow) |
-| 42/43 | ? | – | parsed (TODO) |
+| 42/43 | (event) sleep / step-history sync finished | – | ts6 |
 | 45 | (event) health record sync finished | – | ts6 |
 | 47 | queryAudioState | 00 00 | audio_state, ext_value |
 | 48 | controlAudioMode(u8) | u8, 0 | 48/49: action, final_state |
@@ -98,7 +98,7 @@ convert with `utc = dev - tz_offset_seconds` (`BleCommonUtils.deviceTimestampToU
 | 53 | offline audio clear reply | – | |
 | 54 | ? | – | streaming, audio_source |
 | 55 | queryDeviceFeature | 00 00 | remote_recording_enabled, recording_storage_enabled, classic_bt_supported, alarm_supported (u8 each) |
-| 61 | queryOfflineAudioFileCount | – | offline_file_count |
+| 61 | queryOfflineAudioFileCount | – | offline_file_count u16 |
 | 62 | sendAppHeartbeat | – | – |
 | 63 | stopOfflineRecord | – | – |
 | 64 | stopOfflineRecordTransfer | – | – |
