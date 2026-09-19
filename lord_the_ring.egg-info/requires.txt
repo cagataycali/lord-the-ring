@@ -1,3 +1,0 @@
-bleak>=0.22
-typer>=0.12
-rich>=13

@@ -1,11 +1,24 @@
+# python
 .venv/
+venv/
 __pycache__/
 *.pyc
-apk/*.apk
-apk/jadx/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+# docs build
+site/
+# LoraFit APK + decompile (hundreds of MB) — keep apk/paths.txt only
+apk/*
+!apk/paths.txt
+# private ring captures (voice memos, owner health)
 evidence/*.tmp
+evidence/audio.jsonl
 captures/*.tmp
 captures/*.opus
 captures/*.wav
 captures/*.mp3
-evidence/audio.jsonl
+photos/
+.DS_Store

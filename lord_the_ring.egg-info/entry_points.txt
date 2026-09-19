@@ -1,2 +1,0 @@
-[console_scripts]
-ring-cli = ring.cli:app
