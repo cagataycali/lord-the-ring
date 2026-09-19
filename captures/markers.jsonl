@@ -1,0 +1,10 @@
+{"t":"2026-09-19T15:05:43.3NZ","action":"app_open_connected_battery99","snoop_bytes":192363}
+{"t":"2026-09-19T15:05:44.3NZ","action":"tap_heart_rate_card","snoop_bytes":194577}
+{"t":"2026-09-19T15:06:08Z","action":"tap_start_hr_measurement","snoop_bytes":452402}
+{"t":"2026-09-19T15:06:34Z","action":"hr_measure_25s_later","snoop_bytes":699579}
+{"t":"2026-09-19T15:09:16Z","action":"tap_stop_hr_measurement","snoop_bytes":2377774}
+{"t":"2026-09-19T15:09:20Z","action":"back_to_home","snoop_bytes":2411326}
+{"t":"2026-09-19T15:09:25Z","action":"tap_device_tab","snoop_bytes":2444953}
+{"t":"2026-09-19T15:11:30Z","action":"back_home_after_bt_restart","file":"btsnoop_live_20260919T151025Z.log"}
+{"t":"2026-09-19T15:14:42Z","action":"relaunch_app_connected","file":"btsnoop_live_20260919T151357Z.log"}
+{"t":"2026-09-19T15:14:45Z","action":"tap_bottom_tab4_device","file":"btsnoop_live_20260919T151357Z.log"}

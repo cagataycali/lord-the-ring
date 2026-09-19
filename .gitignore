@@ -4,3 +4,4 @@ __pycache__/
 apk/*.apk
 apk/jadx/
 evidence/*.tmp
+captures/*.tmp
