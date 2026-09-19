@@ -13,7 +13,11 @@ Anything marked only [APK] is *not yet proven on the metal*.
   `libjl_*.so`), a "JieTuo" ring protocol (svc 6800/6801/6802, `defpackage/vr7`) and a `com.huahen.btutil`
   earbud layer (svc DF97/DF98/DF99, adv filter FDB3/DF87). **None of those is the SR116** — the SR116 path is
   selected when the GATT table contains a service whose UUID string contains `56FF` (`defpackage/t01.checkService`).
-- Chipset: unknown until FCC internal photos are read (TODO §9). The JY protocol is chip-agnostic
+- Chipset: **unknown**. The brief's FCC ID "2BSR6-SR116" is NOT printed on the packaging (only an FC logo — see
+  ~/.tiny/ring-20260919/photos) and the FCC OET database returns "no applications on file" for grantee 2BSR6 /
+  product SR116 (tools/fcc.mjs, docs/fcc/apps.fcc.gov-search.html, 2026-09-19). fccid.io / fcc.report are behind
+  Cloudflare Turnstile even for headed Chrome. → chipset will come from the live GATT (DIS 0x180A strings,
+  vendor services present, OTA service UUID) once ring 2 is reachable. The JY protocol itself is chip-agnostic
   (plain GATT write/notify, no RCSP framing).
 
 ## 1. Advertising [APK]
@@ -120,7 +124,15 @@ Translation itself happens in the phone (Zego / AIKIT / ChatGPT libs) — the ri
 `{ts, device_id, metric, value, unit, source:"sr116", raw}` with metrics: `heart_rate` bpm, `spo2` %,
 `temperature` °C, `steps` count, `calories` kcal, `distance` m, `sleep_stage` (sleepQuality enum), `battery` %.
 
-## 7–9. Open items
+## 7. Live capture corroboration (lane DYN, Pixel HCI snoop of LoraFit ↔ ring 2, 2026-09-19)
+
+Independent of the APK read, the on-air bytes confirm: write handle 0x0017 / notify 0x0019, `FE FC op 00 01 00 01 00
+len16 payload`, ops 0x25 devinfo (MAC echoed), 0x06 battery (`63 01` = 99 %, charging), 0x01 set-time → ring echoes
+Y/M/D/h/m/s, 0x3E heartbeat every ~2 s, 0x21→0x2A history, 0x07 open HR, 0x1E auto-HR, 0x08, 0x1A app-info (13 B),
+0x2F, 0x3D. One op **0x44 (68)** ("name") is not in the APK's BLEProtocolManager — bytes requested from DYN.
+Full dumps: `captures/` + docs/LIVE-CAPTURE.md (DYN).
+
+## 8–9. Open items
 
 - LIVE proof of every row above (ring 2 needed — see STATUS-R.md OWNER ASK).
 - cmd 42/43/9/11 payloads; exact `vibrateLED` modes; which byte in cmd 2 is which.

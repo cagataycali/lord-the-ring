@@ -1,0 +1,57 @@
+from ring import codec
+from ring.codec import Cmd, build, parse, decode
+from ring.transport import decode_mfr
+from ring import export as X
+
+
+def test_apk_hr_vector():
+    f = parse(bytes.fromhex("fefc0b00010001000700" "29fa65690000" "5f"))
+    assert (f.cmd, f.idx, f.total) == (11, 1, 1)
+    assert decode(f.cmd, f.payload)["heart_rate"] == 95
+
+
+def test_roundtrip_and_header():
+    b = build(Cmd.GET_BATTERY, b"\x00\x00")
+    assert b.hex() == "fefc06000100010002000000"
+    assert parse(b).payload == b"\x00\x00"
+
+
+def test_bad_magic_and_len():
+    import pytest
+    with pytest.raises(ValueError):
+        parse(bytes.fromhex("fefd06000100010000"))
+    with pytest.raises(ValueError):
+        parse(bytes.fromhex("fefc0600010001000500" "00"))
+
+
+def test_device_ts_roundtrip():
+    now = 1_789_830_000
+    assert codec.read_device_ts(codec.device_ts(now)) == now
+
+
+def test_decoders():
+    assert decode(Cmd.GET_BATTERY, bytes([63, 1])) == {"battery_percent": 63, "charging": 1}
+    di = decode(Cmd.GET_DEVICE_INFO, bytes.fromhex("1001" "73010600088d" "eb22" "7401"))
+    assert di["mac_address"] == "73:01:06:00:08:8D" and di["manufacturer_code"] == "22EB"
+    ts = codec.device_ts(1_789_830_000)
+    items = decode(Cmd.GET_STEP_HISTORY, ts + bytes.fromhex("3c00" "e8030000" "0a00" "9001") + b"\xff" * 16)["items"]
+    assert items == [{"timestamp": 1_789_830_000, "duration": 60, "steps": 1000, "calories": 10, "distance": 400}]
+    sl = decode(Cmd.GET_SLEEP, ts + bytes([2, 7]))["items"][0]
+    assert (sl["sleepQuality"], sl["moveIntensity"]) == (2, 7)
+    hr = decode(Cmd.GET_HEALTH_RECORD, ts + bytes([70, 98]) + (365).to_bytes(2, "little", signed=True) + b"\0\0\0\0")["items"][0]
+    assert (hr["heart_rate"], hr["spo2"], hr["temperature_tenths"]) == (70, 98, 365)
+    assert decode(Cmd.QUERY_FEATURES, bytes([1, 1, 0, 1]))["alarm_supported"] is True
+
+
+def test_mfr_mac_xor():
+    mac = bytes.fromhex("73010600088d")
+    raw = bytes.fromhex("0000" "7401" "00") + bytes(x ^ 0xAD for x in mac) + b"\0" * 16
+    assert decode_mfr({0x22EB: raw})["mac"] == "73:01:06:00:08:8D"
+
+
+def test_export_shapes():
+    s = X.from_hr({"heart_rate": 95, "timestamp": 1_789_830_000})[0]
+    assert (s["metric"], s["unit"], s["source"]) == ("heart_rate", "bpm", "ring") and s["ts"].endswith("Z")
+    segs = X.from_sleep([dict(timestamp=1, sleepQuality=1, moveIntensity=0), dict(timestamp=2, sleepQuality=1, moveIntensity=3),
+                         dict(timestamp=3, sleepQuality=2, moveIntensity=0)], "sl_x")
+    assert [x["value"] for x in segs] == [2, 1] and segs[0]["session_id"] == "sl_x"
