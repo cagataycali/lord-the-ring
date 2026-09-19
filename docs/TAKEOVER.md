@@ -1,0 +1,67 @@
+# TAKEOVER — tiny replaces LoraFit for the JY rings
+
+Owner's words (2026-09-19): "fully take over the device". Rings: **silver** `SR116-088D` (73:01:06:00:08:8D, daily ring),
+**black** `JY-Y3-011A` (73:01:06:00:01:1A, dev ring). Both are gatewayed by the owner's iPhone (tiny iOS ≥101 `RingGateway.swift`).
+Protocol reference: [PROTOCOL.md](PROTOCOL.md) (cmd ids below are decimal unless `0x`).
+
+## 0. What LoraFit actually does with a JY ring
+
+Source of truth = the device class `JiangYunRingDevice` (`apk/jadx/sources/defpackage/hr7.java`). It calls exactly these
+28 builders of `BLEProtocolManager` (`hy7`) — everything else in `hy7` (vibrateLED, setUserInfo, setSportTarget, setTimeFormat,
+openCloseTemperature, setAuxFunction, BP/HRV, setAppRunningInfo, getMTU, getSportStatus) is **dead code for this ring family**:
+
+`setTime setAppInfo getDeviceInfo queryDeviceFeature sendAppHeartbeat getStepInfo getStepCountInfo getSleepData getHealthRecord
+openHeartRate closeHeartRate setAutoHeartRateSetting openCloseSpo queryAlarmList setAlarmList queryAudioState controlAudioMode
+pauseOrResumeAudio queryOfflineAudioFileCount getOfflineAudioData stopOfflineRecord stopOfflineRecordTransfer clearOfflineAudioData
+controlMultiSport pauseOrResumeSport sendPaste requestDeviceUnbind deviceOperation` (+ BAS read, `getVidPid` via DIS 0x2A50).
+
+LoraFit screens that touch the ring: Home (steps/kcal/distance, HR, SpO₂, sleep, temperature from records), Device card
+(battery, firmware, find = **not offered for JY**, unbind, factory reset/reboot), Auto-HR setting, Alarms (only when cmd 55 says
+`alarm_supported`), AI Recording (offline memos list + upload/transcribe), Real-time Translation / ChatAI (online mic stream,
+cmd 0x32/0x33, phone does the AI), Sport (multi-sport start/pause, cmd 38/10/27). No DND, no units, no wear-hand, no goals,
+no notifications-to-ring, no raise-to-wake exist on the JY path.
+
+## 1. Feature matrix
+
+Status: ✅ done · 🟡 partial · ❌ missing · 📄 documented only (never implement). Surfaces: **G** gateway (iOS/Android BLE),
+**W** worker+web, **A** agent. tiny-only rows are marked ⭐.
+
+| # | Feature | cmds | LoraFit | tiny G | tiny W | tiny A | Gap / owner |
+|---|---|---|---|---|---|---|---|
+| 1 | Link + time sync + app identity | 1, 26, 37, 55, 62 | ✓ | ✅ iOS/Android | ✅ device row fw/mac | ✅ health_devices | heartbeat 62 every 2 s only needed for audio |
+| 2 | Battery + charging | 6 (BAS lies) | ✓ | ✅ | ✅ charging/charging_ts | ✅ | debounce 5 min (H) |
+| 3 | Live HR | 7, 11, 17(end), 8 | ✓ | ✅ | ✅ series | ✅ | wear rule: 0 ticks in 30 s = off finger — 🟡 not surfaced |
+| 4 | Auto-HR schedule | 30 (0x1E) | ✓ 00:00–23:59 / 5 min | 🟡 written fixed | ❌ no setting | ❌ | ring_settings tool + UI (interval) |
+| 5 | SpO₂ | 23 (0x17), 24 | ✓ | ❌ | 🟡 records only | 🟡 | request on connect + measure-now |
+| 6 | Skin temperature | records 36 only | ✓ | ✅ via 36 | ✅ | ✅ | cradle 31 °C artefact tagged |
+| 7 | Health records (HR/SpO₂/temp history) | 36 → 45 | ✓ | ✅ | ✅ | ✅ | |
+| 8 | Steps / kcal / distance snapshot + history | 29, 33 → 42 | ✓ | ✅ | ✅ | ✅ | |
+| 9 | Sleep buckets + stages | 34 → 43 | ✓ | 🟡 | 🟡 stage map provisional | ✅ | cradle-aware skip (charging=1) — first real night pending |
+| 10 | Alarms | 69, 65 | ✓ if supported | ❌ | ❌ | ❌ | cmd 55 reply is 2 B on both rings → `alarm_supported` absent ⇒ **not supported by hardware**; 📄 |
+| 11 | Find ring (vibrate) | 4 | ✗ (dead code) | ✅ button | ❌ no remote path | ❌ | ⭐ ring_find via command queue |
+| 12 | Device name | 68 | shows | 🟡 decoded | ✅ | ✅ | labels silver/black (owner) |
+| 13 | Firmware + OTA (SUOTA 0xFEF5) | DIS/PnP, FEF5 | ✓ OTA | 📄 | 📄 | 📄 | **never flash**; document Dialog SUOTA only |
+| 14 | Unbind / reboot / factory reset | 67, 39 (0/2) | ✓ | ❌ | – | – | 39 never sent by tiny; 67 = 📄 |
+| 15 | Offline voice memo (4-tap) | 0x2F/0x28, 0x3D, 0x40, 0x34, 0x36 | ✓ list+upload | ❌ iOS ❌ Android (Mac driver ✅) | ✅ /health/media + inbox | ✅ health_memos list/transcribe/delete | **port memo pull to gateways**, auto after 0x2F idle |
+| 16 | ⭐ Memo → transcript → agent action | – | ✗ | – | 🟡 PATCH transcript | 🟡 manual tool | auto-transcribe on ingest + push text + opt-in chat turn |
+| 17 | Realtime mic stream ("translation"/ChatAI) | 0x30 mode 1/2, 0x31, 0x32/0x33 | ✓ (phone does AI) | ❌ | ❌ | ❌ | ⭐ → tiny voice session; answer on phone (ring has no speaker) |
+| 18 | Multi-sport | 38, 10, 27, 0x1B | ✓ | ❌ | ❌ | ❌ | low priority; cmd 27 stream decodable |
+| 19 | Button events | 0x28 | (internal) | 🟡 logged | ❌ | ❌ | ⭐ button → agent event / memo trigger |
+| 20 | HID paste (translation flow) | 41 | ✓ | ❌ | – | – | 📄 skip (macOS bond side-effect) |
+| 21 | Background sync / reconnect / restoration | – | ✓ | 🟡 single ring; restoration array | – | – | multi-ring build 102 (lane H) |
+| 22 | ⭐ Agent reaches the ring | – | ✗ | ❌ | ❌ ring_commands | ❌ ring_* tools | worker queue → gateway poll → BLE → result |
+| 23 | ⭐ Ring as fleet endpoint | – | ✗ | ❌ | ❌ | ❌ | kind ring, presence = gateway heartbeat |
+| 24 | ⭐ Health hunk in agent context | – | ✗ | – | ✅ healthBrief | ✅ | done (lane H) |
+
+## 2. Priority order (drives the lane)
+
+1. Daily vitals & sleep gaps: SpO₂ on connect (5), wear rule surfaced (3), auto-HR setting write-through (4), cradle-aware sleep (9).
+2. Memos on the phone: gateway memo pull after the ring goes idle (15) → auto-transcribe + push text (16).
+3. Agent reach: `ring_commands` queue + `ring_*` tools (22, 11, 4/5 measure-now).
+4. Realtime mic → tiny voice (17). 5. Button → agent (19). 6. Fleet endpoint (23). 7. Docs-only rows (13, 14, 20, 10).
+
+## 3. Lane bookkeeping
+
+Lane dir `~/.tiny/ring-takeover-20260919/` (STATUS.md, JOURNAL.md, INBOX.md). Sibling lane H (`~/tinyai-id-health`,
+INBOX-H.md) owns iOS `RingGateway.swift` multi-ring build 102 — takeover lane works worker/web/agent + the memo/realtime
+port spec until H posts "BUILD 102 BOTH RINGS", then takes the gateway.
