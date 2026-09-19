@@ -22,7 +22,8 @@ agent ◀── GET …/commands/:id (poll ≤ 90 s) ──── worker (done) 
 | `sync` | `days` 1..7 (default 2) | 33/34/36 per day → 42/43/45; ingest via /api/health/ingest | `{samples, days}` |
 | `memo_pull` | – | 0x2F (skip if recording) → 0x3D count → 0x40, 1 s, 0x34 stream → 0x36 echo; POST /api/health/media | `{memos:[{id, duration_s}], remaining}` |
 
-Never queued, never sent by tiny: 39 `deviceOperation` (reboot / factory reset), 67 unbind, SUOTA 0xFEF5.
+Never queued, never sent by tiny: 39 `deviceOperation` (reboot / factory reset), 67 unbind, SUOTA 0xFEF5. The Mac reference
+driver mirrors this: `ring-cli raw 39|67` is refused unless `--i-own-this-ring` is passed (`ring.commands.guard_raw`).
 
 ## Doors
 

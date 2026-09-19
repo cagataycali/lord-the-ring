@@ -127,3 +127,14 @@ def test_ogg_helpers_read_ring_ts_and_duration():
     data = head + tags + last
     assert export._ring_ts_from_ogg(data) == 1789818700.0
     assert export._ogg_duration_s(data) == 10.0
+
+
+def test_raw_guard_refuses_destructive_cmds_without_consent():
+    import pytest
+    from ring import commands as C
+    for cmd in (39, 67):
+        with pytest.raises(C.DestructiveCommand):
+            C.guard_raw(cmd)
+        C.guard_raw(cmd, i_own_this_ring=True)  # explicit consent passes
+    for cmd in (1, 4, 6, 7, 37, 0x2F, 0x3D):
+        C.guard_raw(cmd)  # everyday commands are never blocked

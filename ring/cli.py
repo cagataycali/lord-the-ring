@@ -238,9 +238,10 @@ def sync(days: int = 1, address: str = ADDR, evidence: str = EVID):
 
 
 @app.command()
-def raw(cmd: int, payload_hex: str = "", reply: int = -1, address: str = ADDR, evidence: str = EVID):
-    """Send an arbitrary JY command; reply=-1 → wait for same cmd id."""
-    _run(_simple(address, evidence, lambda r: C.raw(r, cmd, payload_hex, None if reply == -1 else reply)))
+def raw(cmd: int, payload_hex: str = "", reply: int = -1, address: str = ADDR, evidence: str = EVID, i_own_this_ring: bool = False):
+    """Send an arbitrary JY command; reply=-1 → wait for same cmd id. cmd 39 (reboot/factory reset) and 67 (unbind) need --i-own-this-ring."""
+    C.guard_raw(cmd, i_own_this_ring)  # refuse BEFORE touching the radio
+    _run(_simple(address, evidence, lambda r: C.raw(r, cmd, payload_hex, None if reply == -1 else reply, i_own_this_ring)))
 
 
 @app.command()

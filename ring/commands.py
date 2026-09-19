@@ -175,7 +175,23 @@ async def heartbeat(r: Ring):
     return await r.send(Cmd.APP_HEARTBEAT, timeout=2)
 
 
-async def raw(r: Ring, cmd: int, payload_hex: str = "", reply: int | None = None):
+#: Commands `ring-cli raw` refuses without --i-own-this-ring (SECURITY.md): 39 deviceOperation (0 = REBOOT, 2 = FACTORY RESET),
+#: 67 requestDeviceUnbind. SUOTA (service 0xFEF5) is unreachable from here by construction — the transport only ever writes 0x33F3.
+DESTRUCTIVE_CMDS = {39: "deviceOperation (reboot / factory reset)", 67: "requestDeviceUnbind"}
+
+
+class DestructiveCommand(PermissionError):
+    pass
+
+
+def guard_raw(cmd: int, i_own_this_ring: bool = False) -> None:
+    """Raise unless a destructive cmd was explicitly allowed; pure so the CLI and tests share the rule."""
+    if cmd in DESTRUCTIVE_CMDS and not i_own_this_ring:
+        raise DestructiveCommand(f"cmd {cmd} = {DESTRUCTIVE_CMDS[cmd]} — refused; pass --i-own-this-ring to send it anyway")
+
+
+async def raw(r: Ring, cmd: int, payload_hex: str = "", reply: int | None = None, i_own_this_ring: bool = False):
+    guard_raw(cmd, i_own_this_ring)
     return await r.send(cmd, bytes.fromhex(payload_hex), reply=reply)
 
 
