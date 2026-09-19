@@ -43,7 +43,7 @@ Status: ✅ done · 🟡 partial · ❌ missing · 📄 documented only (never i
 | 13 | Firmware + OTA (SUOTA 0xFEF5) | DIS/PnP, FEF5 | ✓ OTA | 📄 | 📄 | 📄 | **never flash**; document Dialog SUOTA only |
 | 14 | Unbind / reboot / factory reset | 67, 39 (0/2) | ✓ | ❌ | – | – | 39 never sent by tiny; 67 = 📄 |
 | 15 | Offline voice memo (4-tap) | 0x2F/0x28, 0x3D, 0x40, 0x34, 0x36 | ✓ list+upload | ✅ iOS build 104 memo_pull (RingAudio.swift, decode-identical to the Mac driver) · ❌ Android · Mac ✅ | ✅ /health/media + inbox | ✅ health_memos list/transcribe/delete | **port memo pull to gateways**, auto after 0x2F idle |
-| 16 | ⭐ Memo → transcript → agent action | – | ✗ | – | ✅ transcribed AT INGEST (worker, ≤25 s; push + inbox carry the words) | ✅ health_memos (retry path) | opt-in chat turn on memo = next |
+| 16 | ⭐ Memo → transcript → agent action | – | ✗ | – | ✅ transcribed at ingest + one-shot agent job `ring-memo-<sha>` (health_prefs.memo_agent, default ON) | ✅ health_memos · health_alert_rules {memo_agent} | PROVEN prod 2026-09-19 18:45Z: spoken "what is the battery of my silver ring?" → push "Your silver ring is at 99% battery" in 28 s |
 | 17 | Realtime mic stream ("translation"/ChatAI) | 0x30 mode 1/2, 0x31, 0x32/0x33 | ✓ (phone does AI) | ❌ | ❌ | ❌ | ⭐ → tiny voice session; answer on phone (ring has no speaker) |
 | 18 | Multi-sport | 38, 10, 27, 0x1B | ✓ | ❌ | ❌ | ❌ | low priority; cmd 27 stream decodable |
 | 19 | Button events | 0x28 | (internal) | 🟡 logged | ❌ | ❌ | ⭐ button → agent event / memo trigger |

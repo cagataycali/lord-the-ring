@@ -29,9 +29,13 @@ Mac, stored in your account, heard by nobody else.
 
 ## Transcription
 
-The worker transcribes server-side and saves the text on the memo; the agent's
-`health_memos` view lists memos with transcripts. Two things to know from real
-memos:
+The worker transcribes **at ingest** (≤ 25 s budget, OpenAI speech-to-text) and
+saves the text on the memo before anything else happens: the push notification
+body is the first line of what you said, the inbox item carries the full
+transcript, and `POST /api/health/media` answers with `transcript` so a
+gateway can show it immediately. If transcription fails the memo is still
+stored and `health_memos transcribe` retries later. Two things to know from
+real memos:
 
 - The ring may **keep recording long after you stop talking** — a 6-minute
   file held ~30 s of speech. Duration is not content.
@@ -49,7 +53,25 @@ ring-cli audio-post captures/memo.opus  # → /api/health/media → inbox
 The bridge does both and only echoes `0x36` after a 2xx; `.posted.json`
 markers next to each file record the media id.
 
-## What the agent does with them
+## Talking to your tiny through the ring
+
+A memo **is a message to your tiny**. Right after transcription the worker
+enqueues a one-shot agent job (`ring-memo-<sha>`, your first tiny, idempotent
+per memo) whose prompt is the words you said, with the rule "act on it exactly
+as if the owner typed it, reply in one or two sentences". The job runs within a
+minute through the same runner as scheduled jobs — full tool set: calendar,
+reminders, memory, devices, sites, health — and its reply is pushed to your
+phone (`✅ 🎙 ring memo 17:45: …`).
+
+Proven on production 2026-09-19: spoken *"What is the battery level of my
+silver ring right now?"* → push **"Your silver ring is at 99% battery."** 28 s
+after the file arrived.
+
+Turn it off with `health_alert_rules {memo_agent: false}` (or
+`PUT /api/health/rules {"memo_agent": false}`) — memos then stay plain inbox
+notes. Memos that transcribe to nothing (charger rumble) never start a job.
+
+## What else the agent does with them
 
 *"What did I note on the ring this morning?"* → `health_memos` → the
 transcript. *"Pull my memos"* → `ring_command memo_pull` → the phone claims it,
