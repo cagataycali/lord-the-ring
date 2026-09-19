@@ -4,59 +4,43 @@ description: "The phone as ring gateway: what the tiny iOS and Android apps do w
 
 # Phone gateway
 
-In daily use the ring's one BLE link belongs to the phone in your pocket. The
-tiny app (iOS build ≥ 101, Android) carries a **RingGateway** that does what
-this repo's bridge does, without a computer.
+!!! tldr "In 10 seconds"
+    The phone in your pocket holds the ring's one BLE link. tiny iOS (OTA 106) and Android carry a **RingGateway** that
+    does everything `ring-cli bridge` does — handshake, live HR, history, memo pull, the agent's command queue — for
+    both rings at once, no computer. Porting it elsewhere: the codec is ~200 lines, the gotchas are the table below.
 
-## What the gateway does
+## What it does
 
-1. **Scan** for advertisers named `SR\d+-…` / `JY-…` or carrying manufacturer
-   id `0x594A`; connect; subscribe to `33F4`.
-2. **Handshake** — set time (cmd 1), app info (26), auto-HR schedule (30),
-   features (55); decode the connect burst (37, 13-byte headerless echo, 68,
-   55, 29, 6).
-3. **History** — 33/34/36 for day 0 and day 1, waiting for each terminator
-   (42/43/45) before the next request.
-4. **Live** — open HR (7), post every cmd 11 tick, close (8) on end (17).
-5. **Flush** samples to `/api/health/ingest` with the phone's fleet device
-   token from the Keychain / encrypted prefs.
-6. **Commands** — claim the agent's queued `ring_command`s (`find`,
-   `battery`, `measure_hr`, `memo_pull` …) and post results
-   ([Agent tools](agent.md)).
+| step | cmds | notes |
+|---|---|---|
+| **scan · connect** | name `SR\d+-…` / `JY-…` or manufacturer id `0x594A`; subscribe `33F4` | one device row per MAC; labels are the owner's words |
+| **handshake** | 1 time · 26 app id · 30 auto-HR (owner pref) · 55 features; decode the connect burst 37 · 13-byte echo · 68 · 55 · 29 · 6 | |
+| **history** | 33 / 34 / 36 for day 0 and 1 | wait for each terminator 42 / 43 / 45 |
+| **live** | 7 open → post every 11 tick → 8 close on 17 | 30 s without a tick = "not worn" |
+| **memos** | 0x2F (skip while `0x10` recording) → 0x3D → 0x40 → 0x34 → POST `/api/health/media` → 0x36 | delete only after a 2xx |
+| **flush** | `POST /api/health/ingest` with the phone's fleet token | cradle: skip day-0 sleep, tag vitals `charging` |
+| **commands** | claim loop every 15 s (2 s while busy) → execute → post result | the 9 verbs in [Agent tools](agent.md) |
 
-## Codec in two languages
-
-The frame codec is small enough to be re-implemented per platform rather than
-shared: `RingCodec.swift` (iOS, 13 tests) and `RingCodec.kt` (Android, 9
-tests) both implement `FE FC | cmd | total | index | len | payload`, `ts6`
-local seconds, the history item layouts and the device-info burst. Python's
-`ring/codec.py` and `tests/test_codec.py` are the reference vectors — copy
-the hex from there.
+The codec is re-implemented per platform — `RingCodec.swift` (13 tests), `RingCodec.kt` (9), `RingAudio.swift/.kt` (Ogg
+Opus muxer, decode-identical to `ring/audio.py`) — from the hex vectors in `tests/test_codec.py`.
 
 ## Things a port must get right
 
-- **Header order is `total` then `index`.** Only multi-packet audio proves it.
-- **Pace writes ≥ 300 ms** and wait for history terminators; two requests too
-  close lost a `43` once.
-- **The 13-byte headerless frame** after device info is the advertising
-  data echoed — parse it, do not log it as garbage.
-- **No failure op.** HR/SpO₂ off the finger = silence. Time out at 30 s and
-  say "not worn".
-- **Cradle awareness.** With `charging = 1` skip day-0 sleep and tag vitals
-  `charging`.
-- **Memos** — check `0x2F` first, never pull while state `0x10`; delete
-  (`0x36` echo) only after `/api/health/media` returned 2xx.
-- **iOS bonding.** iOS does not adopt the ring the way macOS does, but
-  CoreBluetooth state restoration is needed to keep the link across
-  backgrounding.
-- **Two rings.** Keep a device row per MAC; labels are the user's words.
+| gotcha | rule |
+|---|---|
+| header order | `total` **then** `index` — only multi-packet audio proves it |
+| pacing | writes ≥ 300 ms apart; wait for terminators — two requests too close lost a `43` |
+| the 13-byte headerless frame | advertising data echoed after device info; parse, don't log as garbage |
+| no failure op | HR/SpO₂ off the finger = silence; time out and say "not worn" |
+| cradle | `charging = 1` → drop day-0 sleep, tag vitals; the platform excludes them from summaries |
+| iOS | no macOS-style adoption, but CoreBluetooth **state restoration** is needed to keep the link when backgrounded |
 
-## Status
+## Status (2026-09-19)
 
-| gateway | link + handshake | live HR | history | memos | commands |
+| gateway | link · handshake | live HR | history | memos | commands |
 |---|---|---|---|---|---|
-| iOS `RingGateway.swift` | ✅ (both rings, build 102) | ✅ | ✅ | 🟡 port from `ring/audio.py` | 🟡 |
-| Android `RingGateway.kt` | ✅ | ✅ | ✅ | ❌ | ❌ |
+| iOS `RingGateway.swift` OTA 106 | ✅ both rings | ✅ | ✅ | ✅ `memo_pull` (first real memo pulled on metal) | ✅ claim loop, 9 verbs |
+| Android `RingGateway.kt` | ✅ | ✅ | ✅ | ✅ built, not yet installed on the owner's Pixel | ✅ same 9 verbs, on-metal proof pending |
 | Mac `ring-cli bridge` | ✅ | ✅ | ✅ | ✅ | reference |
 
-The live matrix is maintained in [Takeover](takeover.md).
+Row-level detail and proofs: [Takeover matrix](takeover.md).

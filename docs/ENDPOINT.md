@@ -1,55 +1,39 @@
-# Enrolling the ring as a tiny endpoint device (plan — NOT enrolled yet)
+---
+description: "Each ring is a tiny fleet endpoint — 'Silver ring', 'Black ring' — reachable with use_device invoke through the phone that holds it."
+---
 
-The ring itself cannot speak HTTP; a **gateway** near it does (this Mac mini today, later a Pi or the phone).
-Pattern copied from `cagataycali/q-the-brain` and `cagataycali/raspberry-the-pi` (see tinyai-id `docs/BODIES.md`):
-an *endpoint* device is just a D1 row `{kind:"endpoint", platform, url, capabilities}` plus a tiny HTTP daemon at `url`
-that the worker's `use_device` actions call. The phone/web panels authenticate **directly** against `url` with a
-long-lived service token; the fleet row never carries the secret.
+# The ring as a fleet endpoint
 
-## 1. Gateway daemon (`ring/serve.py`, TODO — lane R owns `ring/`)
-Long-lived process holding the single BLE central (bleak) so connections persist between calls:
+!!! tldr "In 10 seconds"
+    Each ring is a **device in your tiny fleet** — "Silver ring", "Black ring" — with a presence dot (last sync
+    < 15 min) and a panel. `use_device invoke "Silver ring" "battery"` → a ring command the phone claims → a sentence.
+    No token, no URL, nothing to rotate: the ring is *projected* from its health-device row. Shipped 2026-09-19 18:50Z.
 
-| route | auth | body → reply |
-|---|---|---|
-| `GET /api/health` | public | `{ok, ring:{name, address, connected, rssi}, gateway:{host, uptime}}` |
-| `GET /api/telemetry` | Bearer RING_TOKEN | flat: `battery_percent, charging, steps, calories, distance, last_hr, last_spo2, skin_temp, firmware, ts` — this is the route the worker's `telemetry` action is hard-wired to |
-| `POST /api/control/find` `{mode}` | Bearer | vibrate/LED (cmd 0x04) |
-| `POST /api/control/hr` `{seconds}` | Bearer | cmd 0x07 → 0x0B stream → 0x08; replies samples[] |
-| `POST /api/control/spo2` / `temp` | Bearer | cmd 0x17/0x14 |
-| `POST /api/control/sync` `{days}` | Bearer | history (0x21/0x22/0x24) → CONTRACT §1 samples, also POSTed to `/api/health/ingest` |
-| `POST /api/control/settime` | Bearer | cmd 0x01 |
-| `POST /api/chat` `{text}` | Bearer | optional: local agent with the ring tools (q/pi have it; not needed for v1) |
-| `GET /api/events` | Bearer | SSE: button taps, auto-measurements, recording start/stop (from `listen`) |
+## How it works
 
-Rate-limit writes (5/s) like Reachy; never expose OTA/SUOTA (`fef5`) over HTTP.
-Token: `~/.ring/token` (0600), same pattern as `~/.rpi/token` / Q. Run under launchd on the Mac
-(`technology.tiny.ring`) or systemd on a Pi; bind `127.0.0.1` and publish through a cloudflared tunnel
-(`ring.cagatay.my`) exactly like `pi.cagatay.my`.
-
-## 2. Register the endpoint (owner session bearer; do this only when §1 is live)
-```bash
-TOKEN=$(jq -r .token ~/.tiny/credentials.json)
-curl -sS https://tiny.technology/api/devices -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' -d '{
-  "name": "lord-the-ring", "kind": "endpoint", "platform": "lord-the-ring",
-  "url": "https://ring.cagatay.my",
-  "capabilities": ["telemetry","find","hr","spo2","temp","sync","settime","events"]
-}'
 ```
-Then `use_device list` must show `lord-the-ring [endpoint/lord-the-ring]` with `online:null` until first invoke, and
-`use_device invoke … "battery"` → the worker hits `/api/telemetry`.
+health_devices hd_… ──project──▶ /api/devices  kind: endpoint · platform: ring · name: label · via: the phone
+use_device invoke "Silver ring" "battery"  ──▶  worker /ring/<hd>/api/chat  ──▶  ring_command queue  ──▶  phone ⇄ ring
+use_device list  ──▶  online: last sync < 15 min · capabilities: find battery status measure_hr measure_spo2 set_auto_hr sync memo_pull record
+```
 
-## 3. Panels
-- iOS `BodyLive.swift` picks a panel by `platform`/`capabilities`; add a `RingPanel` (battery ring, last HR, buttons
-  Find / Measure / Sync) — mirror `QBrain`/`RaspberryPi` panels. Lane H's `RingGateway.swift` (CoreBluetooth) is the
-  phone-side alternative that talks BLE directly when the phone is the gateway.
-- Web `/devices` EndpointPanel already renders telemetry key/values generically.
+| | |
+|---|---|
+| source of truth | `health_devices` — the fleet row is read-only, never carries a secret, cannot be revoked separately |
+| routes the worker hosts | `/ring/<hd>/api/telemetry` (battery, charging, last HR/SpO₂/temp, steps, firmware, last sync) · `/ring/<hd>/api/chat` (a prompt → the ring verb it names → result sentence) |
+| presence | `online: true` while the ring synced within 15 min, else `false` — the same signal as the staleness watchdog |
+| panels | web `/devices` renders telemetry; iOS/Android device lists show the ring kind with its label swatch |
+| proof | `use_device invoke "Silver ring" "battery"` from an agent on prod → "Your silver ring is at 99% battery." |
 
-## 4. Health data path
-Samples do **not** go through the endpoint route; the gateway posts them to lane H's
-`POST /api/health/ingest {deviceId, token, samples[], device{ble_address,name,kind:"sr116",firmware}}` (CONTRACT §1/§3)
-with this Mac's fleet device credentials. `ring/export.py` already produces that shape.
+The ring never speaks HTTP. The endpoint is a **projection**: everything still flows through the phone gateway's
+claim loop ([Agent tools](tiny/agent.md)) and the health platform ([Health platform](tiny/health.md)).
 
-## Today (2026-09-19)
-Local only: `~/.tiny/tools/use_ring.mjs` → `ring-cli` → bleak. Proven from the tiny agent: `battery` (100 %, charging),
-`find` (mode 1 accepted). Constraint that shapes everything above: **the ring holds exactly one central** — while
-LoraFit on a phone is connected, no gateway can reach it; the gateway must *be* the phone or the phone must let go.
+??? note "The original plan (superseded) — a Mac-hosted `ring/serve.py` endpoint"
+
+    The first design (2026-09-19 morning) copied `q-the-brain` / `raspberry-the-pi`: a long-lived Python daemon on the
+    Mac mini holding the BLE central, exposing `GET /api/health`, `GET /api/telemetry`, `POST /api/control/{find,hr,
+    spo2,temp,sync,settime}`, `GET /api/events` (SSE) behind a Bearer token at `~/.ring/token`, published through a
+    cloudflared tunnel and registered with `POST /api/devices {kind:"endpoint", url}`. It was never built: the ring
+    holds **one** central, and in daily life that central is the phone — so the endpoint had to be a projection of the
+    health device the phone already syncs, not a second radio owner. The Mac driver remained the reference and capture
+    toolkit; `ring-cli bridge` covers the "ring lives at a desk" case.

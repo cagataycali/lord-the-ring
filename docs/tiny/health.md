@@ -4,14 +4,14 @@ description: "The tiny health platform the ring feeds: sample contract, devices,
 
 # Health platform
 
-The health platform is generic — the ring is its first real device. It lives
-in the tiny worker with D1 for rows and R2 for media, fronted by the web app
-and the phones.
+!!! tldr "In 10 seconds"
+    A generic health store in the tiny worker (D1 rows, R2 media) — the ring is its first real device. Gateways post
+    **samples** `{ts, metric, value, unit, raw}` to `/api/health/ingest` with a device token; you read day summaries at
+    **tiny.technology/health**, in chat as a health card, and in the morning brief. Charger readings are excluded.
 
-## Ingest
+## Ingest — the sample contract
 
-`POST /api/health/ingest` — **no session**; body carries the fleet device
-credentials and a batch of samples:
+`POST /api/health/ingest` — no session; the body carries the fleet device credentials and a batch:
 
 ```json
 {"deviceId": "…", "token": "…",
@@ -33,36 +33,24 @@ credentials and a batch of samples:
 | `battery` · `charging` | % · bool | 6 |
 | `button` | event | 40 |
 
-Rules the platform applies: `raw` is printable ASCII ≤ 128 chars; a
-`charging` sample marks the device row (`charging`, `charging_ts`) so vitals
-measured in the cradle can be down-weighted; the client must send a real
-`User-Agent` (the edge rejects bare `python-urllib`).
+Rules: `raw` is printable ASCII ≤ 128 chars · `source` ∈ ring | app | manual | demo | import · a `charging` sample marks
+the device row · send a real `User-Agent` (the edge rejects bare `python-urllib`) · the reply carries `device_id` and
+labels, and a `button` sample may trigger the [hotkey](memos.md#the-button-as-a-hotkey).
 
-## Devices and summaries
+## Read it back
 
-- `GET /api/health/devices` — one row per ring: name, label, firmware, battery,
-  charging state, last sync, `synced_by` (which gateway).
-- `GET /api/health/summary?day=` — the day: resting/min/max/latest HR, SpO₂,
-  temperature, steps, sleep total and stages, battery. Sleep **sessions under
-  10 minutes** or with only unknown stages are ignored; the longest session
-  ending that day wins.
-- `GET /api/health/samples?metric=&from=&to=` — the series behind any chart.
-- Notes and alert rules: `/api/health/notes`, `/api/health/rules` (e.g. "tell
-  me if resting HR is above 70 for three mornings").
+| | |
+|---|---|
+| `GET /api/health/devices` | one row per ring: name, label, firmware, battery, charging, last sync, `synced_by` |
+| `GET /api/health/summary?day=` | resting/min/max/latest HR, SpO₂, temperature, steps, sleep total + stages, battery; **`cradle_excluded`** = readings taken on that ring's charger, left out. Sleep sessions < 10 min ignored; longest session ending that day wins |
+| `GET /api/health/samples?metric=&from=&to=` | the series behind any chart (cradle rows included, tagged) |
+| `/api/health/notes` · `/api/health/rules` | notes; the owner's switches (`memo_agent`, `button_prompt`, `auto_hr_min`, alert rules) |
+| **staleness cron** | a ring silent > 3 h → one push + `health_stale` event per outage, cleared by the next ingest |
 
 ## Where you see it
 
-- **tiny.technology/health** — the day view (sparkline, sleep bar, battery),
-  device cards with labels, memo list. Desktop and phone layouts.
-- **In chat** — `health_summary` / `health_query` results render as an inline
-  *health card* (`kind: "health"`, views `summary` and `series`) on web, iOS
-  and Android; the same card is what the agent shows when you ask *"how did I
-  sleep last night?"*.
-- **Morning brief** — the agent's daily brief gets a `healthBrief` line when
-  data exists.
-
-## Demo mode
-
-A per-day seeded demo dataset exists for accounts without a ring
-(`/api/health/demo`), so the page and the card can be seen before buying
-hardware. It is deleted the moment real samples arrive.
+**tiny.technology/health** — day view (sparkline, sleep bar, battery), a card per ring with **Find · Battery · HR now ·
+Record · Memos** buttons (they enqueue ring commands and show "waiting for your phone…"), memo list. **In chat** —
+`health_summary` / `health_query` render an inline health card on web, iOS and Android. **Morning brief** — a
+`healthBrief` line when data exists. Accounts without a ring get a seeded **demo** day (`/api/health/demo`), deleted
+the moment real samples arrive.
