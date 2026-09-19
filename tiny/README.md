@@ -8,6 +8,4 @@ Env: `RING_CLI` (default `~/lord-the-ring-lane/.venv/bin/ring-cli`), `RING_CWD`,
 Proven 2026-09-19: `use_ring scan` from the agent → `{ok:true, data:[]}` while the ring was held by another
 central (the ring holds ONE central; an empty scan means it is connected elsewhere — LoraFit or another lane).
 
-Endpoint enrolment on tiny.technology (later, pattern = cagataycali/q-the-brain, raspberry-the-pi): a small
-daemon (`ring/serve.py`, TODO) exposing the same verbs over HTTP + the fleet device token, registered as an
-`endpoint` device so any surface (iOS, web, voice) can ask the ring. Not enrolled yet on purpose.
+Endpoint enrolment on tiny.technology: see ../docs/ENDPOINT.md (gateway daemon routes, register curl, panels). Not enrolled yet on purpose.
