@@ -1,94 +1,146 @@
-# lord-the-ring
+<h1 align="center">lord-the-ring</h1>
 
-Reverse-engineered protocol + Python driver for the **SR116-088D** BLE smart ring
-(HUADU, FCC 2BSR6-SR116, HR3918 optical sensor, companion app **LoraFit** — Android `com.wq.lorafit`,
-iOS id6762742665). Ring 2 in the owner's fleet advertises as `JY-Y3-011A` (same firmware family, same protocol).
+<p align="center"><b>A $30 AI smart ring, freed. tiny is the app.</b><br>
+<sub>Reverse-engineered BLE protocol + Python driver for the SR116 / JY-Y3 (LoraFit) rings</sub></p>
 
-- `docs/PROTOCOL.md` — the protocol, with citations (APK class/method, FCC doc, live capture).
-- `ring/` — driver: `transport` (bleak + macOS attach-to-bonded-link), `codec` (framing/decoders),
-  `commands` (LoraFit's request sequences), `audio` (memo pull/record, Ogg Opus muxer), `export` (→ tiny),
-  `bridge` (always-on daemon), `cli`.
-- `evidence/*.jsonl` — raw request/response hex + decoded values + timestamps, per capability.
-- `docs/STATUS-R.md` — lane status (mirrors `~/.tiny/ring-20260919/STATUS-R.md`).
+<p align="center">
+  <a href="https://cagataycali.github.io/lord-the-ring/getting-started/">Get started</a> ·
+  <a href="https://cagataycali.github.io/lord-the-ring/protocol/">Protocol</a> ·
+  <a href="https://cagataycali.github.io/lord-the-ring/driver/cli/">CLI</a> ·
+  <a href="https://cagataycali.github.io/lord-the-ring/tiny/">tiny</a> ·
+  <a href="https://cagataycali.github.io/lord-the-ring/">Docs</a>
+</p>
 
-Safety: no OTA/DFU, no factory reset, no unbind (cmd 67) without owner OK.
+<p align="center">
+  <a href="https://github.com/cagataycali/lord-the-ring/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/cagataycali/lord-the-ring/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/cagataycali/lord-the-ring/actions/workflows/docs.yml"><img alt="docs" src="https://github.com/cagataycali/lord-the-ring/actions/workflows/docs.yml/badge.svg"></a>
+  <img alt="python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776ab">
+  <img alt="license Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0e8fa8">
+</p>
 
-## Install
+<p align="center"><img src="docs/assets/ring-mark.svg" width="560" alt="lord-the-ring — a smart ring and its BLE frames"></p>
 
-```sh
-python3 -m venv .venv && .venv/bin/pip install -e .   # bleak, typer
-brew install ffmpeg                                    # optional: .wav next to every .opus memo
-```
+The ring is a "SMART RING · AI Recording Ring / AI Translation Ring" sold under
+a dozen names for about $30: an HR3918 optical sensor, a microphone, 128 KB of
+flash for voice memos, a Dialog DA14xxx radio and a phone app called LoraFit
+that sends your recordings to somebody's cloud. This repository is the
+protocol it speaks, written down and proven byte-for-byte, and a driver that
+turns the ring into a health device on your own
+[tiny.technology](https://tiny.technology) account. Vitals go to your agent;
+memos land in your inbox, transcribed; the vendor app is no longer needed.
 
-Auth for posting to tiny: the Mac's fleet device credentials in `~/.tiny/device.json` (`deviceId` + `token`).
-Both doors (`/api/health/ingest`, `/api/health/media`) take that pair in the JSON body — no session cookie.
+## What it does
+
+| | status | how |
+|---|---|---|
+| **Battery + charging** | ✅ | cmd 6 (the standard Battery Service lies) |
+| **Heart rate**, live | ✅ | cmd 7 open → cmd 11 ticks every 5 s → cmd 17 end |
+| **SpO₂, skin temperature** | ✅ | health records (cmd 36); live SpO₂ via 23/24 |
+| **Steps · kcal · distance** | ✅ | snapshot (29) + day history (33) |
+| **Sleep** buckets | ✅ | cmd 34, 300 s buckets, cradle-aware |
+| **Voice memos** (4-tap on the ring) | ✅ | 0x3D count → 0x40 → 0x34 Opus stream → `.opus`/`.wav` → 0x36 delete |
+| **Live audio** from the ring mic | ✅ | 0x30 mode → 0x32/0x33 frames, 16 kHz mono Opus |
+| **Find (vibrate)**, set time, auto-HR schedule | ✅ | cmds 4 · 1 · 30 |
+| **Button / gesture events** | ✅ | cmd 40 |
+| **Wear detection** | ⚠️ | inferred: no HR ticks in 30 s = off the finger |
+| **Alarms** | 📄 | cmd 69/65 exist; both rings report `alarm_supported` absent |
+| **OTA · factory reset · unbind** | ⛔ | documented, deliberately never implemented |
+
+Everything marked ✅ was measured on a real ring with the bytes kept in
+[`evidence/`](evidence/) — not read off a datasheet.
 
 ## Quick start
 
 ```sh
-ring-cli scan                          # who is advertising (a ring bonded to a phone will NOT show up)
-ring-cli battery -a <uuid-or-mac>      # {"battery_percent": 100, "charging": 1}
-ring-cli hr --seconds 30               # live HR stream (0 samples = ring is not on a finger)
-ring-cli sync --days 2                 # steps / sleep / health-record history
-ring-cli audio-pull                    # download on-ring voice memo(s) → captures/memo.opus (+ .wav), then clear
-ring-cli audio-post captures/memo.opus # push a memo to tiny → inbox item `ring_memo`
-ring-cli bridge -a <uuid> --evidence ~/.tiny/ring/bridge.jsonl --days 2 --flush-s 60
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e .                 # bleak, typer, rich
+brew install ffmpeg              # optional: a .wav next to every .opus memo
+
+ring-cli scan                    # who is advertising (a ring held by a phone does NOT show up)
+ring-cli battery -a <uuid|mac>   # {"battery_percent": 100, "charging": 1}
+ring-cli hr --seconds 30         # live heart rate (0 samples = not on a finger)
+ring-cli sync --days 2           # steps / sleep / HR·SpO₂·temp history
+ring-cli audio-pull              # memos on the ring → captures/memo.opus (+ .wav), then clear
 ```
 
-`-a` accepts a CoreBluetooth UUID (macOS) or the ring's MAC (Linux). Without it the CLI scans for the first ring —
-which will **bond the first ring it finds to this Mac**, so pass the address when more than one ring is around.
+`-a` takes a CoreBluetooth UUID on macOS or the ring's MAC on Linux. Without
+it the CLI connects to the first ring it sees — pass the address when two are
+in the room. Full walk-through: [Getting started](https://cagataycali.github.io/lord-the-ring/getting-started/).
 
-## The bridge (daemon)
+## How it fits together
 
-`ring-cli bridge` keeps one BLE session open and turns the ring into a tiny health device:
+```mermaid
+flowchart LR
+  R((ring<br/>SR116 · JY-Y3)) -- "BLE 56FF<br/>FE FC frames" --> G
+  subgraph G[gateway — one of]
+    P[tiny iOS / Android app<br/>RingGateway]
+    M[ring-cli bridge<br/>on a Mac / Pi]
+  end
+  G -- "POST /api/health/ingest<br/>POST /api/health/media" --> W[tiny worker<br/>health · media · inbox]
+  W --> A[your agent<br/>health_summary · health_query]
+  W --> U[tiny.technology/health<br/>iOS · Android · web]
+```
+
+The ring holds one BLE central. In daily use that is the tiny app on your
+phone; the Python driver is the reference implementation, the capture toolkit,
+and a bridge for a desk machine. Both post the same
+[sample contract](https://cagataycali.github.io/lord-the-ring/tiny/health/).
+
+## The protocol, in one screen
 
 ```
-connect → handshake (time, app-info, auto-HR every 5 min, features, info, battery)
-        → history sync (steps / sleep / HR+SpO2+temp records for --days)
-        → memo sync   (0x3D count → 0x40/0x34 pull → POST /api/health/media → ring clears)
-        → live listen (cmd 11 HR, 6 battery, 24 SpO2, 21 temp, 40 button, 29 steps)
-        → flush every --flush-s to POST /api/health/ingest; resync every --resync-s; auto-reconnect
+FE FC | cmd u16 | total u16 | index u16 | len u16 | payload        (LE, no checksum, no auth)
+service 000056FF · write 000033F3 · notify 000033F4 · MTU 512 · timestamps = LOCAL seconds
 ```
 
-Behaviour worth knowing:
+Connect burst: 37 device-info → 68 name → 55 features → 29 steps → 6 battery.
+Writes are paced ≥300 ms; a heartbeat (0x3E) every 2 s keeps audio alive;
+history replies end with 42/43/45 carrying that day's midnight. Memo packets
+carry `u32 ring-seconds · u16 0 · 12 × 40 B Opus` and are never glued.
+Full reference with sources for every claim:
+**[Protocol](https://cagataycali.github.io/lord-the-ring/protocol/)**.
 
-- **One bridge only.** `~/.tiny/ring/bridge.pid` names the live process; a second `ring-cli bridge` refuses to start
-  (two bridges = every sample posted twice — it happened). Kill the **python** process, not a shell wrapper.
-- **Sharing the ring with another agent — do not kill the bridge.** `touch ~/.tiny/ring/pause` → the bridge flushes and
-  disconnects within ~1 s, then waits; `rm ~/.tiny/ring/pause` → it reconnects. Lane etiquette also says write
-  `RING2 MINE` / `RING2 BACK` in `~/.tiny/ring-20260919/INBOX-R.md`.
-- On macOS a ring **bonded to this Mac** is usually already connected by the system; the transport attaches to that
-  CBPeripheral first and scans only as a fallback. Several processes can share the link — notifications fan out to
-  every subscriber — so quick CLI reads work while the bridge runs.
-- **Charging = in the cradle.** While `charging=1` the bridge skips day-0 sleep buckets (cradle time would become tonight's
-  night) and debounces battery posts to one per 5 min unless the level/state changes.
-- **Recording guard.** Memo sync first reads `0x2F` audio state and skips while any recording is in progress, so it never
-  cuts a memo the owner is dictating. Pulled memos are written to `~/.tiny/ring/private/memos/memo-<utc>.opus` **before**
-  the ring is asked to delete its copy; a `.posted.json` marker means tiny has it (server dedupes by sha256).
-- Failed ingest posts (5xx / network) queue to a fallback jsonl; 4xx are dropped with the reason logged.
+## Compatibility
 
-Logs: `~/.tiny/ring/bridge.err.log` (human lines), `~/.tiny/ring/bridge.jsonl` (every frame, hex + decoded).
+| | |
+|---|---|
+| Rings | SR116 family (`SR116-xxxx`) and `JY-Y3-xxxx` — the LoraFit "JiangYun" path. Same firmware, same protocol; the name is a per-unit label |
+| Radio | Dialog / Renesas DA14xxx (SUOTA `FEF5` present — never written) |
+| Sensor | HR3918 optical HR/SpO₂; skin temperature; 3-axis motion for steps/sleep/gestures |
+| Vendor app | LoraFit (Android `com.wq.lorafit`, iOS) — used only as the source of truth for the protocol |
+| Hosts | macOS 14+ (CoreBluetooth), Linux (BlueZ) via bleak; Python 3.11+ |
+| Not covered | LoraFit's second family (Jieli RCSP, "JieTuo" rings) — different chip, different protocol |
 
-## What the ring can and cannot do (measured)
-
-| Capability | Status | Notes |
-|---|---|---|
-| Battery / charging | ✅ | cmd 6; ticks every ~30 s on the cradle |
-| Steps / calories / distance | ✅ | cmd 29 live, cmd 33 history |
-| Heart rate | ✅ | cmd 7 open → cmd 11 stream → cmd 8 close; auto-HR interval via cmd 30 |
-| SpO2 / temperature | ✅ | cmd 24 / 21 live, cmd 36 health records (hr, spo2, temp/10) |
-| Sleep | ✅ | cmd 34, per-bucket quality + movement |
-| Button / gestures | ✅ | cmd 40 (1 press, 2→0 release); 4-tap starts an on-ring recording |
-| Voice memo (on-ring) | ✅ | 0x40 stop-transfer → 0x34 stream → 0x36 clear; Opus 16 kHz mono, 40-byte frames |
-| Live audio streaming | ✅ | 0x30 controlAudioMode → 0x32/0x33 frames |
-| Find ring / alarms / time | ✅ | cmds 39, 65/69, 1 |
-| Wear detection | ⚠️ | no dedicated push found; infer from HR (0 samples in 30 s = off finger) |
-| OTA / factory reset / unbind | ⛔ | deliberately not implemented |
-
-## Frame layout
+## Repository
 
 ```
-FE FC  <cmd u16 LE>  <total u16 LE>  <index u16 LE>  <len u16 LE>  <payload…>     (10-byte header)
+ring/        driver — transport · codec · commands · audio · export · bridge · cli
+tests/       codec/export unit tests (no ring needed)
+docs/        the site (mkdocs-material); docs/protocol is the contract, docs/dev the lane history
+tools/       Pixel HCI-snoop capture, btsnoop → ATT JSONL, scanner, launchd installer
+evidence/    JSONL proof for every ✅ above     captures/  vendor-app snoops, GATT dump
+tiny/        use_ring.mjs — the local agent tool
 ```
-Multi-packet replies share `cmd`; the driver glues them by index and decodes once. Audio commands (0x32–0x34) are
-never glued — every packet carries its own timestamp header. Tables and every decoder: `docs/PROTOCOL.md`.
+
+[AGENTS.md](AGENTS.md) is the map (and the radio etiquette); [CONTRIBUTING.md](CONTRIBUTING.md)
+has the workflow; [SECURITY.md](SECURITY.md) explains what an unauthenticated ring means.
+
+## Safety and legal
+
+This is interoperability research on hardware we own, so its owner can read
+their own data. The ring has **no authentication** — anyone in range can do
+what this driver does — so the driver ships no reboot, factory-reset, unbind or
+OTA verb, and you should only point it at a ring you own. Not affiliated with
+HUADU, LoraFit or Dialog. Apache-2.0 ([LICENSE](LICENSE)).
+
+---
+
+<p align="center"><sub>
+A body in the <b>tiny</b> family:
+<a href="https://github.com/cagataycali/sticky-the-reterminal">sticky-the-reterminal</a> ·
+<a href="https://github.com/cagataycali/fomo-the-arm">fomo-the-arm</a> ·
+<a href="https://github.com/cagataycali/scout-the-rover">scout-the-rover</a> ·
+<a href="https://github.com/cagataycali/q-the-brain">q-the-brain</a> ·
+<a href="https://github.com/cagataycali/raspberry-the-pi">raspberry-the-pi</a> ·
+<b>lord-the-ring</b>
+</sub></p>

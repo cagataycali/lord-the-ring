@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="280" viewBox="0 0 560 280" role="img" aria-label="lord-the-ring: a smart ring, freed">
+  <defs>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a3a3a"/><stop offset=".5" stop-color="#0f0f0f"/><stop offset="1" stop-color="#2a2a2a"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1c1c"/><stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+  </defs>
+  <!-- ring body -->
+  <ellipse cx="200" cy="140" rx="112" ry="112" fill="url(#band)"/>
+  <ellipse cx="200" cy="140" rx="82" ry="82" fill="url(#inner)"/>
+  <ellipse cx="200" cy="140" rx="82" ry="82" fill="none" stroke="#3b3b3b" stroke-width="2"/>
+  <!-- optical sensor window (HR3918) -->
+  <rect x="180" y="206" width="40" height="18" rx="9" fill="#111" stroke="#2b2b2b"/>
+  <circle cx="190" cy="215" r="3.5" fill="#1fbf7a"/><circle cx="200" cy="215" r="3.5" fill="#d53a3a"/><circle cx="210" cy="215" r="3.5" fill="#1fbf7a"/>
+  <!-- BLE waves -->
+  <g fill="none" stroke="#0e8fa8" stroke-width="3" stroke-linecap="round">
+    <path d="M330 100 q26 40 0 80"/><path d="M356 80 q44 60 0 120"/><path d="M382 60 q62 80 0 160"/>
+  </g>
+  <!-- wordmark -->
+  <text x="400" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="26" font-weight="700" fill="#141414">lord</text>
+  <text x="400" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="26" font-weight="700" fill="#141414">the ring</text>
+  <text x="400" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#5c5c58">svc 56FF · FE FC …</text>
+</svg>
