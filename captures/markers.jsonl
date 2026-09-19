@@ -8,3 +8,19 @@
 {"t":"2026-09-19T15:11:30Z","action":"back_home_after_bt_restart","file":"btsnoop_live_20260919T151025Z.log"}
 {"t":"2026-09-19T15:14:42Z","action":"relaunch_app_connected","file":"btsnoop_live_20260919T151357Z.log"}
 {"t":"2026-09-19T15:14:45Z","action":"tap_bottom_tab4_device","file":"btsnoop_live_20260919T151357Z.log"}
+{"ts":"2026-09-19T15:36:04.3NZ","text":"BT on; launching LoraFit"}
+{"ts":"2026-09-19T15:36:35.3NZ","text":"tap SpO2 card"}
+{"ts":"2026-09-19T15:36:50.3NZ","text":"SpO2 Manual Check tap"}
+{"ts":"2026-09-19T15:37:27.3NZ","text":"tap device tab (bottom, 4th icon)"}
+{"ts":"2026-09-19T15:37:52.3NZ","text":"notification-permission dialog \u2192 Cancel"}
+{"ts":"2026-09-19T15:38:10.3NZ","text":"tap device tab again"}
+{"ts":"2026-09-19T15:38:27.3NZ","text":"Confirm notification permission"}
+{"ts":"2026-09-19T15:38:56.3NZ","text":"tap device tab (3rd try)"}
+{"ts":"2026-09-19T15:39:21.3NZ","text":"tap profile tab"}
+{"ts":"2026-09-19T15:39:36.3NZ","text":"tap Device center"}
+{"ts":"2026-09-19T15:39:50.3NZ","text":"tap Device system settings"}
+{"ts":"2026-09-19T15:40:33.3NZ","text":"tap ai_tab"}
+{"ts":"2026-09-19T15:40:51.3NZ","text":"tap Simultaneous Interpretation"}
+{"ts":"2026-09-19T15:41:44.3NZ","text":"interpretation: btn_start (record via ring?)"}
+{"ts":"2026-09-19T15:42:16.3NZ","text":"interpretation stop (check btn)"}
+{"ts":"2026-09-19T15:42:21.3NZ","text":"on Quick Notes tab, waiting for owner 4-tap"}

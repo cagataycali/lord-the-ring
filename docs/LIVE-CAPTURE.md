@@ -70,3 +70,17 @@ python3 tools/btsnoop_att.py cap.log --all      # every ATT PDU
 Gotchas: the socket dies whenever the BT stack restarts (`svc bluetooth disable`) — reconnect and start a new file;
 99 % of bytes are LE advertising reports (HCI event 0x3E), ATT is tiny; `settings put secure bluetooth_hci_log 1`
 alone is not enough on this build (Android 17) — the Developer-options toggle + socket toggle are what work.
+
+## Capture 2 — 15:36–15:45Z, LoraFit UI walk (captures/btsnoop_lorafit2_20260919T153603Z.*, markers.jsonl)
+Ring on charger the whole time (matters: sensors refuse). Firmware shown by the app: **V152** (= devinfo byte 0x98).
+| UI action | bytes (write 0x0017 → notify 0x0019) | meaning |
+|---|---|---|
+| app foreground / home | `24 01` → `2D 06: 80d0ad6a 0000` | health-record sync request → reply LE32 ts + u16 count=0 (no records) |
+| SpO2 → Manual Check | `17 01` → echo `17 01`, then **`19` len 0**, app sends `17 00` → echo | 0x17 = SpO2 measure start/stop; **0x19 = ring aborted the measurement** (not worn / on charger). 0x18 samples never came. |
+| open Quick Notes / device pages | `1D 00` → `1D 0e: f473ae6a 00×10` | 0x1D = status: LE32 ts + steps/kcal/dist zeros (same shape as unsolicited cmd 29) |
+| Simultaneous Interpretation start/stop | `2F 02: 0000` → `2F: 0000`; `3D 00` → `3D 02: 0000` | audio-state query (0 = idle) + file count (0). **The interpreter uses the PHONE mic, no 0x30 to the ring.** |
+| Device center → Device system settings | – | only Firmware V152 / Reboot / Factory reset — **no find-ring, no alarms, no temperature UI** in LoraFit v89 → those cmds (0x04, 0x41/0x45, 0x14) exist only at the protocol level. |
+| "Unbind device" button | not pressed (would send 0x43) | |
+Not captured: on-ring 4-tap recording (needs a human to tap the ring; owner notified 15:42Z, no answer in 3 min) — that is
+the only remaining LoraFit-side proof for the Opus path (0x3D count>0 → 0x40/0x34 transfer → 0x36).
+Tool: `tools/capture.sh start|mark|stop` (btsnoop socket reader + action markers).
