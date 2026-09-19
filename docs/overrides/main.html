@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {% set title = page.title if page and page.title else config.site_name %}
+  {% set full_title = config.site_name if title == config.site_name else title ~ " · " ~ config.site_name %}
+  {% set desc = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
+  {% set image = config.site_url.rstrip("/") ~ "/assets/ring-mark.svg" %}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{ full_title }}" />
+  <meta property="og:description" content="{{ desc }}" />
+  <meta property="og:url" content="{{ page.canonical_url }}" />
+  <meta property="og:image" content="{{ image }}" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#f3f2ee" />
+  <meta name="color-scheme" content="light dark" />
+{% endblock %}

@@ -1,0 +1,105 @@
+{#- home.html — the landing. Extends main.html; Material's header/tabs/search/drawer stay. -#}
+{% extends "main.html" %}
+
+{% block hero %}
+<main class="landing" id="landing">
+
+  <section class="l-hero">
+    <div class="l-copy">
+      <p class="l-kicker">SR116 · JY-Y3 · LoraFit rings</p>
+      <h1 class="l-h1">A $30 AI ring, freed.</h1>
+      <p>A heart-rate sensor, a microphone and a radio on your finger — and a vendor app in between. This is the ring's protocol, proven byte for byte, and a driver that makes <a href="https://tiny.technology">tiny</a> the app instead.</p>
+      <p>
+        <a class="l-btn l-btn--primary" href="{{ 'getting-started/' | url }}">Get started</a>
+        <a class="l-btn" href="{{ 'protocol/' | url }}">Read the protocol</a>
+      </p>
+      <p class="l-fine">Python 3.11+, any BLE adapter. <code>pip install git+https://github.com/cagataycali/lord-the-ring && ring-cli scan</code></p>
+    </div>
+    <div>
+      <div class="l-ring" aria-hidden="true">
+        <div class="l-ring__band"></div>
+        <div class="l-ring__hole"></div>
+        <div class="l-ring__led"><i></i><i></i><i></i></div>
+        <span class="l-ring__wave"></span><span class="l-ring__wave"></span>
+      </div>
+      <p class="l-caption">HR3918 optical sensor, Dialog DA14xxx radio, 128 KB of flash for memos. The whole ring in one GATT service.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Three things it does. All yours now.</h2>
+    <div class="l-pillars">
+      <div class="l-pillar">
+        <h3>Vitals</h3>
+        <p>Heart rate every five seconds while worn, SpO₂, skin temperature, steps, sleep buckets — pulled per day, posted to your health timeline.</p>
+        <code class="l-cmd">ring-cli hr --seconds 30 · ring-cli sync --days 2</code>
+      </div>
+      <div class="l-pillar">
+        <h3>Memos</h3>
+        <p>Tap the ring four times and talk. The Opus frames on its flash come off as a file, land in your inbox and get transcribed — by your agent, not theirs.</p>
+        <code class="l-cmd">ring-cli audio-pull → memo.opus + memo.wav</code>
+      </div>
+      <div class="l-pillar">
+        <h3>Voice</h3>
+        <p>The same microphone streams live, 16 kHz mono, 40-byte frames — the raw material for a voice agent that answers on your phone.</p>
+        <code class="l-cmd">ring-cli audio-record --seconds 10</code>
+      </div>
+    </div>
+  </section>
+
+  <section class="l-split">
+    <div>
+      <h2>The protocol, in one screen.</h2>
+      <p>One service, two characteristics, a ten-byte header. No checksum, no authentication — every claim tagged with where it was proven.</p>
+      <div class="l-facts">
+        <div class="l-fact"><b>56FF</b><span>GATT service · write 33F3 · notify 33F4</span></div>
+        <div class="l-fact"><b>40+</b><span>commands mapped, 30 proven live</span></div>
+        <div class="l-fact"><b>512</b><span>byte MTU, packets never glued for audio</span></div>
+        <div class="l-fact"><b>0 keys</b><span>the ring trusts anyone in range</span></div>
+      </div>
+    </div>
+    <pre>FE FC | cmd u16 | total u16 | index u16 | len u16 | payload
+
+→ 01  ts6 00            set time
+← 01  ea07 09 13 0b 1b 33   2026-09-19 11:27:51
+→ 07                    open heart rate
+← 0B  ts6 55            85 bpm
+← 0B  ts6 56            86 bpm
+← 11                    session ended
+→ 3D  ← 3D 01 00        one memo waiting
+→ 40 · 34               pull it
+← 34 × 1522             6 min 05 s of Opus
+← 36 01 00  → 36 01 00  delete it</pre>
+  </section>
+
+  <section class="l-split">
+    <pre>ring ──BLE──▶ phone (tiny iOS / Android)
+              or ring-cli bridge on a Mac
+         ──HTTPS──▶ tiny worker
+                    /api/health/ingest
+                    /api/health/media
+         ──▶ your agent · your inbox · /health</pre>
+    <div>
+      <h2>tiny is the app.</h2>
+      <p>The ring holds one Bluetooth link. In daily use that is the tiny app on your phone; this driver is the reference, the capture toolkit and a bridge for a desk machine. Same contract either way.</p>
+      <p class="l-cta--center" style="text-align:left"><a class="l-btn" href="{{ 'tiny/' | url }}">How the tiny side works</a></p>
+    </div>
+  </section>
+
+  <section>
+    <p class="l-family">A body in the tiny family —
+      <a href="https://github.com/cagataycali/sticky-the-reterminal">sticky</a>
+      <a href="https://github.com/cagataycali/fomo-the-arm">fomo</a>
+      <a href="https://github.com/cagataycali/scout-the-rover">scout</a>
+      <a href="https://github.com/cagataycali/q-the-brain">q</a>
+      <a href="https://github.com/cagataycali/raspberry-the-pi">raspberry</a>
+      <b>lord-the-ring</b>
+    </p>
+    <p class="l-family">Interoperability research on hardware we own. No reboot, reset, unbind or OTA verb ships. Apache-2.0.</p>
+  </section>
+
+</main>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block footer %}{% endblock %}

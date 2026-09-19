@@ -1,0 +1,136 @@
+site_name: lord-the-ring
+site_url: https://cagataycali.github.io/lord-the-ring/
+site_description: "lord-the-ring · a $30 AI smart ring, freed — the reverse-engineered BLE protocol and Python driver for the SR116 / JY-Y3 (LoraFit) rings, feeding tiny.technology."
+site_author: Cagatay Cali
+repo_url: https://github.com/cagataycali/lord-the-ring
+repo_name: cagataycali/lord-the-ring
+edit_uri: edit/main/docs/
+
+# raw decompile excerpts and FCC search dumps are evidence, not pages
+exclude_docs: |
+  raw/*
+  fcc/*
+  overrides/*
+
+extra_css:
+  - stylesheets/ring.css
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Hardware: hardware.md
+  - Protocol:
+      - Overview: protocol/index.md
+      - Framing: protocol/framing.md
+      - Commands: protocol/commands.md
+      - Health data: protocol/health.md
+      - Audio: protocol/audio.md
+      - Time: protocol/time.md
+      - macOS transport: protocol/macos.md
+      - Live capture: protocol/live-capture.md
+      - btsnoop decoder: protocol/btsnoop.md
+      - Full ledger: PROTOCOL.md
+  - Driver:
+      - Python API: driver/python.md
+      - CLI reference: driver/cli.md
+      - Bridge daemon: driver/bridge.md
+  - tiny:
+      - Overview: tiny/index.md
+      - Health platform: tiny/health.md
+      - Phone gateway: tiny/gateway.md
+      - Voice memos: tiny/memos.md
+      - Agent tools: tiny/agent.md
+      - Endpoint enrolment: ENDPOINT.md
+      - Takeover matrix: tiny/takeover.md
+  - Reverse engineering: reverse-engineering.md
+  - FAQ: faq.md
+  - Changelog: changelog.md
+  - Contributing: contributing.md
+  - Dev notes:
+      - Lanes: dev/index.md
+      - Lane R status: dev/STATUS-R.md
+      - Capture ledger: dev/LIVE-CAPTURE.md
+
+theme:
+  name: material
+  custom_dir: docs/overrides
+  icon:
+    repo: fontawesome/brands/github
+    logo: material/ring
+  favicon: assets/favicon.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.top
+    - navigation.sections
+    - navigation.indexes
+    - toc.follow
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - search.suggest
+    - search.highlight
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: [docs, .]
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format ''
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.betterem
+  - pymdownx.keys
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - admonition
+  - pymdownx.details
+  - attr_list
+  - md_in_html
+  - tables
+  - def_list
+  - footnotes
+  - toc:
+      permalink: "·"
+
+plugins:
+  - search:
+      lang: en
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/cagataycali/lord-the-ring
+    - icon: material/web
+      link: https://tiny.technology
+
+copyright: "Apache-2.0 · interoperability research on hardware we own · not affiliated with HUADU, LoraFit or Dialog"
