@@ -123,7 +123,7 @@ def nav_pages() -> list[str]:
 
 
 _LANDING_BLOCK = re.compile(r"{% block (?:hero|content) %}(.*?){% endblock %}", re.S)
-_JINJA = re.compile(r"{%.*?%}|{{.*?}}", re.S)
+_JINJA = re.compile(r"{#.*?#}|{%.*?%}|{{.*?}}", re.S)  # comments are not visible either
 
 
 def landing_words(template: str) -> int:

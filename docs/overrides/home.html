@@ -29,7 +29,7 @@
         <a class="l-btn" href="{{ 'protocol/' | url }}">Protocol</a>
         <a class="l-btn l-btn--ghost" href="#inscription">Read the frame ↓</a>
       </p>
-      <p class="l-fine">Python 3.11+, any BLE adapter. Every page reads in under three minutes — <a href="{{ 'three-minutes/' | url }}">or the whole project in one</a>.</p>
+      <p class="l-fine">Python 3.11+, any BLE adapter. <a href="{{ 'three-minutes/' | url }}">The whole project in three minutes →</a></p>
     </div>
     <figure class="l-ringfig">
       <div class="l-ringwrap">
@@ -37,7 +37,7 @@
         <img class="l-ring l-ring--silver" src="{{ 'assets/landing/ring-silver.webp' | url }}" width="1145" height="951" alt="The ring in brushed silver: a plain band with a small optical sensor window on the inside" loading="lazy" decoding="async">
       </div>
       <figcaption class="l-caption l-ringpick">
-        <span>Inside: HR3918 optical sensor, microphone, flash for memos, Dialog DA14xxx radio. One GATT service.</span>
+        <span>Inside: HR3918 optical sensor, microphone, flash, Dialog DA14xxx radio. One GATT service.</span>
         <span class="l-pick" role="group" aria-label="Ring finish">
           <button type="button" class="l-swatch l-swatch--black" data-ring-pick="black" aria-label="Black ring"></button>
           <button type="button" class="l-swatch l-swatch--silver" data-ring-pick="silver" aria-label="Silver ring"></button>
@@ -69,11 +69,11 @@
       </div>
 
       <ol class="l-fields" aria-label="The frame, decoded field by field">
-        <li style="--i:1"><b>FE FC</b><span>magic — every frame starts here (0xFCFE, little-endian)</span></li>
+        <li style="--i:1"><b>FE FC</b><span>magic — 0xFCFE little-endian, every frame starts here</span></li>
         <li style="--i:3"><b>07 00</b><span>cmd 7 — <em>open heart rate</em></span></li>
         <li style="--i:5"><b>01 00</b><span>total — one packet</span></li>
         <li style="--i:7"><b>01 00</b><span>index — packet 1 of 1</span></li>
-        <li style="--i:9"><b>00 00</b><span>len — no payload. No key, no checksum.</span></li>
+        <li style="--i:9"><b>00 00</b><span>len — no payload. No key, no checksum</span></li>
       </ol>
 
       <p class="l-reply" aria-label="The ring answers">
@@ -81,7 +81,7 @@
         <code>FE FC 0B 00 01 00 01 00 07 00</code>
         <code class="l-reply__ts">29 FA 65 69 00 00</code>
         <code class="l-reply__bpm">5F</code>
-        <span class="l-reply__decode"><span class="l-heart" aria-hidden="true">♥</span> 95 bpm — cmd 11, a heart-rate tick every five seconds</span>
+        <span class="l-reply__decode"><span class="l-heart" aria-hidden="true">♥</span> 95 bpm — cmd 11, one tick every five seconds</span>
       </p>
       <p class="l-stage-foot"><a href="{{ 'protocol/framing/' | url }}">Framing →</a> <a href="{{ 'protocol/commands/' | url }}">All 52 command ids →</a></p>
     </div>
@@ -104,7 +104,7 @@
       <a class="l-pillar l-door" href="{{ 'tiny/health/' | url }}">
         <h3>Vitals →</h3>
         <p>Heart rate every 5 s, SpO₂, skin temperature, steps, sleep — from the ring into <code>/health</code> on your account.</p>
-        <p class="l-proof">Proven: <code>→ 07</code> then <code>← 0B … 85 bpm</code> live; 28 commands, each with a JSONL line.</p>
+        <p class="l-proof">Proven: <code>→ 07</code> then <code>← 0B … 85 bpm</code> live; 28 commands, each with its JSONL line.</p>
       </a>
       <a class="l-pillar l-door" href="{{ 'tiny/memos/' | url }}">
         <h3>Memos →</h3>
@@ -113,7 +113,7 @@
       </a>
       <a class="l-pillar l-door" href="{{ 'tiny/agent/' | url }}">
         <h3>Voice &amp; agent →</h3>
-        <p>Your agent reaches the ring — find, battery, measure HR/SpO₂, record, pull memos — queued to the phone, run over BLE.</p>
+        <p>Your agent reaches the ring — find, battery, measure, record, pull memos — queued to the phone, run over BLE.</p>
         <p class="l-proof">Proven: <code>ring_command memo_pull</code> claimed by the phone in 6 s, done in 14 s.</p>
       </a>
     </div>
@@ -135,7 +135,7 @@ $ ring-cli audio-pull -a $RING
   captures/memo.opus  captures/memo.wav  (6 min 05 s)</code></pre>
     <div>
       <h2 id="l-term">It works from a terminal.</h2>
-      <p>Scan, read the battery, stream heart rate, pull the memo you spoke into the ring as a WAV — no vendor app, no account. <code>ring-cli bridge</code> keeps it connected and posts vitals to tiny every minute.</p>
+      <p>Scan, read the battery, stream heart rate, pull your memo as a WAV — no vendor app, no account. <code>ring-cli bridge</code> posts vitals to tiny every minute.</p>
       <p><a class="l-btn l-btn--primary" href="{{ 'getting-started/' | url }}">Getting started</a> <a class="l-btn" href="{{ 'driver/cli/' | url }}">CLI reference</a></p>
     </div>
   </section>
@@ -143,7 +143,7 @@ $ ring-cli audio-pull -a $RING
   {# ---------------------------------------------------------------- architecture #}
   <section class="l-arch" aria-labelledby="l-fit">
     <h2 id="l-fit">How the pieces fit.</h2>
-    <div class="mermaid l-mermaid" id="l-arch">flowchart LR
+    <pre class="mermaid l-mermaid" id="l-arch" aria-label="Architecture diagram">flowchart LR
   R["`**💍 ring**
 SR116 / JY-Y3
 GATT 56FF`"] -- "BLE · notify 33F4" --> P["`**📱 phone gateway**
@@ -158,8 +158,8 @@ health_* · ring_command`"]
   A -. "find · battery · measure_hr
 record · memo_pull" .-> W
   W -. "claim loop" .-> P
-  P -. "write 33F3" .-> R</div>
-    <p class="l-caption">BLE to the phone, HTTPS to your account, a job to your agent. Commands flow back the same way within seconds. <a href="{{ 'tiny/' | url }}">The tiny side →</a></p>
+  P -. "write 33F3" .-> R</pre>
+    <p class="l-caption">BLE to the phone, HTTPS to your account, a job to your agent — and commands back the same way in seconds. <a href="{{ 'tiny/' | url }}">The tiny side →</a></p>
   </section>
 
   {# ---------------------------------------------------------------- proven #}
@@ -175,7 +175,7 @@ record · memo_pull" .-> W
 ← 36 01 00  → 36 01 00  delete it</pre>
     <div>
       <h2 id="l-proven">Proven, not guessed.</h2>
-      <p>Three sources had to agree before a row went ✅: the decompiled app, an HCI capture of that app talking to a ring, and our own client's answers in <code>evidence/*.jsonl</code>. Where they disagreed, the bytes won — the header field order was wrong until a 1522-packet audio stream settled it.</p>
+      <p>A row goes ✅ only when three sources agree: the decompiled app, an HCI capture of it talking to a ring, and our own client's answers in <code>evidence/*.jsonl</code>. When they disagreed, the bytes won.</p>
       <p><a class="l-btn" href="{{ 'reverse-engineering/' | url }}">How it was done</a> <a class="l-btn" href="{{ 'tiny/takeover/' | url }}">tiny vs LoraFit, row by row</a></p>
     </div>
   </section>

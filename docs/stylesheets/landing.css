@@ -31,6 +31,7 @@
 .l-arch h2 { text-align: center; }
 .l-arch .mermaid { display: flex; justify-content: center; background: var(--ink-0); border: var(--hairline); border-radius: 16px; padding: 1.25rem; margin: 0 auto; overflow: auto; }
 .l-arch .mermaid svg { max-width: 100%; }
+.l-arch pre.mermaid { font: inherit; white-space: pre; color: var(--ink-2); }
 .l-arch .l-mermaid { font-size: .8rem; line-height: 1.3; }
 .l-arch .l-caption { max-width: 60ch !important; margin-left: auto !important; margin-right: auto !important; }
 .l-footer { border-top: var(--hairline); padding-top: 2rem; }
