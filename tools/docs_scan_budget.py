@@ -32,6 +32,7 @@ WPM = 250
 NO_TLDR_OK = {"index.md"}  # the landing is a template, not prose
 
 _FENCE = re.compile(r"^(\s*)(```|~~~)")
+_FRAME = re.compile(r"^\s*`(?:[0-9A-Fa-f]{2}\s*)+`\{\.frame[^}]*\}\s*$")
 _FRONT = re.compile(r"\A---\n.*?\n---\n", re.S)
 _TAG = re.compile(r"<[^>]+>")
 _SNIPPET = re.compile(r'^\s*-{2}8<-{2}\s*"([^"]+)"\s*$')
@@ -54,6 +55,8 @@ def visible_text(markdown: str, *, depth: int = 0) -> str:
     in_fence: str | None = None
     collapsed_indent: int | None = None  # inside a `??? ` block: skip lines indented deeper than its header
     for line in md.splitlines():
+        if _FRAME.match(line):  # a `FE FC …`{.frame} byte diagram is a figure, like a fence — not prose
+            continue
         f = _FENCE.match(line)
         if in_fence:
             if f and f.group(2) == in_fence:

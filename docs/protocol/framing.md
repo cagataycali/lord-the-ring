@@ -10,6 +10,8 @@ for: "hackers and protocol readers"
     checksum. Queries get a reply with the same cmd; settings are acked by an **echo**; there is **no NAK** — silence
     means "can't". Only audio really uses `total/index`. **[APK: `hy7.buildPacket`] [LIVE]**
 
+`FE FC 07 00 01 00 01 00 00 00`{.frame data-dir="tx" data-note="open heart rate — the frame the landing etches"}
+
 ```
 offset  size  field    notes
 0       2     magic    0xFCFE → bytes FE FC on the wire
@@ -55,16 +57,11 @@ rejects a frame whose length is not `10 + len`.
 
         Set-time request and echo **[LIVE]**, 2026-09-19 11:27:51 local:
 
-        ```
-        → FE FC  01 00  01 00  01 00  07 00  b7 7e ae 6a 00 00 00
-                                          ts6 = 0x6aae7eb7 local seconds, + 0x00
-        ← FE FC  01 00  01 00  01 00  07 00  ea 07 09 13 0b 1b 33
-                                          year 2026, month 9, day 19, 11:27:51
-        ```
+        `FE FC 01 00 01 00 01 00 07 00 b7 7e ae 6a 00 00 00`{.frame data-dir="tx" data-note="ts6 = 0x6aae7eb7 local seconds, + 0x00"}
+
+        `FE FC 01 00 01 00 01 00 07 00 ea 07 09 13 0b 1b 33`{.frame data-dir="rx" data-note="year 2026, month 9, day 19, 11:27:51"}
 
         Live HR tick **[APK self-test vector]**:
 
-        ```
-        FE FC  0B 00  01 00  01 00  07 00  29 FA 65 69 00 00  5F      → 95 bpm
-        ```
+        `FE FC 0B 00 01 00 01 00 07 00 29 FA 65 69 00 00 5F`{.frame data-dir="rx" data-note="ts6 · hr = 0x5F → 95 bpm"}
 
