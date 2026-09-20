@@ -295,3 +295,37 @@ body[data-md-color-scheme="slate"] { background: radial-gradient(120% 60% at 50%
 .md-typeset .cmd-filter output { font-family: var(--mono); font-size: var(--fs-meta); color: var(--ink-2); }
 .md-typeset .md-typeset__table.is-empty { display: none; }
 @media (max-width: 44em) { .md-typeset .frame { padding: .5rem; gap: .25rem; } .md-typeset .frame__cell { min-width: 2.6rem; padding: .35rem .45rem; } .md-typeset .frame__cell b { font-size: .78rem; } }
+
+/* ------------------------------------------------------------------ 8. cards · steps · mermaid */
+.md-typeset .cards__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: 1.2rem 0 1.6rem; }
+.md-typeset .card { display: flex; flex-direction: column; gap: .3rem; padding: 1rem 1.05rem 1.1rem; border: var(--hairline); border-radius: var(--r-4); background: var(--ink-0);
+  color: inherit; text-decoration: none; position: relative; transition: transform var(--slow) var(--ease), border-color var(--fast), box-shadow var(--slow) var(--ease); }
+.md-typeset a.card:hover, .md-typeset a.card:focus-visible { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ember-hot) 55%, transparent); box-shadow: var(--shadow-1), 0 0 0 1px color-mix(in srgb, var(--ember-hot) 25%, transparent); color: inherit; }
+.md-typeset .card__title { margin: 0; font-size: .98rem; font-weight: 650; letter-spacing: -.02em; color: var(--ink-3); }
+.md-typeset .card__title strong { font-weight: inherit; }
+.md-typeset .card__where { margin: 0; font-family: var(--mono); font-size: .62rem; color: var(--ink-2); line-height: 1.5; overflow-wrap: anywhere; }
+.md-typeset .card__where code { font-size: .95em; padding: 0 .3em; }
+.md-typeset .card__body { margin: .2rem 0 0; font-size: .76rem; line-height: 1.5; color: var(--ink-2); flex: 1; }
+.md-typeset .card__body a { color: var(--ink-3); }
+.md-typeset .card__go { font-family: var(--mono); font-size: var(--fs-meta); color: var(--ember-ink); margin-top: .45rem; letter-spacing: .02em; }
+@media (max-width: 44em) { .md-typeset .cards__grid { grid-template-columns: minmax(0, 1fr); } }
+/* steps: numbered ember marks joined by a rule */
+.md-typeset h2.step { position: relative; padding-left: 2.6rem; }
+.md-typeset h2.step::before { content: attr(data-step); position: absolute; left: 0; top: .05em; width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--mono); font-size: .8rem; font-weight: 600; letter-spacing: 0; color: #fff; background: var(--ember-hot); box-shadow: 0 0 14px var(--ember-glow), inset 0 1px 0 rgba(255,255,255,.35); }
+.md-typeset h2.step:not(.step--last)::after { content: ""; position: absolute; left: calc(.875rem - 1px); top: 2.1rem; height: 1.6rem; width: 2px; background: linear-gradient(var(--ember-hot), transparent); opacity: .6; }
+/* mermaid: Material renders diagrams itself; these tokens repaint them in our palette */
+:root > *, body[data-md-color-scheme] {
+  --md-mermaid-font-family: var(--sans); --md-mermaid-edge-color: var(--ink-2); --md-mermaid-node-bg-color: var(--ink-0); --md-mermaid-node-fg-color: var(--ink-3);
+  --md-mermaid-label-bg-color: var(--paper); --md-mermaid-label-fg-color: var(--ink-3);
+  --md-mermaid-sequence-actor-bg-color: var(--ink-0); --md-mermaid-sequence-actor-fg-color: var(--ink-3); --md-mermaid-sequence-actor-border-color: var(--ember-hot);
+  --md-mermaid-sequence-actor-line-color: var(--ink-1); --md-mermaid-sequence-actorman-bg-color: var(--ink-0); --md-mermaid-sequence-actorman-line-color: var(--ink-2);
+  --md-mermaid-sequence-box-bg-color: color-mix(in srgb, var(--ink-3) 4%, transparent); --md-mermaid-sequence-box-border-color: var(--line);
+  --md-mermaid-sequence-label-bg-color: var(--ink-0); --md-mermaid-sequence-label-fg-color: var(--ink-3); --md-mermaid-sequence-loop-border-color: var(--ember-hot);
+  --md-mermaid-sequence-message-fg-color: var(--ink-3); --md-mermaid-sequence-message-line-color: var(--ink-2);
+  --md-mermaid-sequence-note-bg-color: var(--ink-0); --md-mermaid-sequence-note-border-color: var(--line); --md-mermaid-sequence-note-fg-color: var(--ink-3);
+  --md-mermaid-sequence-number-bg-color: var(--ember-hot); --md-mermaid-sequence-number-fg-color: #fff;
+  --md-mermaid-sequence-loop-bg-color: color-mix(in srgb, var(--ember-hot) 6%, transparent); --md-mermaid-sequence-loop-fg-color: var(--ember-ink); --md-mermaid-sequence-box-fg-color: var(--ink-2); }
+.md-typeset .mermaid { display: flex; justify-content: center; background: var(--ink-0); border: var(--hairline); border-radius: var(--r-4); padding: 1.1rem 1rem; margin: 1.2rem 0 1.6rem; overflow: auto; }
+.md-typeset .mermaid svg { max-width: 100%; }
+/* the svg lives in a shadow root — only the variables above reach it */

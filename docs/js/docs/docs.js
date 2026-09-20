@@ -1,7 +1,9 @@
 /* docs.js — progressive enhancers for the docs chapter (not the landing). No dependencies, ~4 KB.
    1. <code class="frame">FE FC 07 00 01 00 01 00 00 00</code>  →  labelled byte diagram (magic · cmd · total · idx · len · payload)
       Source stays a one-liner: `FE FC 07 00 …`{.frame}   optional {.frame data-dir="tx|rx" data-note="open heart rate"}
-   2. tables whose first header is `cmd` → row anchors (#cmd-37), mono id column, status pills, a filter box when the page has > 12 rows
+   2. <div class="cards" markdown> table </div> → a grid of cards (col 1 = title, col 2 = where, col 3 = body; the row's last link = the card's link)
+   3. h2 "3. Talk to it" → numbered step with a connecting rule (any page)
+   4. tables whose first header is `cmd` → row anchors (#cmd-37), mono id column, status pills, a filter box when the page has > 12 rows
    Everything degrades to the plain markup without JS. Re-runs on Material's instant navigation (document$). */
 (() => {
   const FIELDS = [
@@ -105,10 +107,48 @@
     requestAnimationFrame(() => tr.scrollIntoView({ block: 'center' }))
   }
 
+  function cards(root) {
+    for (const wrap of root.querySelectorAll('.cards')) {
+      const table = wrap.querySelector('table')
+      if (!table || wrap.querySelector('.card')) continue
+      const grid = document.createElement('div')
+      grid.className = 'cards__grid'
+      for (const tr of table.tBodies[0].rows) {
+        const [c0, c1, ...rest] = [...tr.cells]
+        const links = [...tr.querySelectorAll('a[href]')]
+        const link = links.at(-1)
+        const card = document.createElement(link ? 'a' : 'div')
+        card.className = 'card'
+        if (link) card.href = link.getAttribute('href')
+        const body = rest.length ? rest.at(-1) : null
+        if (body && link && body.contains(link)) { link.remove(); body.innerHTML = body.innerHTML.replace(/\s*(→|⇢)\s*$/, '') }
+        card.innerHTML = `<p class="card__title">${c0.innerHTML}</p>` + (c1 ? `<p class="card__where">${c1.innerHTML}</p>` : '') + (body ? `<p class="card__body">${body.innerHTML}</p>` : '')
+          + (link ? `<span class="card__go" aria-hidden="true">${link.textContent.trim()} ⇢</span>` : '')
+        grid.append(card)
+      }
+      wrap.append(grid)
+      ;(table.closest('.md-typeset__scrollwrap') || table.closest('.md-typeset__table') || table).style.display = 'none'
+    }
+  }
+  function steps(root) {
+    const hs = [...root.querySelectorAll('h2')].filter((h) => /^\d+\.\s/.test(h.textContent.trim()))
+    if (hs.length < 3) return
+    hs.forEach((h, i) => {
+      const m = h.textContent.trim().match(/^(\d+)\.\s*/)
+      h.classList.add('step')
+      h.dataset.step = m[1]
+      const t = h.firstChild
+      if (t && t.nodeType === 3) t.textContent = t.textContent.replace(/^\s*\d+\.\s*/, '')
+      if (i === hs.length - 1) h.classList.add('step--last')
+    })
+  }
+
   function run() {
     const root = document.querySelector('.md-content .md-typeset')
     if (!root || root.closest('.landing')) return
     root.querySelectorAll('code.frame').forEach(frame)
+    cards(root)
+    steps(root)
     commands(root)
   }
   if (window.document$?.subscribe) window.document$.subscribe(run)
