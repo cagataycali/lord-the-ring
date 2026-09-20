@@ -83,12 +83,6 @@ def render(material: str, w=W, h=H, ss=SS):
     # optical sensor window: small rounded rect on the inner face, front-ish
     win_ang = np.radians(-70)
     da = np.abs(((ang - win_ang + np.pi) % (2 * np.pi)) - np.pi)
-    sensor = inner & (da < 0.19) & (np.abs(p[..., 1]) < 1.7)
-    sensor_glass = inner & (da < 0.15) & (np.abs(p[..., 1]) < 1.35)
-    # two LEDs + photodiode inside the window
-    led_a = inner & (np.abs(da - 0.09) < 0.035) & (np.abs(p[..., 1] - 0.75) < 0.35)
-    led_b = inner & (np.abs(da - 0.09) < 0.035) & (np.abs(p[..., 1] + 0.75) < 0.35)
-    pd = inner & (da < 0.03) & (np.abs(p[..., 1]) < 0.45)
     # touch pad: a faint plus on the outer face
     pad_ang = np.radians(115)
     dp = np.abs(((ang - pad_ang + np.pi) % (2 * np.pi)) - np.pi)
@@ -175,5 +169,4 @@ if __name__ == "__main__":
     for mat in ("black", "silver"):
         im = trim(with_shadow(render(mat, ss=ss)))
         im.save(OUT / f"ring-{mat}.webp", "WEBP", quality=88, method=6)
-        (Path("/tmp") / f"ring-{mat}.png").write_bytes(b"") if False else None
         print(mat, im.size, (OUT / f"ring-{mat}.webp").stat().st_size, "B webp")
