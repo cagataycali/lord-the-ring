@@ -43,6 +43,18 @@
     band.addEventListener("pointerleave", () => band.classList.remove("is-hot"));
   }
 
+  // the memo: a real <audio> (synthetic voice); bars light up as it plays
+  const play = document.getElementById("l-play"), memo = document.getElementById("l-memo");
+  if (play && memo) {
+    const bars = Array.from(document.querySelectorAll(".l-bars i"));
+    let tick = 0;
+    const paint = () => { const f = memo.duration ? memo.currentTime / memo.duration : 0; bars.forEach((b, i) => b.classList.toggle("is-played", i / bars.length < f)); if (!memo.paused) tick = requestAnimationFrame(paint); };
+    play.addEventListener("click", () => { if (memo.paused) { memo.currentTime = 0; memo.play().catch(() => {}); } else memo.pause(); });
+    memo.addEventListener("play", () => { play.classList.add("is-playing"); play.setAttribute("aria-label", "Pause the memo"); tick = requestAnimationFrame(paint); });
+    const stop = () => { play.classList.remove("is-playing"); play.setAttribute("aria-label", "Play the memo (synthetic voice, 2 seconds)"); cancelAnimationFrame(tick); bars.forEach((b) => b.classList.remove("is-played")); };
+    memo.addEventListener("pause", stop); memo.addEventListener("ended", stop);
+  }
+
   // ?ring=black|silver swaps the hero render (also remembered for the session)
   try {
     const q = new URLSearchParams(location.search).get("ring");

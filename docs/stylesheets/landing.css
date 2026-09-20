@@ -192,3 +192,84 @@ html:not(.l-js) .l-stage { --p: 1; }
   .l-heart { animation: none; }
   .l-band__metal::before, .l-band__metal::after { transform: none; }
 }
+
+/* =====================================================================================================
+   T1.3 byte ticker — captured frames roll under a needle; the centred one reads itself (ticker.js)
+   ===================================================================================================== */
+.landing section.l-ticker { max-width: none; padding: clamp(3rem, 8vh, 5rem) 0; background: var(--ink-0); border-top: var(--hairline); border-bottom: var(--hairline); }
+.l-ticker__head { max-width: 72rem; margin: 0 auto 1.5rem; padding: 0 1.25rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 2rem; }
+.l-ticker__head h2 { margin: 0; } .l-ticker__head p { margin: 0; }
+.l-ticker__viewport { position: relative; overflow: hidden; padding: 1rem 0; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.l-ticker__needle { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); opacity: .9; z-index: 2; pointer-events: none;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); }
+.l-ticker__needle::before, .l-ticker__needle::after { content: ""; position: absolute; left: -5px; border: 6px solid transparent; }
+.l-ticker__needle::before { top: -2px; border-top-color: var(--accent); } .l-ticker__needle::after { bottom: -2px; border-bottom-color: var(--accent); }
+.l-ticker__row { display: flex; gap: 1rem; width: max-content; padding: 0 .5rem; }
+.is-rolling .l-ticker__row { animation: l-roll var(--dur, 45s) linear infinite; will-change: transform; }
+.l-ticker:hover .l-ticker__row, .l-ticker:focus-within .l-ticker__row { animation-play-state: paused; }
+@keyframes l-roll { to { transform: translateX(-50%); } }
+.l-chip { display: grid; gap: .25rem; min-width: 14rem; max-width: 22rem; padding: .8rem 1rem .7rem; border-radius: 14px; border: var(--hairline); background: var(--paper);
+  font-family: var(--md-code-font-family); transition: transform .35s var(--ease), border-color .35s, box-shadow .35s; }
+.l-chip.is-center { transform: translateY(-3px) scale(1.02); border-color: var(--accent); box-shadow: 0 18px 40px -22px rgba(0,0,0,.45); }
+.l-chip__dir { font-size: 1rem; color: var(--ink-2); line-height: 1; } .l-chip--rx .l-chip__dir { color: var(--accent-ink); }
+.l-chip__hex { font-size: .72rem; letter-spacing: .02em; color: var(--ink-3); background: none; border: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.l-chip__meta { font-size: .66rem; color: var(--ink-2); text-transform: none; } .l-chip__src { opacity: .7; }
+.l-chip__read { font-family: var(--md-text-font-family); font-size: .95rem; font-weight: 600; color: var(--ink-3); opacity: .25; transition: opacity .3s; }
+.l-chip.is-center .l-chip__read { opacity: 1; }
+.l-ticker__read { text-align: center; margin: 1.25rem auto 0 !important; max-width: none !important; font-size: clamp(1.1rem, 2vw, 1.5rem) !important; color: var(--ink-3) !important; min-height: 1.5em; }
+.l-ticker__read b { color: var(--ink-3); } .l-read__dir { font-family: var(--md-code-font-family); font-size: .8rem; color: var(--ink-2); margin-right: .5rem; }
+.l-ticker.is-live .l-ticker__row { animation: none; flex-direction: row; } .l-ticker.is-live .l-chip:first-child { animation: l-slide-in .4s var(--ease) both; }
+@keyframes l-slide-in { from { opacity: 0; transform: translateX(2rem); } }
+@media (prefers-reduced-motion: reduce) {
+  .l-ticker__viewport { mask-image: none; -webkit-mask-image: none; padding: 0 1.25rem; } .l-ticker__needle { display: none; }
+  .l-ticker__row { width: auto; flex-wrap: wrap; max-width: 72rem; margin: 0 auto; animation: none !important; }
+  .l-chip__read { opacity: 1; } .l-ticker__read { display: none; }
+}
+
+/* =====================================================================================================
+   T1.4 the loop — 12 × 40-byte Opus blocks assemble → waveform → transcript types → tiny's push card
+   ===================================================================================================== */
+.l-loop { background: #0b0d10; }
+.l-pin--loop { background: radial-gradient(70% 50% at 50% 30%, rgba(14, 143, 168, calc(.06 + var(--p, 1) * .12)), transparent 70%), radial-gradient(90% 60% at 50% 110%, #0f1a1f, transparent 70%), #0b0d10; gap: clamp(.9rem, 2.4vh, 1.8rem); }
+.l-loop .l-stage-kicker { color: #8fb6bf; }
+/* act 1 — the packet: header block + 12 Opus frames fly in from a scatter and lock into one row */
+.l-packet { display: flex; gap: .35rem; align-items: stretch; width: min(100%, 44rem); height: clamp(2rem, 5vh, 3rem); }
+.l-blk { --t: clamp(0, calc((var(--p, 1) - .04 - (var(--i) + 1) * .018) / .12), 1);
+  flex: 1 1 0; border-radius: 6px; background: linear-gradient(180deg, #23343b, #142026); border: 1px solid rgba(143, 182, 191, .35); position: relative;
+  opacity: var(--t); transform: translate(calc((1 - var(--t)) * (var(--i) - 5.5) * 2.2rem), calc((1 - var(--t)) * -9vh)) rotate(calc((1 - var(--t)) * (var(--i) - 5.5) * 6deg)); will-change: transform, opacity; }
+.l-blk::after { content: "40 B"; position: absolute; inset: 0; display: grid; place-items: center; font: 600 .62rem/1 var(--md-code-font-family); color: #b9d3d9; letter-spacing: .04em; }
+.l-blk--head { flex: 1.6 1 0; background: linear-gradient(180deg, #2a2f38, #171b22); border-color: rgba(255, 255, 255, .18); } .l-blk--head::after { content: "u32 · 00 00"; color: #dfe6ea; }
+/* act 2 — the memo: waveform bars grow from the packet; play is a real button */
+.l-wave { --t: clamp(0, calc((var(--p, 1) - .28) / .18), 1); display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: .4rem 1rem; align-items: center; width: min(100%, 44rem);
+  opacity: clamp(0, calc(var(--t) * 3), 1); }
+.l-play { grid-row: 1 / 3; width: 3.4rem; height: 3.4rem; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; padding: 0 0 0 .2rem;
+  box-shadow: 0 0 0 0 rgba(14, 143, 168, .5); transition: transform .2s var(--ease), box-shadow .3s; }
+.l-play:hover { transform: scale(1.06); } .l-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.l-play.is-playing { box-shadow: 0 0 0 10px rgba(14, 143, 168, .18); } .l-play.is-playing .l-play__icon::before { content: "❚❚"; font-size: .75rem; letter-spacing: -.1em; } .l-play.is-playing .l-play__icon { font-size: 0; }
+.l-bars { display: flex; align-items: center; gap: 3px; height: 3.4rem; }
+.l-bars i { --on: clamp(0, calc((var(--t) * 56 - var(--i)) / 6), 1); flex: 1 1 0; height: calc(12% + var(--h) * 88% * var(--on)); border-radius: 2px; background: #6fb9c8; opacity: calc(.55 + .45 * var(--on)); transition: background .2s; will-change: height; }
+.l-bars i.is-played { background: #fff; }
+.l-wave__meta { grid-column: 2; font-family: var(--md-code-font-family); font-size: .72rem; color: #8fb6bf; } .l-wave__meta em { font-style: normal; color: #cfe3e8; }
+/* act 3 — the transcript types itself (clip-path wipe, no per-letter DOM) */
+.l-transcript { --t: clamp(0, calc((var(--p, 1) - .50) / .22), 1); position: relative; margin: 0 !important; max-width: none !important; color: #f4f7f8 !important;
+  font-size: clamp(1.3rem, 3vw, 2.2rem) !important; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.l-transcript__text { display: inline-block; clip-path: inset(0 calc((1 - var(--t)) * 100%) 0 0); }
+.l-caret { position: absolute; top: .1em; bottom: .1em; left: calc(var(--t) * 100%); width: 2px; background: var(--accent); opacity: calc(min(1, var(--t) * 30) * (1 - var(--t))); animation: l-caret 1s steps(2) infinite; }
+@keyframes l-caret { 50% { visibility: hidden; } }
+/* act 4 — the push card */
+.l-push { --t: clamp(0, calc((var(--p, 1) - .76) / .14), 1); display: grid; gap: .3rem; width: min(100%, 26rem); padding: .9rem 1.1rem; border-radius: 18px;
+  background: rgba(255, 255, 255, .92); color: #111; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(255, 255, 255, .6); backdrop-filter: blur(10px);
+  opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 2.5rem)) scale(calc(.94 + var(--t) * .06)); will-change: transform, opacity; }
+.l-push__app { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: #555; text-transform: uppercase; letter-spacing: .04em; }
+.l-push__icon { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 6px; background: #111; font-size: .8rem; }
+.l-push__time { margin-left: auto; text-transform: none; letter-spacing: 0; font-family: var(--md-code-font-family); }
+.l-push b { font-size: 1.05rem; letter-spacing: -.01em; } .l-push span:last-child { font-size: .82rem; color: #444; } .l-push a { color: #0a6f83; }
+.l-loop .l-stage-foot a { color: #cfe3e8; border-color: rgba(207, 227, 232, .35); }
+@media (max-width: 60em) {
+  .l-loop.l-stage { height: 260vh; height: 260dvh; }
+  .l-transcript { white-space: normal; font-size: 1.25rem !important; text-align: center; } .l-caret { display: none; }
+  .l-blk::after { font-size: .5rem; } .l-blk--head::after { content: "u32"; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-blk, .l-wave, .l-transcript, .l-push { --t: 1; transform: none; opacity: 1; } .l-caret { display: none; }
+}
