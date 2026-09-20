@@ -5,18 +5,11 @@
     python3 tools/gen_cli_docs.py --check    # exit 1 if the page is stale (CI)
 """
 import difflib
-import os
-import re
-import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "driver" / "cli.md"
-ENV = {**os.environ, "TERM": "dumb", "COLUMNS": "200", "NO_COLOR": "1", "TERMINAL_WIDTH": "200"}
-CLI = os.environ.get("RING_CLI", sys.executable.replace("python3", "ring-cli").replace("python", "ring-cli"))
-if not Path(CLI).exists():
-    CLI = "ring-cli"
 
 HEAD = """---
 description: "Every ring-cli command with its options — generated from the CLI's own --help."
@@ -54,61 +47,64 @@ docstrings in `ring/cli.py`, not this file. Verbs that talk to tiny need `~/.tin
 
 COMMON = {"--address", "--evidence"}
 
-def help_text(*args: str) -> str:
-    return subprocess.run([CLI, *args, "--help"], env=ENV, capture_output=True, text=True).stdout
 
-
-def clean(s: str) -> str:
-    return re.sub(r"[│╭╮╰╯─]+", "", s)
+def _cli():
+    """The Click command tree, in-process — no subprocess, no terminal width, no rich wrapping (CI used to wrap at 80
+    columns and flag the page as stale)."""
+    import typer.main
+    from ring.cli import app
+    cmd = typer.main.get_command(app)
+    return cmd.context_class(cmd)
 
 
 def commands() -> list[str]:
-    body = help_text()
-    names = []
-    for line in body.splitlines():
-        m = re.match(r"^\s*│\s+([a-z][a-z0-9-]*)\s{2,}", line)
-        if m:
-            names.append(m.group(1))
-    return names
+    ctx = _cli()
+    return list(ctx.command.commands)  # declaration order
+
+
+def _opt_row(param, ctx) -> str | None:
+    # typer ships its own click fork, so isinstance(param, click.Option) is False — go by param_type_name
+    if param.param_type_name == "argument":
+        return f"| `*` | {param.name} · &lt;{param.type.name}&gt; · [required] |" if param.required else f"| `*` | {param.name} · &lt;{param.type.name}&gt; |"
+    if param.param_type_name != "option" or param.name == "help":
+        return None
+    primary = next((o for o in param.opts if o.startswith("--")), param.opts[0])
+    if primary in COMMON:
+        return None
+    rest = []
+    if param.secondary_opts:
+        rest.append(", ".join(param.secondary_opts))
+    elif not param.is_flag:
+        rest.append(f"&lt;{param.type.name}&gt;")
+    if param.help:
+        rest.append(param.help.replace("<", "&lt;").replace(">", "&gt;"))
+    d = param.get_default(ctx)
+    if param.show_default is not False and d is not None and d != () and d != "":
+        if param.is_flag and param.secondary_opts:
+            d = (param.opts if d else param.secondary_opts)[0].lstrip("-")
+        rest.append(f"[default: {d}]")
+    elif param.required:
+        rest.append("[required]")
+    return f"| `{primary}` | {' · '.join(rest)} |"
 
 
 def section(cmd: str) -> str:
-    txt = help_text(cmd)
-    lines = clean(txt).splitlines()
-    usage = next((l.strip() for l in lines if l.strip().startswith("Usage:")), f"Usage: ring-cli {cmd}")
-    desc = []
-    opts = []
-    mode = "desc"
-    for l in lines:
-        s = l.strip()
-        if not s or s.startswith("Usage:"):
-            continue
-        if s.startswith("Arguments") or s.startswith("Options"):
-            mode = "opts"
-            continue
-        if mode == "desc":
-            desc.append(s)
-        else:
-            if s.startswith("--help"):
-                continue
-            opts.append(re.sub(r"\s{2,}", " · ", s).replace("<", "&lt;").replace(">", "&gt;"))
-    opts = [o for o in opts if o.split(" ", 1)[0] not in COMMON]  # stated once at the top of the page
-    summary = " ".join(desc).rstrip(".")
-    out = [f'??? note "`{cmd}` — {summary}"' if summary else f'??? note "`{cmd}`"', "",
-           f"    `{usage.removeprefix('Usage: ')}`", ""]
-    if opts:
-        out += ["    | option | |", "    |---|---|"]
-        for o in opts:
-            parts = o.split(" · ", 1)
-            out.append(f"    | `{parts[0]}` | {parts[1] if len(parts) > 1 else ''} |")
-        out.append("")
+    ctx = _cli()
+    c = ctx.command.commands[cmd]
+    sub = type(ctx)(c, info_name=cmd, parent=ctx)
+    usage = f"ring-cli {cmd} " + " ".join(c.collect_usage_pieces(sub)).replace("[ARGS]...", "").strip()
+    summary = " ".join((c.help or "").split()).rstrip(".")
+    out = [f'??? note "`{cmd}` — {summary}"' if summary else f'??? note "`{cmd}`"', "", f"    `{usage.strip()}`", ""]
+    rows = [r for r in (_opt_row(p, sub) for p in c.params) if r]
+    if rows:
+        out += ["    | option | |", "    |---|---|"] + [f"    {r}" for r in rows] + [""]
     return "\n".join(out)
 
 
 def main() -> None:
     names = commands()
     if not names:
-        sys.exit("no commands parsed — is ring-cli installed in this venv?")
+        sys.exit("no commands parsed — is the package installed in this venv?")
     doc = HEAD + "\n".join(section(n) for n in names)
     if "--check" in sys.argv:
         cur = OUT.read_text() if OUT.exists() else ""

@@ -48,7 +48,7 @@ docstrings in `ring/cli.py`, not this file. Verbs that talk to tiny need `~/.tin
 
     | option | |
     |---|---|
-    | `--bas` | --no-bas · also read GATT Battery Service 0x2A19 (may trigger a macOS pairing → the ring becomes a bonded 'Mouse' and stops advertising for everyone else) [default: no-bas] |
+    | `--bas` | --no-bas · also read GATT Battery Service 0x2A19 (may trigger a macOS pairing → the ring becomes a bonded 'Mouse' and stops advertising for everyone else) · [default: no-bas] |
 
 ??? note "`audio-state` — 0x2F queryAudioState + 0x3D offline file count"
 
