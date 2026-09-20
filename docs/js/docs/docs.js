@@ -143,6 +143,29 @@
     })
   }
 
+  function diagrams(root) {
+    const hosts = [...root.querySelectorAll('.mermaid')]
+    if (!hosts.length) return
+    let tries = 0
+    const tick = () => {
+      let pending = false
+      for (const h of hosts) {
+        if (!h.isConnected) { pending = true; continue }               // Material swaps the element after render
+        const wide = h.scrollWidth > h.clientWidth + 8
+        h.classList.toggle('is-scrollable', wide)
+        if (wide && !h.parentElement.classList.contains('diagram')) {   // the host owns a closed shadow root → children never render; hint goes on a wrapper
+          const wrap = document.createElement('div'); wrap.className = 'diagram'
+          h.replaceWith(wrap); wrap.append(h)
+          wrap.insertAdjacentHTML('beforeend', '<span class="mermaid__hint" aria-hidden="true">scroll ⇢</span>')
+          h.addEventListener('scroll', () => wrap.classList.toggle('is-scrolled', h.scrollLeft > 24), { passive: true })
+        }
+      }
+      if (pending) { hosts.splice(0, hosts.length, ...root.querySelectorAll('.mermaid')) }
+      if (++tries < 30) setTimeout(tick, 250)
+    }
+    tick()
+  }
+
   function run() {
     const root = document.querySelector('.md-content .md-typeset')
     if (!root || root.closest('.landing')) return
@@ -150,6 +173,7 @@
     cards(root)
     steps(root)
     commands(root)
+    diagrams(root)
   }
   if (window.document$?.subscribe) window.document$.subscribe(run)
   else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run)

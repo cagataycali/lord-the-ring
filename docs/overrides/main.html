@@ -24,4 +24,20 @@
   <meta name="reading-time" content="{{ page.meta.reading_time }}" />
   <meta name="word-count" content="{{ page.meta.word_count }}" />
   {% endif %}
+  {% if page and page.markdown and "```mermaid" in page.markdown %}
+  {# Material fetches mermaid from unpkg only when window.mermaid is undefined — pre-load it from jsDelivr (unpkg 403s some clients → blank diagram) #}
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" crossorigin="anonymous"></script>
+  <script>
+    /* mermaid's own theme wins over Material's plain `line{}` rule (.actor-line{stroke:#9370DB}) — bind the leftovers to the same tokens */
+    (function () { if (!window.mermaid) return; var init = mermaid.initialize.bind(mermaid)
+      var extra = '.actor-line{stroke:var(--md-mermaid-sequence-actor-line-color)!important;stroke-width:1px!important}'
+        + '.loopLine{stroke:var(--md-mermaid-sequence-loop-border-color)!important;fill:var(--md-mermaid-sequence-loop-bg-color)!important}'
+        + '#sequencenumber,defs circle{fill:var(--md-mermaid-sequence-number-bg-color)!important;stroke:none!important}'
+        + '.labelBox{fill:var(--md-mermaid-sequence-label-bg-color)!important;stroke:var(--md-mermaid-sequence-loop-border-color)!important}'
+        + '.node rect,.node polygon,.node circle{rx:8;ry:8}'
+      mermaid.initialize = function (cfg) { cfg = cfg || {}; cfg.themeCSS = (cfg.themeCSS || '') + extra
+        cfg.flowchart = Object.assign({ useMaxWidth: false, padding: 12, nodeSpacing: 40, rankSpacing: 56 }, cfg.flowchart || {}); cfg.themeVariables = Object.assign({ fontSize: '15px' }, cfg.themeVariables || {}) /* wide LR charts scroll inside their card instead of shrinking to 8 px type */
+        return init(cfg) } })()
+  </script>
+  {% endif %}
 {% endblock %}

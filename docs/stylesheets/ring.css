@@ -157,7 +157,7 @@ body[data-md-color-scheme="slate"] { background: radial-gradient(120% 60% at 50%
 .md-typeset .page-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.8rem; padding: 0; list-style: none; }
 .md-typeset .chip { display: inline-flex; align-items: center; gap: .4em; font-family: var(--mono); font-size: var(--fs-meta); letter-spacing: .02em; line-height: 1;
   padding: .42em .7em; border: var(--hairline); border-radius: 999px; color: var(--ink-2); background: var(--ink-0); white-space: nowrap; }
-.md-typeset .chip--for { color: var(--ink-3); }
+.md-typeset .chip--for { color: var(--ink-3); white-space: normal; line-height: 1.3; max-width: 100%; }
 .md-typeset .chip--for::before { content: "for"; color: var(--ink-2); }
 .md-typeset .chip--status::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
 .md-typeset .chip--proven { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
@@ -326,6 +326,15 @@ body[data-md-color-scheme="slate"] { background: radial-gradient(120% 60% at 50%
   --md-mermaid-sequence-note-bg-color: var(--ink-0); --md-mermaid-sequence-note-border-color: var(--line); --md-mermaid-sequence-note-fg-color: var(--ink-3);
   --md-mermaid-sequence-number-bg-color: var(--ember-hot); --md-mermaid-sequence-number-fg-color: #fff;
   --md-mermaid-sequence-loop-bg-color: color-mix(in srgb, var(--ember-hot) 6%, transparent); --md-mermaid-sequence-loop-fg-color: var(--ember-ink); --md-mermaid-sequence-box-fg-color: var(--ink-2); }
-.md-typeset .mermaid { display: flex; justify-content: center; background: var(--ink-0); border: var(--hairline); border-radius: var(--r-4); padding: 1.1rem 1rem; margin: 1.2rem 0 1.6rem; overflow: auto; }
+.md-typeset .mermaid { display: block; text-align: center; line-height: 0; font-size: 15px; /* inherits into the shadow root — mermaid measures labels at the host size */ background: var(--ink-0); border: var(--hairline); border-radius: var(--r-4); padding: 1.1rem 1rem; margin: 1.2rem 0 1.6rem; overflow: auto; }
 .md-typeset .mermaid svg { max-width: 100%; }
 /* the svg lives in a shadow root — only the variables above reach it */
+/* wide diagram → scroll hint (docs.js toggles .is-scrollable) */
+.md-typeset .mermaid { position: relative; scrollbar-width: thin; scrollbar-color: var(--ink-1) transparent; }
+.md-typeset .mermaid.is-scrollable { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 4rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 4rem), transparent); }
+.md-typeset .diagram.is-scrolled > .mermaid { -webkit-mask-image: none; mask-image: none; }
+.md-typeset .diagram { position: relative; }
+.md-typeset .diagram > .mermaid { margin: 1.2rem 0 1.6rem; }
+.md-typeset .mermaid__hint { position: absolute; right: .9rem; bottom: 2.4rem; font: 500 .58rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ember-ink);
+  background: var(--paper); border: var(--hairline); border-radius: 999px; padding: .38rem .6rem; pointer-events: none; box-shadow: var(--shadow-1); transition: opacity var(--fast); }
+.md-typeset .diagram.is-scrolled .mermaid__hint { opacity: 0; }
