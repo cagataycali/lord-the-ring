@@ -1,29 +1,93 @@
 {#- home.html — the landing. Extends main.html; Material's header/tabs/search/drawer stay. -#}
-{#- Budget: this page's visible prose is counted by tools/docs_scan_budget.py like any other (≤ 750 words). -#}
+{#- Owned by the ring-landing lane (~/.tiny/ring-landing-20260920). Budget: visible prose ≤ 750 words (tools/docs_scan_budget.py). -#}
+{#- Every protocol byte on this page is copied from docs/protocol/*.md + evidence/*.jsonl — re-present, never invent. -#}
 {% extends "main.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ 'stylesheets/landing.css' | url }}">
+  <link rel="preload" as="image" href="{{ 'assets/landing/ring-black.webp' | url }}" fetchpriority="high">
+  <script>
+    // before first paint: js flag (stages start dark) + ?ring=black|silver hero pick
+    document.documentElement.classList.add("l-js");
+    try { var q = new URLSearchParams(location.search).get("ring") || sessionStorage.getItem("l-ring");
+      if (q === "silver" || q === "black") document.documentElement.dataset.ring = q; } catch (e) {}
+  </script>
+{% endblock %}
 
 {% block hero %}
 <div class="landing" id="landing">
 
-  <section class="l-hero">
+  {# ---------------------------------------------------------------- T1.1 hero #}
+  <section class="l-hero" aria-labelledby="l-h1">
     <div class="l-copy">
       <p class="l-kicker">SR116 · JY-Y3 · LoraFit rings — reverse engineered</p>
-      <h1 class="l-h1">A $30 AI ring, freed.</h1>
+      <h1 class="l-h1" id="l-h1"><span class="l-w">A</span> <span class="l-w">$30</span> <span class="l-w">AI</span> <span class="l-w">ring,</span> <span class="l-w l-w--accent">freed.</span></h1>
       <p class="l-thesis">Heart rate, SpO₂, a microphone and a radio on your finger — and a vendor app in the way. Here is the protocol proven byte for byte, a Python driver, and <a href="https://tiny.technology">tiny</a> as the app instead.</p>
-      <p>
+      <p class="l-ctas">
         <a class="l-btn l-btn--primary" href="{{ 'getting-started/' | url }}">Get started</a>
         <a class="l-btn" href="{{ 'protocol/' | url }}">Protocol</a>
-        <a class="l-btn" href="{{ 'tiny/' | url }}">In tiny</a>
-        <a class="l-btn" href="https://github.com/cagataycali/lord-the-ring">GitHub</a>
+        <a class="l-btn l-btn--ghost" href="#inscription">Read the frame ↓</a>
       </p>
       <p class="l-fine">Python 3.11+, any BLE adapter. Every page reads in under three minutes — <a href="{{ 'three-minutes/' | url }}">or the whole project in one</a>.</p>
     </div>
-    <figure class="l-photo">
-      <img src="{{ 'assets/ring-trio.webp' | url }}" width="640" height="245" alt="The SR116 / JY-Y3 smart ring in black, silver and gold: a plain band with a small optical sensor window on the inside" fetchpriority="high">
-      <figcaption class="l-caption">On the box. Inside: HR3918 optical sensor, microphone, flash for memos, Dialog DA14xxx radio. One GATT service.</figcaption>
+    <figure class="l-ringfig">
+      <div class="l-ringwrap">
+        <img class="l-ring l-ring--black" src="{{ 'assets/landing/ring-black.webp' | url }}" width="1145" height="951" alt="The ring: a plain matte-black band with a small optical sensor window on the inside" fetchpriority="high" decoding="async">
+        <img class="l-ring l-ring--silver" src="{{ 'assets/landing/ring-silver.webp' | url }}" width="1145" height="951" alt="The ring in brushed silver: a plain band with a small optical sensor window on the inside" loading="lazy" decoding="async">
+      </div>
+      <figcaption class="l-caption l-ringpick">
+        <span>Inside: HR3918 optical sensor, microphone, flash for memos, Dialog DA14xxx radio. One GATT service.</span>
+        <span class="l-pick" role="group" aria-label="Ring finish">
+          <button type="button" class="l-swatch l-swatch--black" data-ring-pick="black" aria-label="Black ring"></button>
+          <button type="button" class="l-swatch l-swatch--silver" data-ring-pick="silver" aria-label="Silver ring"></button>
+        </span>
+      </figcaption>
     </figure>
   </section>
 
+  {# ---------------------------------------------------------------- T1.2 the inscription (pinned) #}
+  {# The frame is the verified open-heart-rate request: TX in evidence/hr.jsonl and in the LoraFit btsnoop capture.
+     The reply is the APK self-test vector from docs/protocol/framing.md (cmd 11 = HR tick, ts6 + bpm). #}
+  <section class="l-stage l-inscription" id="inscription" aria-labelledby="l-insc-h" data-stage>
+    <div class="l-pin">
+      <p class="l-stage-kicker">The inscription · one frame, ten bytes</p>
+      <h2 class="l-insc-h" id="l-insc-h">Speak to it in ten bytes.</h2>
+
+      <div class="l-band" aria-label="The frame FE FC 07 00 01 00 01 00 00 00 etched into the ring band">
+        <div class="l-band__metal" aria-hidden="true"></div>
+        <div class="l-band__heat" aria-hidden="true"></div>
+        <div class="l-band__track">
+          <span class="l-byte l-byte--magic" style="--i:0">FE</span><span class="l-byte l-byte--magic" style="--i:1">FC</span>
+          <span class="l-byte l-byte--cmd" style="--i:2">07</span><span class="l-byte l-byte--cmd" style="--i:3">00</span>
+          <span class="l-byte" style="--i:4">01</span><span class="l-byte" style="--i:5">00</span>
+          <span class="l-byte" style="--i:6">01</span><span class="l-byte" style="--i:7">00</span>
+          <span class="l-byte" style="--i:8">00</span><span class="l-byte" style="--i:9">00</span>
+        </div>
+        <div class="l-band__edge l-band__edge--top" aria-hidden="true"></div>
+        <div class="l-band__edge l-band__edge--bottom" aria-hidden="true"></div>
+      </div>
+
+      <ol class="l-fields" aria-label="The frame, decoded field by field">
+        <li style="--i:1"><b>FE FC</b><span>magic — every frame starts here (0xFCFE, little-endian)</span></li>
+        <li style="--i:3"><b>07 00</b><span>cmd 7 — <em>open heart rate</em></span></li>
+        <li style="--i:5"><b>01 00</b><span>total — one packet</span></li>
+        <li style="--i:7"><b>01 00</b><span>index — packet 1 of 1</span></li>
+        <li style="--i:9"><b>00 00</b><span>len — no payload. No key, no checksum.</span></li>
+      </ol>
+
+      <p class="l-reply" aria-label="The ring answers">
+        <span class="l-reply__arrow">←</span>
+        <code>FE FC 0B 00 01 00 01 00 07 00</code>
+        <code class="l-reply__ts">29 FA 65 69 00 00</code>
+        <code class="l-reply__bpm">5F</code>
+        <span class="l-reply__decode"><span class="l-heart" aria-hidden="true">♥</span> 95 bpm — cmd 11, a heart-rate tick every five seconds</span>
+      </p>
+      <p class="l-stage-foot"><a href="{{ 'protocol/framing/' | url }}">Framing →</a> <a href="{{ 'protocol/commands/' | url }}">All 52 command ids →</a></p>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------------- facts strip #}
   <section class="l-strip" aria-label="Protocol facts">
     <div class="l-facts l-facts--strip">
       <div class="l-fact"><b>56FF</b><span>one GATT service · write <code>33F3</code> · notify <code>33F4</code></span></div>
@@ -33,8 +97,9 @@
     </div>
   </section>
 
-  <section>
-    <h2>Three things it does.</h2>
+  {# ---------------------------------------------------------------- pillars #}
+  <section aria-labelledby="l-three">
+    <h2 id="l-three">Three things it does.</h2>
     <div class="l-pillars">
       <a class="l-pillar l-door" href="{{ 'tiny/health/' | url }}">
         <h3>Vitals →</h3>
@@ -54,7 +119,8 @@
     </div>
   </section>
 
-  <section class="l-split">
+  {# ---------------------------------------------------------------- terminal #}
+  <section class="l-split" aria-labelledby="l-term">
     <pre tabindex="0"><code>$ pip install git+https://github.com/cagataycali/lord-the-ring
 $ ring-cli scan --seconds 10
   E4:…:9A  SR116-088D  -61 dBm
@@ -68,14 +134,15 @@ $ ring-cli audio-state -a $RING
 $ ring-cli audio-pull -a $RING
   captures/memo.opus  captures/memo.wav  (6 min 05 s)</code></pre>
     <div>
-      <h2>It works from a terminal.</h2>
+      <h2 id="l-term">It works from a terminal.</h2>
       <p>Scan, read the battery, stream heart rate, pull the memo you spoke into the ring as a WAV — no vendor app, no account. <code>ring-cli bridge</code> keeps it connected and posts vitals to tiny every minute.</p>
       <p><a class="l-btn l-btn--primary" href="{{ 'getting-started/' | url }}">Getting started</a> <a class="l-btn" href="{{ 'driver/cli/' | url }}">CLI reference</a></p>
     </div>
   </section>
 
-  <section class="l-arch">
-    <h2>How the pieces fit.</h2>
+  {# ---------------------------------------------------------------- architecture #}
+  <section class="l-arch" aria-labelledby="l-fit">
+    <h2 id="l-fit">How the pieces fit.</h2>
     <div class="mermaid l-mermaid" id="l-arch">flowchart LR
   R["`**💍 ring**
 SR116 / JY-Y3
@@ -95,7 +162,8 @@ record · memo_pull" .-> W
     <p class="l-caption">BLE to the phone, HTTPS to your account, a job to your agent. Commands flow back the same way within seconds. <a href="{{ 'tiny/' | url }}">The tiny side →</a></p>
   </section>
 
-  <section class="l-split">
+  {# ---------------------------------------------------------------- proven #}
+  <section class="l-split" aria-labelledby="l-proven">
     <pre tabindex="0">→ 07                    open heart rate
 ← 0B  ts6 55            85 bpm
 ← 0B  ts6 56            86 bpm
@@ -106,12 +174,13 @@ record · memo_pull" .-> W
 ← 34 × 1522             6 min 05 s of Opus
 ← 36 01 00  → 36 01 00  delete it</pre>
     <div>
-      <h2>Proven, not guessed.</h2>
+      <h2 id="l-proven">Proven, not guessed.</h2>
       <p>Three sources had to agree before a row went ✅: the decompiled app, an HCI capture of that app talking to a ring, and our own client's answers in <code>evidence/*.jsonl</code>. Where they disagreed, the bytes won — the header field order was wrong until a 1522-packet audio stream settled it.</p>
       <p><a class="l-btn" href="{{ 'reverse-engineering/' | url }}">How it was done</a> <a class="l-btn" href="{{ 'tiny/takeover/' | url }}">tiny vs LoraFit, row by row</a></p>
     </div>
   </section>
 
+  {# ---------------------------------------------------------------- footer #}
   <section class="l-footer">
     <p class="l-family">A body in the tiny family —
       <a href="https://cagataycali.github.io/scout-the-rover/">scout</a>
@@ -126,20 +195,27 @@ record · memo_pull" .-> W
   </section>
 
 </div>
+<script src="{{ 'js/landing/landing.js' | url }}" defer></script>
 <script type="module">
-  // Material only boots mermaid inside article content; the landing renders its own diagram.
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  // Material only boots mermaid inside article content; the landing renders its own diagram — lazily, when it is near.
   const el = document.getElementById("l-arch"); const src = el.textContent;
-  const render = async () => {
-    const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
-    const cs = getComputedStyle(document.body);
-    mermaid.initialize({ startOnLoad: false, theme: "base", securityLevel: "loose", htmlLabels: false, flowchart: { htmlLabels: false, nodeSpacing: 40, rankSpacing: 60, padding: 12 }, fontFamily: cs.getPropertyValue("--md-text-font-family") || "Inter",
-      themeVariables: { primaryColor: dark ? "#1f1f1f" : "#ffffff", primaryTextColor: dark ? "#fbfbf9" : "#141414",
-        primaryBorderColor: dark ? "#5c5c58" : "#b9b9b4", lineColor: "#0e8fa8", fontSize: "14px" } });
-    const { svg } = await mermaid.render("l-arch-svg", src); el.innerHTML = svg;
+  const boot = async () => {
+    const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
+    const render = async () => {
+      const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+      const cs = getComputedStyle(document.body);
+      mermaid.initialize({ startOnLoad: false, theme: "base", securityLevel: "loose", htmlLabels: false, flowchart: { htmlLabels: false, nodeSpacing: 40, rankSpacing: 60, padding: 12 }, fontFamily: cs.getPropertyValue("--md-text-font-family") || "Inter",
+        themeVariables: { primaryColor: dark ? "#1f1f1f" : "#ffffff", primaryTextColor: dark ? "#fbfbf9" : "#141414",
+          primaryBorderColor: dark ? "#5c5c58" : "#b9b9b4", lineColor: "#0e8fa8", fontSize: "14px" } });
+      const { svg } = await mermaid.render("l-arch-svg", src); el.innerHTML = svg;
+    };
+    await render();
+    new MutationObserver(render).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
   };
-  await render();
-  new MutationObserver(render).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); boot(); } }, { rootMargin: "100% 0px" });
+    io.observe(el);
+  } else boot();
 </script>
 {% endblock %}
 
