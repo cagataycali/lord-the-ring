@@ -34,8 +34,12 @@ least one of those and a row in the commands table. Guesses are labelled
 ## Pull requests
 
 - One change per PR, small enough to review in ten minutes. Say what and why.
-- `make test lint docs` green. A new `ring-cli` command gets a row in
-  `docs/driver/cli.md` and a line in `CHANGELOG.md`.
+- `make test lint docs` green. `make docs` also enforces the docs budget
+  (≤ 750 visible words per page — every page scans in 3 minutes — and a
+  `!!! tldr "In 10 seconds"` box up top); `make budget` shows where you stand.
+- A new `ring-cli` command: write its docstring in `ring/cli.py`, run
+  `python3 tools/gen_cli_docs.py` (CI fails if `docs/driver/cli.md` is stale),
+  add a line in `CHANGELOG.md`.
 - No tokens, no phone MACs, no audio, no owner health values in the tree —
   `.gitignore` covers `captures/*.opus|wav`, `evidence/audio.jsonl`, `apk/`.
 - Never send `deviceOperation` (reboot / factory reset) or touch the SUOTA

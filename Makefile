@@ -5,7 +5,7 @@ budget:       ; $(PY) tools/docs_scan_budget.py
 install:      ; $(PY) -m pip install -e ".[dev,docs]"
 test:         ; $(PY) -m pytest -q
 lint:         ; $(PY) -m ruff check ring tests tools
-docs:         ; $(PY) tools/docs_scan_budget.py && mkdocs build --strict
+docs:         ; $(PY) tools/docs_scan_budget.py && $(PY) tools/gen_cli_docs.py --check && mkdocs build --strict
 serve:        ; mkdocs serve -a 127.0.0.1:8001
 deploy-docs:  ; mkdocs gh-deploy --force --no-history
 clean:        ; rm -rf site build dist *.egg-info .pytest_cache .ruff_cache

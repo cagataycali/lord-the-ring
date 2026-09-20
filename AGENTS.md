@@ -61,7 +61,11 @@ Full table: `docs/protocol/commands.md`.
   fails on any `.md` under `docs/` that is not in `mkdocs.yml` nav.
 - Every protocol statement carries `[APK]`, `[CAPTURE]` or `[LIVE]` and, for
   LIVE, a JSONL line in `evidence/`. Unproven = *inferred*, in italics.
-- New `ring-cli` verb → row in `docs/driver/cli.md` + line in `CHANGELOG.md`.
+- Docs budget is CI: ≤ 750 visible words per page, ≤ 7 500 site-wide, TL;DR box
+  first (`tools/docs_scan_budget.py`, `make budget`). Depth goes in `??? note`
+  boxes — collapsed bodies are free. Not in nav? add it or `mkdocs` fails.
+- New `ring-cli` verb → docstring in `ring/cli.py` → `python3 tools/gen_cli_docs.py`
+  (CI runs `--check`) + line in `CHANGELOG.md`.
 - Secrets never enter the tree: device tokens live in `~/.tiny/device.json`;
   voice memos and owner health values stay in `captures/` / `evidence/audio.jsonl`
   (both ignored). The only identifiers allowed in docs are the two ring names

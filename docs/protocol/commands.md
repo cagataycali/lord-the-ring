@@ -7,8 +7,9 @@ for: "hackers and protocol readers"
 
 !!! tldr "In 10 seconds"
     52 command ids: **28 ✅ proven live**, 6 📡 seen on the air, 16 📖 APK-only, 2 ⛔ never sent. `cmd` is the u16 at
-    offset 2 of the [frame](framing.md); `ts6` = 6-byte local seconds ([Time](time.md)). The twelve below are the ones
-    a gateway actually uses; the full ledger is collapsed by group underneath.
+    offset 2 of the [frame](framing.md); `ts6` = 6-byte local seconds ([Time](time.md)). Ids are **decimal** here,
+    `(0x..)` alongside where the audio pages use hex — sleep is 34, the memo stream is 0x34 = 52. The twelve below are
+    the ones a gateway actually uses; the full ledger is collapsed by group underneath.
 
 ## The twelve that matter
 
@@ -24,7 +25,7 @@ for: "hackers and protocol readers"
 | **33 → 42** | step history | `day` → 16 B items … terminator with day 00:00 |
 | **34 → 43** | sleep | `day` → 8 B items `ts6, quality, motion` (300 s buckets) … terminator |
 | **36 → 45** | health records | `day` → 14 B items `ts6, hr, spo2, temp_tenths i16, u32` … terminator |
-| **0x3D · 0x40 · 0x34 · 0x36** | voice memo | count → stop-transfer → Opus stream → echo `remaining` deletes ([Audio](audio.md)) |
+| **61 · 64 · 52 · 54** (0x3D · 0x40 · 0x34 · 0x36) | voice memo | count → stop-transfer → Opus stream → echo `remaining` deletes ([Audio](audio.md)) |
 | **4** | find (vibrate) | `mode u8` → echo `01` |
 
 Never sent by this driver or by tiny: **39** deviceOperation (reboot / factory reset), **67** unbind, anything on SUOTA `FEF5`.
@@ -38,13 +39,13 @@ Status in the ledger: ✅ **[LIVE]** · 📡 **[CAPTURE]** · 📖 **[APK]** onl
     | 1 | setTime | `ts6 + 00` | echo: `year u16, month, day, hour, min, sec` | ✅ |
     | 3 | getMTU | `00 00` | — (MTU is negotiated at ATT level; 512) | 📖 |
     | 26 (0x1A) | setAppInfo | `00 + app_id[12]` | echo | ✅ |
-    | 28 | setAppRunningInfo | `u32` | ack | 📖 |
+    | 28 (0x1C) | setAppRunningInfo | `u32` | ack | 📖 |
     | 37 (0x25) | getDeviceInfo | — (also pushed on connect) | `firmware u16, mac[6], manufacturer u16, model u16` | ✅ |
     | 55 (0x37) | queryDeviceFeature | `00 00` | `remote_recording, storage` u8 each (APK also lists `classic_bt`, `alarm_supported`; both rings answer 2 bytes) | ✅ |
     | 62 (0x3E) | sendAppHeartbeat | — | — · every 2 s while connected | ✅ |
-    | 66 | (connect request) | — | `android/ios_connect_request`, `classic_bt_address` | 📖 |
+    | 66 (0x42) | (connect request) | — | `android/ios_connect_request`, `classic_bt_address` | 📖 |
     | 68 (0x44) | *(push)* device name | — | `len u8, ASCII` — not in the APK parser | ✅ |
-    | 67 | requestDeviceUnbind | — | `unbind_result` | ⛔ |
+    | 67 (0x43) | requestDeviceUnbind | — | `unbind_result` | ⛔ |
     | 39 (0x27) | deviceOperation | `u8`: 0 reboot · 2 factory reset | — | ⛔ |
 
 ??? note "Ledger · battery, find, settings — 9 rows"
@@ -54,9 +55,9 @@ Status in the ledger: ✅ **[LIVE]** · 📡 **[CAPTURE]** · 📖 **[APK]** onl
     | 6 | getBattery | `00 00` (also pushed) | `percent u8, charging u8` | ✅ |
     | 4 | vibrateLED | `mode u8` | echo `01` | ✅ (buzz felt) |
     | 2 | setUserInfo | `u8×5 (sex, age, height, weight, ?) + u64` | ack | 📖 |
-    | 12 | setSportTarget | `steps u32` | ack | 📖 |
-    | 13 | setAuxFunction | 13 flag bytes | ack | 📖 |
-    | 14 | setTimeFormat | `u8` (0 = 24 h) | ack | 📖 |
+    | 12 (0x0C) | setSportTarget | `steps u32` | ack | 📖 |
+    | 13 (0x0D) | setAuxFunction | 13 flag bytes | ack | 📖 |
+    | 14 (0x0E) | setTimeFormat | `u8` (0 = 24 h) | ack | 📖 |
     | 30 (0x1E) | setAutoHeartRateSetting | `start_h, start_m, end_h, end_m, enable, interval_min` | echo | ✅ |
     | 65 (0x41) | setAlarmList | 5 × `enabled, hour, minute, repeat&0x7F` = 20 B | `alarm_set_result` | 📖 |
     | 69 (0x45) | queryAlarmList | — | `alarms[]` 4 B each (both rings: empty) | ✅ |
@@ -88,7 +89,7 @@ Status in the ledger: ✅ **[LIVE]** · 📡 **[CAPTURE]** · 📖 **[APK]** onl
     | 43 (0x2B) | *(terminator)* sleep done | — | `ts6` | ✅ |
     | 45 (0x2D) | *(terminator)* records done | — | `ts6` | ✅ |
     | 38 (0x26) | controlMultiSport | `u8` | 38 | 📡 |
-    | 10 | pauseOrResumeSport | `u8, 00` | `sport_id u8, paused u8` | 📡 |
+    | 10 (0x0A) | pauseOrResumeSport | `u8, 00` | `sport_id u8, paused u8` | 📡 |
     | 27 (0x1B) | *(stream)* sport realtime | — | 26 B: start ts6, type, now ts6, duration u16, steps u32, kcal u16, dist u16, hr u8, temp i16, spo2 u8 | 📡 |
     | 9 | getSportStatus | `00 00` | ? | 📖 |
     | 40 (0x28) | *(event)* button | — | `u8`: 1 press · 2 → 0 release | ✅ |
