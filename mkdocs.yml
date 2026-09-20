@@ -18,6 +18,8 @@ hooks:
 
 extra_css:
   - stylesheets/ring.css
+extra_javascript:
+  - js/docs/docs.js
 
 nav:
   - Home: index.md
