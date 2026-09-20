@@ -232,6 +232,19 @@ body[data-md-color-scheme="slate"] { background: radial-gradient(120% 60% at 50%
 @media (max-width: 44em) { .md-typeset .glossary dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; } .md-typeset .glossary dl dd { margin-bottom: .9rem; } }
 
 /* ------------------------------------------------------------------ 6. prev/next + footer */
+.family { background: var(--md-footer-bg-color); color: var(--md-footer-fg-color--light); border-top: var(--hairline); }
+.family__inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1.2rem; padding: .9rem .8rem .2rem; }
+.family__row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin: 0; font: 500 .62rem/1.2 var(--mono); letter-spacing: .01em; }
+.family__eyebrow { letter-spacing: .12em; text-transform: uppercase; font-size: .56rem; color: var(--md-footer-fg-color--lighter); margin-right: .3rem; }
+.family__row a { color: var(--md-footer-fg-color--light); text-decoration: none; border-bottom: 1px solid transparent; transition: color var(--fast), border-color var(--fast); }
+.family__row a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+.family__row a:focus-visible { outline: 2px solid var(--ember-hot); outline-offset: 2px; }
+.family__row b { color: var(--md-footer-fg-color); font-weight: 600; position: relative; padding-left: .9rem; }
+.family__row b::before { content: ""; position: absolute; left: 0; top: 50%; width: .4rem; height: .4rem; border-radius: 50%; background: var(--ember-hot); transform: translateY(-50%); box-shadow: 0 0 8px var(--ember-glow); }
+.family__pill { display: inline-flex; align-items: center; gap: .4em; padding: .3rem .55rem; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; background: rgba(255,255,255,.03); color: var(--md-footer-fg-color--light); }
+.family__pill.family__pill:hover { border-color: var(--ember-hot); border-bottom-color: var(--ember-hot); }
+.family__k { color: var(--md-footer-fg-color--lighter); }
+@media (max-width: 44em) { .family__inner { padding-top: .8rem; } .family__row--build .family__pill:nth-child(3) { display: none; } }
 .md-footer { border-top: var(--hairline); }
 .md-footer__inner { padding: 1.2rem .8rem .6rem; gap: .8rem; display: flex; flex-wrap: wrap; }
 .md-footer__link { border: 1px solid rgba(255,255,255,.12); border-radius: var(--r-3); padding: .7rem .9rem; margin: 0; flex: 1 1 16rem; max-width: none; outline-color: var(--accent);
@@ -365,3 +378,5 @@ body[data-md-color-scheme="slate"] { background: radial-gradient(120% 60% at 50%
 .md-typeset .anatomy__v { grid-column: 2; font: 400 .7rem/1.45 var(--sans); color: var(--ink-2); }
 .md-typeset .anatomy__row.is-hot .anatomy__k, .md-typeset .anatomy__row a:hover .anatomy__k { color: var(--ember-ink); }
 @media (max-width: 59.9em) { .md-typeset .anatomy { grid-template-columns: 1fr; gap: .9rem; padding: 1rem; } .md-typeset .anatomy__stage { max-width: 24rem; margin: 0 auto; } }
+/* Material hides the prev title < 76em → our bordered card would sit empty; show it and stack */
+@media screen and (max-width: 76.234375em) { .md-footer__link--prev .md-footer__title { display: block; } .md-footer__link--prev .md-footer__button { display: none; } .md-footer__link { flex: 1 1 100%; } }

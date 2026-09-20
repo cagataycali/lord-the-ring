@@ -41,3 +41,30 @@
   </script>
   {% endif %}
 {% endblock %}
+
+{% block footer %}
+  {% if page and page.meta and page.meta.template != "home.html" %}
+  <div class="family" aria-label="Family of projects and build">
+    <div class="family__inner md-grid">
+      <p class="family__row">
+        <span class="family__eyebrow">a body in the tiny family</span>
+        <a href="https://cagataycali.github.io/scout-the-rover/">scout</a>
+        <a href="https://cagataycali.github.io/sticky-the-reterminal/">sticky</a>
+        <a href="https://cagataycali.github.io/tiny-the-reachy/">reachy</a>
+        <a href="https://cagataycali.github.io/fomo-the-arm/">fomo</a>
+        <a href="https://github.com/cagataycali/q-the-brain">q</a>
+        <a href="https://github.com/cagataycali/raspberry-the-pi">raspberry</a>
+        <b aria-current="true">lord-the-ring</b>
+      </p>
+      <p class="family__row family__row--build">
+        <span class="family__pill"><span class="family__k">driver</span> v{{ config.extra.version }}</span>
+        <span class="family__pill"><span class="family__k">firmware</span> 0x0098</span>
+        <span class="family__pill"><span class="family__k">rings</span> SR116 · JY-Y3</span>
+        <span class="family__pill"><span class="family__k">built</span> {{ build_date_utc.strftime("%Y-%m-%d") }}</span>
+        <a class="family__pill" href="{{ config.repo_url }}/commits/main"><span class="family__k">source</span> main ⇢</a>
+      </p>
+    </div>
+  </div>
+  {% endif %}
+  {{ super() }}
+{% endblock %}
