@@ -206,6 +206,33 @@
     tick()
   }
 
+
+  // ── motion: blocks below the fold rise 10px into place once, on first sight. Opt-in (html.m-on) so no-JS / reduced-motion readers
+  // get the static page; anything already in view at load is marked immediately so nothing flashes.
+  function motion(root) {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const sel = '.card, .anatomy, .admonition, details.admonition, .md-typeset__table, .cards__grid, pre, .mermaid, .steps > li, h2'
+    const els = [...root.querySelectorAll(sel)].filter((el) => !el.closest('.m-item') || el.matches('.card'))
+    if (!els.length) return
+    document.documentElement.classList.add('m-on')
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) land(e.target) // land() hands the element back to its own CSS after the rise
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 })
+    const pending = new Set()
+    const land = (el) => { el.classList.add('m-in'); pending.delete(el); io.unobserve(el); setTimeout(() => el.classList.remove('m-item', 'm-in'), 900) }
+    // a jump (End key, hash link, fast fling) can skip an element past the viewport without it ever intersecting → sweep whatever is now above the fold
+    const sweep = () => { for (const el of pending) if (el.getBoundingClientRect().bottom < 0) land(el); if (!pending.size) removeEventListener('scroll', sweep) }
+    addEventListener('scroll', sweep, { passive: true })
+    let i = 0
+    for (const el of els) {
+      el.classList.add('m-item')
+      const r = el.getBoundingClientRect()
+      if (r.top < innerHeight) { el.classList.add('m-in'); continue }
+      el.style.setProperty('--m-d', `${Math.min(i++ % 4, 3) * 40}ms`)
+      pending.add(el); io.observe(el)
+    }
+  }
+
   function run() {
     const root = document.querySelector('.md-content .md-typeset')
     if (!root || root.closest('.landing')) return
@@ -215,6 +242,9 @@
     commands(root)
     diagrams(root)
     anatomy(root)
+    motion(root)
+    // Material renders one unlabeled <nav class="md-code__nav"> per code block → axe landmark-unique; give each its own name
+    root.querySelectorAll('.md-code__nav').forEach((n, i) => n.setAttribute('aria-label', `Code block ${i + 1} actions`))
   }
   if (window.document$?.subscribe) window.document$.subscribe(run)
   else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run)

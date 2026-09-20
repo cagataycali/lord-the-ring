@@ -381,3 +381,9 @@ body[data-md-color-scheme="slate"] { background: radial-gradient(120% 60% at 50%
 @media (max-width: 59.9em) { .md-typeset .anatomy { grid-template-columns: 1fr; gap: .9rem; padding: 1rem; } .md-typeset .anatomy__stage { max-width: 24rem; margin: 0 auto; } }
 /* Material hides the prev title < 76em → our bordered card would sit empty; show it and stack */
 @media screen and (max-width: 76.234375em) { .md-footer__link--prev .md-footer__title { display: block; } .md-footer__link--prev .md-footer__button { display: none; } .md-footer__link { flex: 1 1 100%; } }
+
+/* ── motion (docs.js motion): opt-in via html.m-on, first-sight only. TRANSFORM ONLY — no opacity fade: axe/Lighthouse compute
+   contrast on the blended colour of a fading element and fail it, so a below-the-fold fade would cost the a11y score for nothing. */
+html.m-on .md-typeset .m-item:not(.m-in) { transform: translateY(14px); }
+html.m-on .md-typeset .m-item { transition: transform .6s var(--ease) var(--m-d, 0ms); }
+@media (prefers-reduced-motion: reduce) { html.m-on .md-typeset .m-item { transform: none !important; } }
