@@ -165,9 +165,9 @@
       if (!spec || fig.querySelector('.anatomy__stage')) continue
       const finish = sessionStorage.getItem('l-ring') === 'silver' ? 'silver' : 'black'
       const base = fig.dataset.base || '../'
-      const spots = spec.spots.map((s) => `<a class="anatomy__spot" href="${s.href}" style="--x:${s.x}%;--y:${s.y}%" data-n="${s.n}" aria-label="${s.k}: ${s.v}"><span class="anatomy__dot">${s.n}</span></a>`).join('')
+      const spots = spec.spots.map((s) => `<a class="anatomy__spot" href="${s.href}" style="--x:${s.x}%;--y:${s.y}%" data-n="${s.n}" aria-label="${s.n} — ${s.k}: ${s.v}"><span class="anatomy__dot">${s.n}</span></a>`).join('')
       const legend = spec.spots.map((s) => `<li class="anatomy__row" data-n="${s.n}"><a href="${s.href}"><span class="anatomy__num">${s.n}</span><span class="anatomy__k">${s.k}</span><span class="anatomy__v">${s.v}</span></a></li>`).join('')
-      fig.innerHTML = `<div class="anatomy__stage"><img src="${base}assets/landing/ring-${finish}.webp" width="1145" height="951" alt="${spec.alt}" loading="lazy" decoding="async">${spots}</div><ol class="anatomy__legend">${legend}</ol>`
+      fig.innerHTML = `<div class="anatomy__stage"><img src="${base}assets/landing/ring-${finish}.webp" width="1145" height="951" alt="${spec.alt}" fetchpriority="high" decoding="async">${spots}</div><ol class="anatomy__legend">${legend}</ol>`
       const rows = [...fig.querySelectorAll('.anatomy__row')], dots = [...fig.querySelectorAll('.anatomy__spot')]
       const hi = (n) => { for (const el of [...rows, ...dots]) el.classList.toggle('is-hot', n != null && el.dataset.n === String(n)) }
       for (const el of [...rows, ...dots]) {
@@ -245,6 +245,7 @@
     anatomy(root)
     motion(root)
     // Material renders one unlabeled <nav class="md-code__nav"> per code block → axe landmark-unique; give each its own name
+    document.querySelector('.md-search[role="dialog"]:not([aria-label])')?.setAttribute('aria-label', 'Search')
     root.querySelectorAll('.md-code__nav').forEach((n, i) => n.setAttribute('aria-label', `Code block ${i + 1} actions`))
     // a wide table scrolls sideways inside .md-typeset__scrollwrap → keyboard users need to reach it (axe scrollable-region-focusable)
     root.querySelectorAll('.md-typeset__scrollwrap').forEach((w) => { if (w.scrollWidth > w.clientWidth + 1) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'wide table, scrolls sideways') } })
