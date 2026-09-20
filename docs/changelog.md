@@ -1,5 +1,6 @@
 ---
 description: "Release history of lord-the-ring."
+for: "everyone"
 ---
 
 # Changelog

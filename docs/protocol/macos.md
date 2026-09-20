@@ -1,5 +1,6 @@
 ---
 description: "Why macOS bonds the ring as a Mouse, why that breaks phones, and why it is the fastest transport on a Mac."
+for: "Mac users whose ring will not connect"
 ---
 
 # macOS and the "Mouse"

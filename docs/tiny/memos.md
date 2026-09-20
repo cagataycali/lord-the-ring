@@ -1,5 +1,6 @@
 ---
 description: "Voice memos from the ring to your inbox: the media door, storage, transcription and what the agent can do with them."
+for: "tiny users"
 ---
 
 # Voice memos

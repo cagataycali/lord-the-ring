@@ -1,5 +1,6 @@
 ---
 description: "Capture ledger — lane DYN — the lane's ledger, verbatim."
+for: "archaeologists — the capture lane ledger, verbatim"
 ---
 
 # Capture ledger — lane DYN

@@ -1,5 +1,6 @@
 ---
 description: "What is inside the SR116 / JY-Y3 ring: HR3918 sensor, Dialog radio, battery, charger, LEDs, and the 4-tap gesture."
+for: "the curious and anyone opening the ring"
 ---
 
 # Hardware

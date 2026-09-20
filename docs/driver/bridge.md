@@ -1,5 +1,6 @@
 ---
 description: "ring-cli bridge: the long-running daemon that turns a ring into a tiny health device from a Mac or Pi, and the reference for every gateway port."
+for: "people who want vitals in tiny without a phone"
 ---
 
 # The bridge daemon

@@ -27,6 +27,8 @@ nav:
       - CLI reference: driver/cli.md
       - Python API: driver/python.md
       - Bridge daemon: driver/bridge.md
+      - Troubleshooting: troubleshooting.md
+      - Glossary: glossary.md
   - Protocol:
       - protocol/index.md
       - Framing: protocol/framing.md
@@ -35,6 +37,7 @@ nav:
       - Audio: protocol/audio.md
       - Time: protocol/time.md
       - macOS transport: protocol/macos.md
+      - Live capture: protocol/live-capture.md
       - Full ledger: protocol/ledger.md
   - tiny:
       - tiny/index.md
@@ -45,15 +48,15 @@ nav:
       - Ring as endpoint: ENDPOINT.md
       - Takeover matrix: tiny/takeover.md
   - Lab:
-      - reverse-engineering.md
+      - How it was done: reverse-engineering.md
       - Hardware: hardware.md
-      - Live capture: protocol/live-capture.md
-      - Capture ledger: dev/LIVE-CAPTURE.md
-      - Lane R status: dev/STATUS-R.md
-      - Lanes: dev/index.md
       - FAQ: faq.md
       - Changelog: changelog.md
       - Contributing: contributing.md
+      - Archive:
+          - Capture ledger: dev/LIVE-CAPTURE.md
+          - Lane R status: dev/STATUS-R.md
+          - Lanes: dev/index.md
 
 theme:
   name: material
@@ -85,6 +88,7 @@ theme:
     - navigation.tabs.sticky
     - navigation.top
     - navigation.sections
+    - navigation.footer
     - navigation.indexes
     - toc.follow
     - content.code.copy

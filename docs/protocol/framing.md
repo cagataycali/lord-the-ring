@@ -1,5 +1,6 @@
 ---
 description: "The 10-byte JY frame header, multi-packet replies, echo acknowledgements and pacing rules."
+for: "hackers and protocol readers"
 ---
 
 # Framing

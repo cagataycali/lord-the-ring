@@ -1,5 +1,6 @@
 ---
 description: "Using the ring from Python: Ring, commands, codec, audio and export — the pieces ring-cli is made of."
+for: "people writing code against the ring"
 ---
 
 # Python API

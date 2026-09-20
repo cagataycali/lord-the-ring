@@ -1,5 +1,6 @@
 ---
 description: "The whole lord-the-ring project on one screen: what the ring is, what was proven, the six commands you will run, how it feeds tiny, and what is still open."
+for: "anyone — the whole project on one page"
 ---
 
 # Read this in 3 minutes

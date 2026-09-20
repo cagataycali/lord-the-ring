@@ -1,5 +1,6 @@
 ---
 description: "How the work was organised: parallel agent lanes, their coordination files, and where their ledgers live."
+for: "archaeologists — how the work was organised"
 ---
 
 # The lanes

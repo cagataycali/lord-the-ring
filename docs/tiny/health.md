@@ -1,5 +1,6 @@
 ---
 description: "The tiny health platform the ring feeds: sample contract, devices, day summaries, the /health page and the inline chat card."
+for: "tiny users"
 ---
 
 # Health platform

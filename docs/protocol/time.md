@@ -1,5 +1,6 @@
 ---
 description: "How the ring keeps time: 6-byte local-epoch seconds, the set-time echo, and what that means for UTC."
+for: "hackers and protocol readers"
 ---
 
 # Time

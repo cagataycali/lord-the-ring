@@ -1,5 +1,6 @@
 ---
 description: "The single-file protocol ledger (formerly PROTOCOL.md), in the order the findings were made — every section verbatim, collapsed. The organised reference lives under Protocol."
+for: "hackers who want every row with its evidence"
 ---
 
 # Full ledger

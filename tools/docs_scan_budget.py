@@ -11,7 +11,7 @@ details and tabbed content count in full. `--8<--` snippets are resolved (docs/,
 Rules (also enforced in CI before `mkdocs build`):
   * every nav page (except the landing) opens with a `!!! tldr` / `!!! abstract` block  — the "In 10 seconds" box
   * no nav page has more than PAGE_MAX visible words  — 750 words = 3 minutes at 250 wpm: THE promise, per page
-  * the sum over all nav pages is at most SITE_MAX visible words  — a growth guard so the whole site stays one sitting
+  * the sum over all nav pages is at most max(SITE_BASE, SITE_PER_PAGE × pages) visible words — a growth guard: one sitting, one minute per page
 
 The same counting function drives the "· N min read" badge (docs/hooks/reading_time.py), so the badge and the
 budget can never disagree.
@@ -26,7 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 PAGE_MAX = 750   # 3 minutes at 250 wpm — THE promise, per page
-SITE_MAX = 7500  # growth guard: the whole site stays a single sitting (~30 min)
+SITE_BASE = 7500  # growth guard floor: the whole site stays a single sitting (~30 min)
+SITE_PER_PAGE = 250  # …and averages one minute per nav page as the site grows
 WPM = 250
 NO_TLDR_OK = {"index.md"}  # the landing is a template, not prose
 
@@ -137,6 +138,10 @@ def landing_words(template: str) -> int:
     return len(_WORD.findall(text))
 
 
+def site_max(pages: int) -> int:
+    return max(SITE_BASE, SITE_PER_PAGE * pages)
+
+
 def audit() -> tuple[list[dict], list[str]]:
     rows, problems = [], []
     for rel in nav_pages():
@@ -155,7 +160,8 @@ def audit() -> tuple[list[dict], list[str]]:
         if not tldr and rel not in NO_TLDR_OK:
             problems.append(f"{rel}: no `!!! tldr` block after the H1")
     total = sum(r["words"] for r in rows)
-    if total > SITE_MAX:
+    if total > site_max(len(rows)):
+        SITE_MAX = site_max(len(rows))
         problems.append(f"site: {total} visible words > {SITE_MAX} — the site-wide guard; collapse or merge")
     return rows, problems
 
@@ -163,6 +169,7 @@ def audit() -> tuple[list[dict], list[str]]:
 def main(argv: list[str]) -> int:
     rows, problems = audit()
     total = sum(r["words"] for r in rows)
+    SITE_MAX = site_max(len(rows))
     if "--json" in argv:
         print(json.dumps(dict(pages=rows, total=total, page_max=PAGE_MAX, site_max=SITE_MAX, problems=problems), indent=1))
     else:

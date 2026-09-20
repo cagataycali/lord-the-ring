@@ -1,5 +1,6 @@
 ---
 description: "The ring's microphone: 4-tap voice memos on flash, the 0x34 pull, live streaming modes, and the Opus packet layout."
+for: "hackers and protocol readers"
 ---
 
 # Audio

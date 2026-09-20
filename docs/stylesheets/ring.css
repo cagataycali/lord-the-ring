@@ -106,3 +106,4 @@
 .md-typeset details { font-size: .74rem; }
 .md-typeset details > summary { font-weight: 600; }
 .md-typeset details > summary::after { opacity: .6; }
+.md-typeset .rt-badge .rt-for { color: var(--accent); text-transform: none; letter-spacing: 0; }

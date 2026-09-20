@@ -1,5 +1,6 @@
 ---
 description: "Every JY ring command id with its request payload, reply shape and proof status."
+for: "hackers and protocol readers"
 ---
 
 # Command reference

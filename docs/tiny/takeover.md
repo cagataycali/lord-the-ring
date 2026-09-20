@@ -1,5 +1,6 @@
 ---
 description: "Every LoraFit feature for the JY rings versus tiny — gateway, worker, agent — with status and proof."
+for: "anyone comparing tiny with LoraFit"
 ---
 
 # Takeover matrix — tiny replaces LoraFit

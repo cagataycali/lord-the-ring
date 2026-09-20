@@ -1,5 +1,6 @@
 ---
 description: "How the vendor app's own traffic was captured on a Pixel and matched byte-for-byte to the APK read and the driver."
+for: "hackers capturing their own ring"
 ---
 
 # Live capture

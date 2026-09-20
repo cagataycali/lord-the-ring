@@ -1,5 +1,6 @@
 ---
 description: "How the ring becomes part of tiny.technology: gateway, worker, agent — and which piece lives where."
+for: "tiny users — what your ring does on your account"
 ---
 
 # tiny is the app

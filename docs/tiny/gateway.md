@@ -1,5 +1,6 @@
 ---
 description: "The phone as ring gateway: what the tiny iOS and Android apps do with the ring, and what a port must get right."
+for: "tiny users and gateway implementers"
 ---
 
 # Phone gateway

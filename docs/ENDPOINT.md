@@ -1,5 +1,6 @@
 ---
 description: "Each ring is a tiny fleet endpoint — 'Silver ring', 'Black ring' — reachable with use_device invoke through the phone that holds it."
+for: "tiny users with a fleet"
 ---
 
 # The ring as a fleet endpoint

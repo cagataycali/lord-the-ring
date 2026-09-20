@@ -1,5 +1,6 @@
 ---
 description: "How the protocol was recovered in a day: the APK, an HCI snoop of the vendor app, and a Python client — a reproducible recipe."
+for: "the curious — how it was done"
 ---
 
 # Reverse engineering

@@ -1,5 +1,6 @@
 ---
 description: "How to contribute: proof tags, evidence files, the 3-minute docs budget."
+for: "contributors"
 ---
 
 # Contributing

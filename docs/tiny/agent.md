@@ -1,5 +1,6 @@
 ---
 description: "How the agent reaches the ring: the ring_commands queue the phone gateway claims, the nine verbs, and the health_* tools."
+for: "tiny users and agent builders"
 ---
 
 # Agent tools — the agent reaches the ring

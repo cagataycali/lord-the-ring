@@ -1,5 +1,6 @@
 ---
 description: "From a boxed ring to your first heart-rate reading and your first voice memo, in the order you will actually do it."
+for: "people holding the ring"
 ---
 
 # Getting started

@@ -1,5 +1,6 @@
 ---
 description: "Every ring-cli command with its options — generated from the CLI's own --help."
+for: "people holding the ring"
 ---
 
 # CLI reference

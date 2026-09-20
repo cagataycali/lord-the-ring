@@ -1,5 +1,6 @@
 ---
 description: "The JY ring protocol in one page: identity, GATT, chip, advertising, connection sequence — and how every claim is sourced."
+for: "hackers and protocol readers"
 ---
 
 # Protocol overview

@@ -1,5 +1,6 @@
 ---
 description: "Heart rate, SpO₂, temperature, steps, sleep and health records — item layouts, the day-history dance, and the cradle artefacts to ignore."
+for: "hackers and protocol readers"
 ---
 
 # Health data
