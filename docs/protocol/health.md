@@ -12,6 +12,19 @@ for: "hackers and protocol readers"
 
 ## Live heart rate
 
+```mermaid
+sequenceDiagram
+  participant H as host
+  participant R as ring
+  H->>R: 7 open
+  loop every ~5 s while a finger is in
+    R-->>H: 11 ts6 · hr u8
+  end
+  R-->>H: 17 session ended
+  H->>R: 8 close
+  R-->>H: 8 echo
+```
+
 ```
 → cmd 7                       open
 ← cmd 11  ts6, hr u8          one tick every ~5 s while the finger is in

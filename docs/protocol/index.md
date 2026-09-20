@@ -53,6 +53,21 @@ Anything carrying only **[APK]** is *not yet proven on the metal* and is written
 | battery (BAS) | `2A19` | `0x002c` — **lies** (read 100 % while cmd 6 said 77 %); use cmd 6 |
 | SUOTA (OTA) | `FEF5` + Dialog chars | `0x0001–0x0013` — never touch |
 
+```mermaid
+sequenceDiagram
+  autonumber
+  participant H as host
+  participant R as ring
+  H->>R: subscribe 33F4
+  R-->>H: 37 device info · 13 B adv echo · 6 battery
+  H->>R: 1 set time (ts6)
+  R-->>H: 1 echo Y M D h m s
+  H->>R: 26 app id · 8 close HR · 30 auto-HR · 55 features
+  loop every 2 s
+    H->>R: 62 heartbeat
+  end
+```
+
 ??? note "Connection sequence — what the ring pushes on subscribe, what the app sends back"
 
     | who | order | frames |

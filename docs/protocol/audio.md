@@ -27,6 +27,22 @@ MCU's 128 KB ROM — one 6-minute memo came off as ≈ 730 KB of Opus (16 kbps C
 
 ## Pulling a memo **[LIVE]**
 
+```mermaid
+sequenceDiagram
+  participant H as host
+  participant R as ring
+  H->>R: 2F audio state
+  H->>R: 3D count?
+  R-->>H: 3D count u16
+  H->>R: 40 stop offline transfer
+  H->>R: 34 get offline audio
+  loop N packets (total=N, index 1…N)
+    R-->>H: 34 486 B Opus
+  end
+  R-->>H: 36 remaining u16
+  H->>R: 36 echo → file deleted
+```
+
 ```
 → 2F 00 00            state must not be recording
 → 3D                  ← 3D count u16            files waiting
