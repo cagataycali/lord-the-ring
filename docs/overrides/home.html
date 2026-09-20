@@ -3,37 +3,111 @@
 {% extends "main.html" %}
 
 {% block hero %}
-<main class="landing" id="landing">
+<div class="landing" id="landing">
 
   <section class="l-hero">
     <div class="l-copy">
       <p class="l-kicker">SR116 · JY-Y3 · LoraFit rings — reverse engineered</p>
       <h1 class="l-h1">A $30 AI ring, freed.</h1>
-      <p>A heart-rate sensor, a microphone and a radio on your finger, with a vendor app in between. This is the ring's protocol proven byte for byte, a driver, and <a href="https://tiny.technology">tiny</a> as the app instead. Every page here reads in under three minutes.</p>
+      <p class="l-thesis">Heart rate, SpO₂, a microphone and a radio on your finger — and a vendor app in the way. This is the ring's protocol proven byte for byte, a Python driver, and <a href="https://tiny.technology">tiny</a> as the app instead.</p>
       <p>
-        <a class="l-btn l-btn--primary" href="{{ 'three-minutes/' | url }}">Understand it in 3 minutes</a>
-        <a class="l-btn" href="{{ 'getting-started/' | url }}">Use it</a>
+        <a class="l-btn l-btn--primary" href="{{ 'getting-started/' | url }}">Get started</a>
         <a class="l-btn" href="{{ 'protocol/' | url }}">Protocol</a>
+        <a class="l-btn" href="https://github.com/cagataycali/lord-the-ring">GitHub</a>
       </p>
-      <p class="l-fine">Python 3.11+, any BLE adapter. <code>pip install git+https://github.com/cagataycali/lord-the-ring && ring-cli scan</code></p>
+      <p class="l-fine">Python 3.11+, any BLE adapter. Every page reads in under three minutes — <a href="{{ 'three-minutes/' | url }}">or the whole project in one</a>.</p>
     </div>
-    <div>
-      <div class="l-ring" aria-hidden="true">
-        <div class="l-ring__band"></div>
-        <div class="l-ring__hole"></div>
-        <div class="l-ring__led"><i></i><i></i><i></i></div>
-        <span class="l-ring__wave"></span><span class="l-ring__wave"></span>
-      </div>
-      <p class="l-caption">HR3918 optical sensor, Dialog DA14xxx radio, flash for voice memos. The whole ring in one GATT service.</p>
+    <figure class="l-photo">
+      <img src="{{ 'assets/ring-trio.webp' | url }}" width="640" height="245" alt="The SR116 / JY-Y3 smart ring in black, silver and gold: a plain band with a small optical sensor window on the inside" fetchpriority="high">
+      <figcaption class="l-caption">The ring on the box. Inside: HR3918 optical sensor, microphone, flash for memos, Dialog DA14xxx radio. One GATT service.</figcaption>
+    </figure>
+  </section>
+
+  <section class="l-strip" aria-label="Protocol facts">
+    <div class="l-facts l-facts--strip">
+      <div class="l-fact"><b>56FF</b><span>one GATT service · write <code>33F3</code> · notify <code>33F4</code></span></div>
+      <div class="l-fact"><b>10 B</b><span>header <code>FE FC · cmd · total · index · len</code>, then payload</span></div>
+      <div class="l-fact"><b>Opus</b><span>16 kHz mono, 12 × 40-byte frames per packet</span></div>
+      <div class="l-fact"><b>0 keys</b><span>no auth, no checksum — the ring trusts anyone in range</span></div>
     </div>
   </section>
 
-  <section class="l-strip">
-    <div class="l-facts l-facts--strip">
-      <div class="l-fact"><b>1 day</b><span>APK read → live capture → driver, 2026-09-19</span></div>
-      <div class="l-fact"><b>28</b><span>commands proven live, every one with a JSONL line</span></div>
-      <div class="l-fact"><b>21</b><span><code>ring-cli</code> verbs, bridge and Python API</span></div>
-      <div class="l-fact"><b>0 keys</b><span>no auth, no checksum — the ring trusts anyone in range</span></div>
+  <section>
+    <h2>Three things it does.</h2>
+    <div class="l-pillars">
+      <a class="l-pillar l-door" href="{{ 'tiny/health/' | url }}">
+        <h3>Vitals →</h3>
+        <p>Heart rate every 5 s, SpO₂, skin temperature, steps, sleep. Straight from the ring into <code>/health</code> on your account.</p>
+        <p class="l-proof">Proven: <code>→ 07</code> then <code>← 0B … 85 bpm</code> live; 28 commands, each with a JSONL line.</p>
+      </a>
+      <a class="l-pillar l-door" href="{{ 'tiny/memos/' | url }}">
+        <h3>Memos →</h3>
+        <p>Tap the ring four times and talk. The memo lands on the ring as Opus, your phone pulls it, tiny transcribes it and answers.</p>
+        <p class="l-proof">Proven: "what is the battery of my silver ring?" → push notification with the answer in 28 s.</p>
+      </a>
+      <a class="l-pillar l-door" href="{{ 'tiny/agent/' | url }}">
+        <h3>Voice &amp; agent →</h3>
+        <p>Your agent reaches the ring: find (vibrate), battery, measure HR/SpO₂, record, pull memos — queued to the phone, run over BLE.</p>
+        <p class="l-proof">Proven: <code>ring_command memo_pull</code> claimed by the phone in 6 s, done in 14 s.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="l-split">
+    <pre><code>$ pip install git+https://github.com/cagataycali/lord-the-ring
+$ ring-cli scan --seconds 10
+  E4:…:9A  SR116-088D  -61 dBm
+$ export RING=E4:…:9A
+$ ring-cli battery -a $RING
+  {"battery_percent": 100, "charging": 0}
+$ ring-cli hr --seconds 15 -a $RING
+  [{"ts": 1758300000, "hr": 85}, {"ts": 1758300005, "hr": 86}]
+$ ring-cli audio-state -a $RING
+  {"state": 0, "files": 1}
+$ ring-cli audio-pull -a $RING
+  captures/memo.opus  captures/memo.wav  (6 min 05 s)</code></pre>
+    <div>
+      <h2>It works from a terminal.</h2>
+      <p>Scan, read the battery, stream heart rate, pull the memo you spoke into the ring as a WAV. One Mac or Raspberry Pi, no vendor app, no account. <code>ring-cli bridge</code> keeps it connected and posts vitals to tiny every minute.</p>
+      <p><a class="l-btn l-btn--primary" href="{{ 'getting-started/' | url }}">Getting started</a> <a class="l-btn" href="{{ 'driver/cli/' | url }}">CLI reference</a></p>
+    </div>
+  </section>
+
+  <section class="l-arch">
+    <h2>How the pieces fit.</h2>
+    <div class="mermaid l-mermaid" id="l-arch">flowchart LR
+  R["`**💍 ring**
+SR116 / JY-Y3
+GATT 56FF`"] -- "BLE · notify 33F4" --> P["`**📱 phone gateway**
+tiny iOS / Android
+or ring-cli bridge`"]
+  P -- "POST /api/health/ingest
+vitals · memos (Opus)" --> W["`**☁️ worker**
+health store · transcript
+ring_commands queue`"]
+  W -- "one-shot job" --> A["`**🤖 your agent**
+health_* · ring_command`"]
+  A -. "find · battery · measure_hr
+record · memo_pull" .-> W
+  W -. "claim loop" .-> P
+  P -. "write 33F3" .-> R</div>
+    <p class="l-caption">Ring to phone over BLE, phone to your account over HTTPS, account to your agent. Commands flow back the same way; the phone claims them within seconds. <a href="{{ 'tiny/' | url }}">The tiny side →</a></p>
+  </section>
+
+  <section class="l-split">
+    <pre>→ 07                    open heart rate
+← 0B  ts6 55            85 bpm
+← 0B  ts6 56            86 bpm
+← 11                    session ended
+
+→ 3D  ← 3D 01 00        one memo waiting
+→ 40 · 34               pull it
+← 34 × 1522             6 min 05 s of Opus
+← 36 01 00  → 36 01 00  delete it</pre>
+    <div>
+      <h2>Proven, not guessed.</h2>
+      <p>Three sources had to agree before a row went ✅: the decompiled app, an HCI capture of that app talking to a ring, and our own client's answers in <code>evidence/*.jsonl</code>. Where they disagreed, the bytes won — the header field order was wrong until a 1522-packet audio stream settled it.</p>
+      <p><a class="l-btn" href="{{ 'reverse-engineering/' | url }}">How it was done</a> <a class="l-btn" href="{{ 'tiny/takeover/' | url }}">tiny vs LoraFit, row by row</a></p>
     </div>
   </section>
 
@@ -51,43 +125,42 @@
         <code class="l-cmd">FE FC | cmd | total | index | len | payload</code>
       </a>
       <a class="l-pillar l-door" href="{{ 'tiny/' | url }}">
-        <h3>I want it in tiny →</h3>
+        <h3>I use tiny →</h3>
         <p>Your phone is the gateway, your account the store, your agent the app: vitals, memos that become messages, "find my ring".</p>
         <code class="l-cmd">ring → phone → /api/health → your agent</code>
       </a>
     </div>
   </section>
 
-  <section class="l-split">
-    <pre>→ 07                    open heart rate
-← 0B  ts6 55            85 bpm
-← 0B  ts6 56            86 bpm
-← 11                    session ended
-
-→ 3D  ← 3D 01 00        one memo waiting
-→ 40 · 34               pull it
-← 34 × 1522             6 min 05 s of Opus
-← 36 01 00  → 36 01 00  delete it</pre>
-    <div>
-      <h2>Proven, not guessed.</h2>
-      <p>Three sources had to agree before a row went ✅: the decompiled app, an HCI capture of that app talking to a ring, and our own client's answers in <code>evidence/*.jsonl</code>. Where they disagreed, the bytes won — the header field order was wrong until a 1522-packet audio stream settled it.</p>
-      <p><a class="l-btn" href="{{ 'reverse-engineering/' | url }}">How it was done</a> <a class="l-btn" href="{{ 'tiny/takeover/' | url }}">What tiny does instead of LoraFit</a></p>
-    </div>
-  </section>
-
-  <section>
+  <section class="l-footer">
     <p class="l-family">A body in the tiny family —
-      <a href="https://github.com/cagataycali/sticky-the-reterminal">sticky</a>
-      <a href="https://github.com/cagataycali/fomo-the-arm">fomo</a>
-      <a href="https://github.com/cagataycali/scout-the-rover">scout</a>
+      <a href="https://cagataycali.github.io/scout-the-rover/">scout</a>
+      <a href="https://cagataycali.github.io/sticky-the-reterminal/">sticky</a>
+      <a href="https://cagataycali.github.io/tiny-the-reachy/">reachy</a>
+      <a href="https://cagataycali.github.io/fomo-the-arm/">fomo</a>
       <a href="https://github.com/cagataycali/q-the-brain">q</a>
       <a href="https://github.com/cagataycali/raspberry-the-pi">raspberry</a>
       <b>lord-the-ring</b>
     </p>
-    <p class="l-family">Interoperability research on hardware we own. No reboot, reset, unbind or OTA verb ships. Apache-2.0.</p>
+    <p class="l-family">Interoperability research on hardware we own. No reboot, reset, unbind or OTA verb ships. Apache-2.0 · made with <a href="https://tiny.technology">tiny</a>.</p>
   </section>
 
-</main>
+</div>
+<script type="module">
+  // Material only boots mermaid inside article content; the landing renders its own diagram.
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const el = document.getElementById("l-arch"); const src = el.textContent;
+  const render = async () => {
+    const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+    const cs = getComputedStyle(document.body);
+    mermaid.initialize({ startOnLoad: false, theme: "base", securityLevel: "loose", htmlLabels: false, flowchart: { htmlLabels: false, nodeSpacing: 40, rankSpacing: 60, padding: 12 }, fontFamily: cs.getPropertyValue("--md-text-font-family") || "Inter",
+      themeVariables: { primaryColor: dark ? "#1f1f1f" : "#ffffff", primaryTextColor: dark ? "#fbfbf9" : "#141414",
+        primaryBorderColor: dark ? "#5c5c58" : "#b9b9b4", lineColor: "#0e8fa8", fontSize: "14px" } });
+    const { svg } = await mermaid.render("l-arch-svg", src); el.innerHTML = svg;
+  };
+  await render();
+  new MutationObserver(render).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+</script>
 {% endblock %}
 
 {% block content %}{% endblock %}
