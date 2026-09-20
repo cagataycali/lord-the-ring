@@ -1,4 +1,5 @@
 ---
+title: "tiny is the app"
 description: "How the ring becomes part of tiny.technology: gateway, worker, agent — and which piece lives where."
 for: "tiny users — what your ring does on your account"
 ---
@@ -24,6 +25,8 @@ flowchart LR
   A -- "find · measure_hr · memo_pull" --> W -- claim / result --> G
 ```
 
+<div class="cards" markdown>
+
 | piece | where | what it does |
 |---|---|---|
 | **Phone gateway** | tiny iOS (OTA 106) `RingGateway.swift` · Android `fleet/RingGateway.kt` | finds `SR…`/`JY-…` rings, handshakes, streams HR, pulls history and memos, claims agent commands. The default for a ring you wear → [Phone gateway](gateway.md) |
@@ -33,6 +36,8 @@ flowchart LR
 | **Agent tools** | `health_*`, `ring_command` | reads your vitals; reaches the ring through a queue the gateway claims → [Agent tools](agent.md) |
 | **Fleet endpoint** | `health-endpoint.ts` | "Silver ring" / "Black ring" appear as devices; `use_device invoke` works → [Ring as endpoint](../ENDPOINT.md) |
 | **Takeover matrix** | [takeover.md](takeover.md) | every LoraFit feature vs tiny, with status and proof |
+
+</div>
 
 ## Identity
 
