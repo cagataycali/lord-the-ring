@@ -107,3 +107,8 @@
 .md-typeset details > summary { font-weight: 600; }
 .md-typeset details > summary::after { opacity: .6; }
 .md-typeset .rt-badge .rt-for { color: var(--accent); text-transform: none; letter-spacing: 0; }
+/* glossary: definition list as a two-column grid on wide screens, stacked on phones */
+.md-typeset .glossary dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem 1.25rem; align-items: baseline; }
+.md-typeset .glossary dl dt { font-weight: 650; font-family: var(--md-code-font-family); font-size: .78rem; color: var(--ink-3); }
+.md-typeset .glossary dl dd { margin: 0 0 .5rem; font-size: .78rem; color: var(--ink-2); }
+@media (max-width: 44em) { .md-typeset .glossary dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; } .md-typeset .glossary dl dd { margin-bottom: .9rem; } }
