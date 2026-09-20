@@ -23,7 +23,7 @@
     <div class="l-copy">
       <p class="l-kicker">SR116 · JY-Y3 · LoraFit rings — reverse engineered</p>
       <h1 class="l-h1" id="l-h1"><span class="l-w">A</span> <span class="l-w">$30</span> <span class="l-w">AI</span> <span class="l-w">ring,</span> <span class="l-w l-w--accent">freed.</span></h1>
-      <p class="l-thesis">Heart rate, SpO₂, a microphone and a radio on your finger — and a vendor app in the way. Here is the protocol byte for byte, a Python driver, and <a href="https://tiny.technology">tiny</a> as the app.</p>
+      <p class="l-thesis">Heart rate, SpO₂, a microphone and a radio on your finger — and a vendor app in the way. The protocol byte for byte, a Python driver, <a href="https://tiny.technology">tiny</a> as the app.</p>
       <p class="l-ctas">
         <a class="l-btn l-btn--primary" href="{{ 'getting-started/' | url }}">Get started</a>
         <a class="l-btn" href="{{ 'protocol/' | url }}">Protocol</a>
@@ -36,13 +36,25 @@
         <img class="l-ring l-ring--silver" src="{{ 'assets/landing/ring-silver.webp' | url }}" width="1145" height="951" alt="The ring in brushed silver: a plain band with a small optical sensor window on the inside" loading="lazy" decoding="async">
       </div>
       <figcaption class="l-caption l-ringpick">
-        <span>HR3918 optical sensor · mic · flash · Dialog DA14xxx radio · one GATT service</span>
         <span class="l-pick" role="group" aria-label="Ring finish">
           <button type="button" class="l-swatch l-swatch--black" data-ring-pick="black" aria-label="Black ring"></button>
           <button type="button" class="l-swatch l-swatch--silver" data-ring-pick="silver" aria-label="Silver ring"></button>
         </span>
       </figcaption>
     </figure>
+  </section>
+
+  {# ---------------------------------------------------------------- T2 the turn (pinned, scroll-scrubbed 36-frame render sequence; turn.js) #}
+  <section class="l-turn" id="turn" aria-label="The ring, turned" data-stage data-frames="36" data-src="{{ 'assets/landing/turn/' | url }}">
+    <div class="l-turn__pin">
+      <canvas class="l-turn__canvas" width="900" height="620" aria-hidden="true"></canvas>
+      <img class="l-turn__still" src="{{ 'assets/landing/turn/black-35.webp' | url }}" width="900" height="620" alt="The ring seen edge-on: a plain band with a small plus-shaped touch pad on the outer face" loading="lazy" decoding="async">
+      <ul class="l-turn__notes">
+        <li class="l-note l-note--1" style="--a:.14;--b:.44"><b>HR3918 optical sensor</b><span>inner face · HR, SpO₂, temperature</span></li>
+        <li class="l-note l-note--2" style="--a:.52;--b:.72"><b>DA14xxx radio · mic · flash</b><span>one GATT service</span></li>
+        <li class="l-note l-note--3" style="--a:.82;--b:1.01"><b>Touch pad</b><span>tap four times, talk</span></li>
+      </ul>
+    </div>
   </section>
 
   {# ---------------------------------------------------------------- T1.2 the inscription (pinned) #}
@@ -160,7 +172,7 @@
       </a>
       <a class="l-pillar l-door" href="{{ 'tiny/agent/' | url }}">
         <h3>Voice &amp; agent →</h3>
-        <p>Your agent reaches the ring — find, battery, measure, record, pull memos — via the phone, over BLE.</p>
+        <p>Your agent reaches the ring — find, battery, measure, record, pull memos — through the phone.</p>
         <p class="l-proof">Proven: <code>ring_command memo_pull</code> claimed in 6 s, done in 14 s.</p>
       </a>
     </div>
@@ -182,7 +194,7 @@ $ ring-cli audio-pull -a $RING
   captures/memo.opus  captures/memo.wav  (6 min 05 s)</code></pre>
     <div>
       <h2 id="l-term">It works from a terminal.</h2>
-      <p>Scan, battery, live heart rate, your memo as a WAV — no vendor app, no account. <code>ring-cli bridge</code> posts vitals to tiny every minute.</p>
+      <p>Scan, battery, live heart rate, your memo as a WAV — no vendor app, no account. <code>ring-cli bridge</code> posts vitals every minute.</p>
       <p><a class="l-btn l-btn--primary" href="{{ 'getting-started/' | url }}">Getting started</a> <a class="l-btn" href="{{ 'driver/cli/' | url }}">CLI reference</a></p>
     </div>
   </section>
@@ -222,7 +234,7 @@ record · memo_pull" .-> W
 ← 36 01 00  → 36 01 00  delete it</pre>
     <div>
       <h2 id="l-proven">Proven, not guessed.</h2>
-      <p>Three sources had to agree — the decompiled app, an HCI capture of it, our own client's <code>evidence/*.jsonl</code>. When they disagreed, the bytes won.</p>
+      <p>Three sources had to agree — the decompiled app, an HCI capture, our own <code>evidence/*.jsonl</code>. When they disagreed, the bytes won.</p>
       <p><a class="l-btn" href="{{ 'reverse-engineering/' | url }}">How it was done</a> <a class="l-btn" href="{{ 'tiny/takeover/' | url }}">tiny vs LoraFit, row by row</a></p>
     </div>
   </section>
@@ -243,6 +255,7 @@ record · memo_pull" .-> W
 
 </div>
 <script src="{{ 'js/landing/landing.js' | url }}" defer></script>
+<script src="{{ 'js/landing/turn.js' | url }}" defer></script>
 <script type="module" src="{{ 'js/landing/ticker.js' | url }}"></script>
 <script type="module" src="{{ 'js/landing/ring-web.js' | url }}"></script>
 <script type="module">

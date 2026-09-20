@@ -49,14 +49,15 @@ def rot_y(a):
     c, s = np.cos(a), np.sin(a); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 
 
-def render(material: str, w=W, h=H, ss=SS):
+def render(material: str, w=W, h=H, ss=SS, tilt=-58.0, yaw=22.0, elev=None, az=None):
     w2, h2 = w * ss, h * ss
     ys, xs = np.mgrid[0:h2, 0:w2].astype(np.float64)
     u = (xs - w2 / 2) / (h2 / 2)
     v = -(ys - h2 / 2) / (h2 / 2)
     # camera: 3/4 view, slightly above, looking at the origin
     cam = np.array([0.0, 0.0, 34.0])
-    M = rot_x(np.radians(-58)) @ rot_y(np.radians(22))
+    # hero: rot_x(-58)·rot_y(22) == elevation 51.8°, azimuth 37.3°; the turn sequence drives (elev, az) directly
+    M = rot_y(np.radians(az)) @ rot_x(np.radians(-elev)) if elev is not None else rot_x(np.radians(tilt)) @ rot_y(np.radians(yaw))
     ro = M @ cam
     fwd = normalize(-ro); right = normalize(np.cross(fwd, np.array([0, 1, 0.0]))); up = np.cross(right, fwd)
     fov = 0.42
@@ -163,8 +164,32 @@ def trim(im: Image.Image, pad=40) -> Image.Image:
     return im.crop((max(0, l - pad), max(0, t - pad), min(im.width, r + pad), min(im.height, b + pad)))
 
 
+def camera_path(p: float) -> tuple[float, float]:
+    """T2 'the turn' — scroll progress p∈[0,1] → (elevation, azimuth) in degrees. Starts exactly on the hero's 3/4 view
+    (51.8°, 37.3°), climbs to look straight through the band while it spins (inner face + sensor window sweep past),
+    then drops edge-on and lands with the touch pad (outer face, ang 115° → az 335°) facing the camera."""
+    ease = lambda x: x * x * (3 - 2 * x)  # noqa: E731
+    if p < 0.5:  # sensor window (inner face, ang ≈ 330°) faces the camera on the far side around p ≈ .37
+        q = ease(p / 0.5); return 51.8 + (82 - 51.8) * q, 37.3 - 140 * q
+    q = ease((p - 0.5) / 0.5); return 82 + (8 - 82) * q, -102.7 + (-25 - -102.7) * q
+
+
+def render_sequence(n: int = 36, w: int = 900, h: int = 620, ss: int = 1, mats=("black", "silver"), quality: int = 82):
+    """docs/assets/landing/turn/{mat}-NN.webp — same canvas for every frame (no trim) so the ring never jumps."""
+    out = OUT / "turn"; out.mkdir(parents=True, exist_ok=True)
+    for mat in mats:
+        for i in range(n):
+            elev, az = camera_path(i / (n - 1))
+            im = render(mat, w=w, h=h, ss=ss, elev=elev, az=az)
+            f = out / f"{mat}-{i:02d}.webp"; im.save(f, "WEBP", quality=quality, method=6)
+            print(f.name, f"{elev:6.1f} {az:6.1f}", f.stat().st_size, "B", flush=True)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) > 1 and sys.argv[1] == "turn":
+        render_sequence(n=int(sys.argv[2]) if len(sys.argv) > 2 else 36, ss=int(sys.argv[3]) if len(sys.argv) > 3 else 1)
+        sys.exit(0)
     ss = int(sys.argv[1]) if len(sys.argv) > 1 else SS
     for mat in ("black", "silver"):
         im = trim(with_shadow(render(mat, ss=ss)))
