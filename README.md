@@ -18,7 +18,7 @@
   <img alt="license Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0e8fa8">
 </p>
 
-<p align="center"><img src="docs/assets/ring-mark.svg" width="560" alt="lord-the-ring — a smart ring and its BLE frames"></p>
+<p align="center"><img src="docs/assets/ring-trio.webp" width="560" alt="The SR116 / JY-Y3 smart ring in black, silver and gold"></p>
 
 The ring is a "SMART RING · AI Recording Ring / AI Translation Ring" sold under
 a dozen names for about $30: an HR3918 optical sensor, a microphone, 128 KB of
@@ -28,6 +28,11 @@ protocol it speaks, written down and proven byte-for-byte, and a driver that
 turns the ring into a health device on your own
 [tiny.technology](https://tiny.technology) account. Vitals go to your agent;
 memos land in your inbox, transcribed; the vendor app is no longer needed.
+
+**Vitals** — HR every 5 s, SpO₂, skin temperature, steps, sleep into `/health` on your account.
+**Memos** — tap the ring four times and talk; tiny transcribes it and answers (proven: question spoken into the ring → push reply in 28 s).
+**Voice & agent** — your agent reaches the ring (find · battery · measure HR/SpO₂ · record · memo pull) through the phone queue.
+When the ring goes quiet: [Troubleshooting](https://cagataycali.github.io/lord-the-ring/troubleshooting/) · the words this project uses: [Glossary](https://cagataycali.github.io/lord-the-ring/glossary/).
 
 ## What it does
 
