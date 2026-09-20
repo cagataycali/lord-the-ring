@@ -44,7 +44,7 @@
 
 {% block footer %}
   {% if page and page.meta and page.meta.template != "home.html" %}
-  <div class="family" aria-label="Family of projects and build">
+  <nav class="family" aria-label="Family of projects and build">
     <div class="family__inner md-grid">
       <p class="family__row">
         <span class="family__eyebrow">a body in the tiny family</span>
@@ -64,7 +64,7 @@
         <a class="family__pill" href="{{ config.repo_url }}/commits/main"><span class="family__k">source</span> main ⇢</a>
       </p>
     </div>
-  </div>
+  </nav>
   {% endif %}
   {{ super() }}
 {% endblock %}
