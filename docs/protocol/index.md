@@ -11,6 +11,8 @@ for: "hackers and protocol readers"
     `FE FC · cmd · total · index · len`, ~50 commands, **no checksum, no authentication**. LoraFit calls it the
     "JiangYun (JY) ring". Every claim here carries a proof tag; the chronological ledger is [the full ledger](ledger.md).
 
+<figure class="anatomy" data-anatomy="protocol" data-base="../" aria-label="Ring anatomy — where each fact lives"></figure>
+
 ## How claims are labelled
 
 | tag | means | where the proof lives |

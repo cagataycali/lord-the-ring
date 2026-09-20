@@ -143,6 +143,46 @@
     })
   }
 
+
+  // ── ring anatomy: the landing's ring render with hotspots that jump to the section that proves each fact.
+  // Rendered from JS on purpose: the labels repeat facts already on the page, so they must not count against the scan budget.
+  const ANATOMY = {
+    protocol: {
+      alt: 'The ring, three-quarter view: sensor window on the inner wall, band, radio in the shell',
+      spots: [
+        { x: 72.5, y: 28.5, n: 1, k: 'PPG window', v: 'HR · SpO₂ · temp — cmd 7 (0x07) opens live heart rate, proven on the metal', href: 'health/' },
+        { x: 50, y: 6.5, n: 2, k: 'Radio', v: 'one GATT service 56FF — write 33F3, notify 33F4, MTU 512', href: '#gatt-apk-live' },
+        { x: 9, y: 46, n: 3, k: 'Chip', v: 'Dialog / Renesas DA14xxx — SUOTA FEF5 is exposed: never write to it', href: '#radio-chip-advertising-live' },
+        { x: 91, y: 46, n: 4, k: 'Advertising', v: 'manufacturer 0x594A "JY", MAC in clear, name = model-last4', href: '#radio-chip-advertising-live' },
+        { x: 50, y: 92, n: 5, k: 'Trust', v: 'no checksum, no authentication — whoever connects first, owns it', href: 'framing/' },
+      ],
+    },
+  }
+  function anatomy(root) {
+    for (const fig of root.querySelectorAll('[data-anatomy]')) {
+      const spec = ANATOMY[fig.dataset.anatomy]
+      if (!spec || fig.querySelector('.anatomy__stage')) continue
+      const finish = sessionStorage.getItem('l-ring') === 'silver' ? 'silver' : 'black'
+      const base = fig.dataset.base || '../'
+      const spots = spec.spots.map((s) => `<a class="anatomy__spot" href="${s.href}" style="--x:${s.x}%;--y:${s.y}%" data-n="${s.n}" aria-label="${s.k}: ${s.v}"><span class="anatomy__dot">${s.n}</span></a>`).join('')
+      const legend = spec.spots.map((s) => `<li class="anatomy__row" data-n="${s.n}"><a href="${s.href}"><span class="anatomy__num">${s.n}</span><span class="anatomy__k">${s.k}</span><span class="anatomy__v">${s.v}</span></a></li>`).join('')
+      fig.innerHTML = `<div class="anatomy__stage"><img src="${base}assets/landing/ring-${finish}.webp" width="1145" height="951" alt="${spec.alt}" loading="lazy" decoding="async">${spots}</div><ol class="anatomy__legend">${legend}</ol>`
+      const rows = [...fig.querySelectorAll('.anatomy__row')], dots = [...fig.querySelectorAll('.anatomy__spot')]
+      const hi = (n) => { for (const el of [...rows, ...dots]) el.classList.toggle('is-hot', n != null && el.dataset.n === String(n)) }
+      for (const el of [...rows, ...dots]) {
+        el.addEventListener('pointerenter', () => hi(el.dataset.n)); el.addEventListener('pointerleave', () => hi(null))
+        el.addEventListener('focusin', () => hi(el.dataset.n)); el.addEventListener('focusout', () => hi(null))
+      }
+      // hash targets: open the row's <details> if the anchor lives inside one, then land on it
+      fig.addEventListener('click', (e) => {
+        const a = e.target.closest('a[href^="#"]'); if (!a) return
+        const t = root.querySelector(a.getAttribute('href')); if (!t) return
+        e.preventDefault(); let d = t.closest('details'); while (d) { d.open = true; d = d.parentElement?.closest('details') }
+        history.pushState(null, '', a.getAttribute('href')); t.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      })
+    }
+  }
+
   function diagrams(root) {
     const hosts = [...root.querySelectorAll('.mermaid')]
     if (!hosts.length) return
@@ -174,6 +214,7 @@
     steps(root)
     commands(root)
     diagrams(root)
+    anatomy(root)
   }
   if (window.document$?.subscribe) window.document$.subscribe(run)
   else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run)
