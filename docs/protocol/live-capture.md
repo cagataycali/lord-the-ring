@@ -12,14 +12,14 @@ for: "hackers capturing their own ring"
 
 ## Recipe (Pixel, Android 14+)
 
-| step | |
+| step | do |
 |---|---|
 | 1 | *Developer options* → **Enable Bluetooth HCI snoop log** → *Enabled* **and** the *snoop log socket* toggle on (`settings put secure bluetooth_hci_log 1` alone is not enough) |
 | 2 | `adb forward tcp:8872 tcp:8872` → `tools/capture.sh start lorafit` (background reader → `captures/btsnoop_lorafit_<ts>.log`) |
 | 3 | drive the app: connect, every screen, start/stop every measurement — `tools/capture.sh mark "tap Start HR"` per action → `captures/markers.jsonl` |
 | 4 | `tools/capture.sh stop` → decodes to `.att.jsonl` + `.txt` via `tools/btsnoop_att.py` (below) |
 
-The stream is standard **btsnoop v1** — the same framing as `btsnoop_hci.log` inside a bugreport, which also works.
+The stream is standard **btsnoop v1** — the same framing as `btsnoop_hci.log` inside a bugreport, which works.
 99 % of the bytes are advertising reports; the ATT traffic is tiny.
 
 !!! warning "The socket dies with the stack"

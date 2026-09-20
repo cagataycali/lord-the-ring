@@ -33,8 +33,9 @@
       off += size
       return `<span class="frame__cell frame__cell--${name}" title="${tip}"><b>${raw.map(hex).join(' ')}</b><small>${name}</small><i>${sub}</i></span>`
     })
-    const pl = payload.length
-      ? `<span class="frame__cell frame__cell--payload" title="payload — ${pl} byte${pl === 1 ? '' : 's'}${len !== pl ? ` (header says ${len})` : ''}"><b>${payload.map(hex).join(' ')}</b><small>payload</small><i>${pl} B</i></span>`
+    const n = payload.length
+    const pl = n
+      ? `<span class="frame__cell frame__cell--payload" title="payload — ${n} byte${n === 1 ? '' : 's'}${len !== n ? ` (header says ${len})` : ''}"><b>${payload.map(hex).join(' ')}</b><small>payload</small><i>${n} B</i></span>`
       : `<span class="frame__cell frame__cell--payload frame__cell--empty" title="no payload"><b>∅</b><small>payload</small><i>0 B</i></span>`
     el.innerHTML = (dir ? `<span class="frame__dir" aria-hidden="true">${dir === 'rx' ? '⇠' : '⇢'}</span>` : '') + cells.join('') + pl
     if (code.dataset.note) el.insertAdjacentHTML('beforeend', `<span class="frame__note">${code.dataset.note}</span>`)
@@ -245,6 +246,8 @@
     motion(root)
     // Material renders one unlabeled <nav class="md-code__nav"> per code block → axe landmark-unique; give each its own name
     root.querySelectorAll('.md-code__nav').forEach((n, i) => n.setAttribute('aria-label', `Code block ${i + 1} actions`))
+    // a wide table scrolls sideways inside .md-typeset__scrollwrap → keyboard users need to reach it (axe scrollable-region-focusable)
+    root.querySelectorAll('.md-typeset__scrollwrap').forEach((w) => { if (w.scrollWidth > w.clientWidth + 1) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'wide table, scrolls sideways') } })
   }
   if (window.document$?.subscribe) window.document$.subscribe(run)
   else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run)
