@@ -1,18 +1,18 @@
 /* ring.css — lord-the-ring site. Same palette family as sticky/fomo: paper, ink, one accent. */
 :root {
   --ink-0: #fbfbf9; --ink-1: #b9b9b4; --ink-2: #5c5c58; --ink-3: #141414;
-  --paper: #f3f2ee; --accent: #0e8fa8; --hairline: 1px solid rgba(20,20,20,.12);
+  --paper: #f3f2ee; --accent: #0e8fa8; --accent-ink: #0a6f83; --hairline: 1px solid rgba(20,20,20,.12);
   --md-primary-fg-color: var(--paper); --md-accent-fg-color: var(--accent);
 }
 [data-md-color-scheme="default"] {
   --md-default-bg-color: var(--paper); --md-default-fg-color: var(--ink-3);
   --md-default-fg-color--light: var(--ink-2); --md-default-fg-color--lighter: var(--ink-1);
   --md-primary-fg-color: var(--paper); --md-primary-bg-color: var(--ink-3);
-  --md-typeset-a-color: var(--accent); --md-code-bg-color: var(--ink-0);
+  --md-typeset-a-color: var(--accent-ink); --md-code-bg-color: var(--ink-0);
   --md-footer-bg-color: var(--ink-3); --md-footer-bg-color--dark: #0b0b0b;
 }
 [data-md-color-scheme="slate"] {
-  --ink-0: #1a1a1a; --ink-1: #5c5c58; --ink-2: #b9b9b4; --ink-3: #fbfbf9; --paper: #0f0f0f;
+  --ink-0: #1a1a1a; --ink-1: #5c5c58; --ink-2: #b9b9b4; --ink-3: #fbfbf9; --paper: #0f0f0f; --accent-ink: #3fb8cf;
   --hairline: 1px solid rgba(251,251,249,.14);
   --md-default-bg-color: var(--paper); --md-default-fg-color: var(--ink-3);
   --md-primary-fg-color: var(--ink-3); --md-primary-bg-color: var(--paper);
@@ -99,16 +99,20 @@
 /* ---- 3-minute site: reading-time badge, TL;DR box, compact details ---- */
 .md-typeset .rt-badge { font-family: var(--md-code-font-family); font-size: .62rem; letter-spacing: .04em; color: var(--ink-2); margin: -.6rem 0 1.2rem; text-transform: uppercase; }
 .md-typeset .admonition.tldr, .md-typeset .admonition.abstract { border: var(--hairline); border-left: 4px solid var(--accent); background: var(--ink-0); font-size: .78rem; border-radius: 12px; }
-.md-typeset .admonition.tldr > .admonition-title, .md-typeset .admonition.abstract > .admonition-title { background: transparent; font-family: var(--md-code-font-family); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); padding-left: 2.2rem; }
+.md-typeset .admonition.tldr > .admonition-title, .md-typeset .admonition.abstract > .admonition-title { background: transparent; font-family: var(--md-code-font-family); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-ink); padding-left: 2.2rem; }
 .md-typeset .admonition.tldr > .admonition-title::before, .md-typeset .admonition.abstract > .admonition-title::before { background-color: var(--accent); -webkit-mask-image: var(--md-admonition-icon--abstract); mask-image: var(--md-admonition-icon--abstract); }
 .md-typeset .admonition.tldr p, .md-typeset .admonition.abstract p { margin: .3em 0; }
 .md-typeset .admonition.tldr ul, .md-typeset .admonition.abstract ul { margin: .2em 0; }
 .md-typeset details { font-size: .74rem; }
 .md-typeset details > summary { font-weight: 600; }
 .md-typeset details > summary::after { opacity: .6; }
-.md-typeset .rt-badge .rt-for { color: var(--accent); text-transform: none; letter-spacing: 0; }
+.md-typeset .rt-badge .rt-for { color: var(--accent-ink); text-transform: none; letter-spacing: 0; }
 /* glossary: definition list as a two-column grid on wide screens, stacked on phones */
 .md-typeset .glossary dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem 1.25rem; align-items: baseline; }
 .md-typeset .glossary dl dt { font-weight: 650; font-family: var(--md-code-font-family); font-size: .78rem; color: var(--ink-3); }
 .md-typeset .glossary dl dd { margin: 0 0 .5rem; font-size: .78rem; color: var(--ink-2); }
 @media (max-width: 44em) { .md-typeset .glossary dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; } .md-typeset .glossary dl dd { margin-bottom: .9rem; } }
+
+/* a11y: links in prose are underlined, not colour-only (axe link-in-text-block); AA contrast via --accent-ink */
+.md-typeset :is(p, li, dd, td) a:not(.l-btn):not(.md-button) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.md-typeset :is(p, li, dd, td) a:not(.l-btn):not(.md-button):hover { text-decoration-color: currentColor; }

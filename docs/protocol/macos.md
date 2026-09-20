@@ -15,7 +15,7 @@ Why: the ring advertises HID `0x1812` with Apple PnP ids (`05AC:0220`) and itsel
 
 ## Consequences
 
-| | |
+| field | value |
 |---|---|
 | **phones go blind** | LoraFit and the tiny app scan into silence. Forget the device in System Settings, then keep CoreBluetooth apps off it. `blueutil` cannot remove LE bonds; read them with `/usr/sbin/system_profiler SPBluetoothDataType` |
 | **the Mac gets a gift** | `retrieveConnectedPeripheralsWithServices([56FF])` returns the held ring; `BleakClient(device).connect()` attaches in ~10 ms — `ring-cli battery` end-to-end in 0.28 s instead of ~10 s. Several processes can attach at once; detaching keeps the system link. `Ring.__aenter__` tries this first (`ring.transport.system_connected_rings()`) |

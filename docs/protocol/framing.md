@@ -34,7 +34,7 @@ rejects a frame whose length is not `10 + len`.
 
 ## Multi-packet replies
 
-| | |
+| field | value |
 |---|---|
 | history `33` `34` `36` | a run of `total=1, index=1` frames, each holding several fixed-size **items**, closed by a **terminator** `42` / `43` / `45` carrying the day's 00:00. Empty day = terminator alone. Today's sleep may come with **no `43`** → idle-close after 3 s |
 | audio `0x32` `0x33` `0x34` | the true multi-packet case: `total/index` count the packets of one recording; every packet keeps its header, so the driver passes them through (`PASSTHROUGH_CMDS`) instead of gluing |

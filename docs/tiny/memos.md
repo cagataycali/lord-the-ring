@@ -22,7 +22,7 @@ for: "tiny users"
  "data_base64": "T2dnUwAC…"}
 ```
 
-| | |
+| field | value |
 |---|---|
 | limits | ≤ 8 MB; **sha256 dedupe** — the same memo posted twice returns the first id (`200`), so gateways retry safely |
 | storage | R2 under the owner; inbox item `ring_memo` with `attachments[{url, media_id, duration_s}]` + push |

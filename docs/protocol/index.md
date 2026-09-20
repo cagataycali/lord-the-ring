@@ -22,7 +22,7 @@ Anything carrying only **[APK]** is *not yet proven on the metal* and is written
 
 ## Radio, chip, advertising [LIVE]
 
-| | |
+| field | value |
 |---|---|
 | chip | **Dialog / Renesas DA14xxx** — the GATT table carries SUOTA service `FEF5`. **Never write to it** |
 | PnP ID `2A50` | `01 ac05 2002 1001` → vendor `0x05AC`, product `0x0220`, plus HID `0x1812` → macOS bonds it as a *Mouse* ([transport](macos.md)) |

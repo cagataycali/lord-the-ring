@@ -12,7 +12,7 @@ for: "anyone — the whole project on one page"
 
 ## 1 · What the ring is
 
-| | |
+| field | value |
 |---|---|
 | **Sold as** | "SMART RING · AI Recording Ring / AI Translation Ring", ~$30, a dozen brand names, app **LoraFit** |
 | **Inside** | HR3918 optical HR/SpO₂/skin-temp sensor · microphone + flash for voice memos · Dialog DA14xxx BLE radio · motion for steps/sleep · vibration motor |
@@ -25,7 +25,7 @@ for: "anyone — the whole project on one page"
 
 Every ✅ on this site has bytes behind it: **[APK]** read from the decompiled app, **[CAPTURE]** seen on the air between LoraFit and a ring, **[LIVE]** sent by this driver with the reply kept in `evidence/*.jsonl`.
 
-| | count / fact |
+| area | count / fact |
 |---|---|
 | commands mapped | **52** rows in the [command reference](protocol/commands.md) — 28 ✅ live, 6 📡 on air, 16 📖 APK-only, 2 ⛔ never sent |
 | vitals | live HR every ~5 s (cmd 7 → 11 ticks → 17 end), SpO₂ (23/24), skin temp, steps, 300 s sleep buckets, day history with terminators 42/43/45 |

@@ -36,7 +36,7 @@ flowchart LR
 
 ## Identity
 
-| | |
+| field | value |
 |---|---|
 | gateway → worker | the gateway's **fleet device token** (`~/.tiny/device.json`; Keychain / encrypted prefs on a phone), never a session cookie; revocable from Devices |
 | ring → account | one **health device** row `hd_…` per MAC with a label you choose — the agent says "silver ring", never the MAC |

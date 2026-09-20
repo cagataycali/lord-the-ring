@@ -18,7 +18,7 @@ use_device invoke "Silver ring" "battery"  ──▶  worker /ring/<hd>/api/chat
 use_device list  ──▶  online: last sync < 15 min · capabilities: find battery status measure_hr measure_spo2 set_auto_hr sync memo_pull record
 ```
 
-| | |
+| field | value |
 |---|---|
 | source of truth | `health_devices` — the fleet row is read-only, never carries a secret, cannot be revoked separately |
 | routes the worker hosts | `/ring/<hd>/api/telemetry` (battery, charging, last HR/SpO₂/temp, steps, firmware, last sync) · `/ring/<hd>/api/chat` (a prompt → the ring verb it names → result sentence) |
