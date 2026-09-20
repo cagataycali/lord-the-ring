@@ -4,6 +4,7 @@
     python3 tools/gen_cli_docs.py            # writes docs/driver/cli.md
     python3 tools/gen_cli_docs.py --check    # exit 1 if the page is stale (CI)
 """
+import difflib
 import os
 import re
 import subprocess
@@ -112,6 +113,7 @@ def main() -> None:
     if "--check" in sys.argv:
         cur = OUT.read_text() if OUT.exists() else ""
         if cur != doc:
+            sys.stderr.writelines(difflib.unified_diff(cur.splitlines(True), doc.splitlines(True), "docs/driver/cli.md", "ring-cli --help"))
             sys.exit(f"{OUT.relative_to(ROOT)} is stale — run python3 tools/gen_cli_docs.py")
         print(f"{OUT.relative_to(ROOT)}: up to date ({len(names)} commands)")
         return
