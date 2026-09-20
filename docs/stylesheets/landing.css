@@ -268,7 +268,8 @@ html:not(.l-js) .l-stage { --p: 1; }
 @media (max-width: 60em) {
   .l-loop.l-stage { height: 260vh; height: 260dvh; }
   .l-transcript { white-space: normal; font-size: 1.25rem !important; text-align: center; } .l-caret { display: none; }
-  .l-blk::after { font-size: .5rem; } .l-blk--head::after { content: "u32"; }
+  .l-blk::after { content: "40"; font-size: .5rem; } .l-blk--head::after { content: "u32"; }
+  .l-chip { min-width: 0; width: 76vw; max-width: 76vw; } .l-chip__read { font-size: .88rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .l-blk, .l-wave, .l-transcript, .l-push { --t: 1; transform: none; opacity: 1; } .l-caret { display: none; }
