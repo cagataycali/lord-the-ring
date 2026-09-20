@@ -72,7 +72,7 @@
         <li style="--i:3"><b>07 00</b><span>cmd 7 — <em>open heart rate</em></span></li>
         <li style="--i:5"><b>01 00</b><span>total — 1</span></li>
         <li style="--i:7"><b>01 00</b><span>index — 1</span></li>
-        <li style="--i:9"><b>00 00</b><span>len — no payload, no key, no checksum</span></li>
+        <li style="--i:9"><b>00 00</b><span>len — no payload, no checksum</span></li>
       </ol>
 
       <p class="l-reply">
@@ -90,7 +90,7 @@
   <section class="l-ticker" id="ticker" aria-labelledby="l-tick-h">
     <div class="l-ticker__head">
       <h2 id="l-tick-h">Every byte, decoded.</h2>
-      <p>Fourteen captured frames. The one under the needle reads itself.</p>
+      <p>Fourteen captured frames; the needle reads them.</p>
     </div>
     <div class="l-ticker__viewport" aria-hidden="true">
       <div class="l-ticker__needle"></div>
@@ -125,13 +125,22 @@
     </div>
   </section>
 
+  {# ---------------------------------------------------------------- T3 live Web Bluetooth demo (ring-web.js renders the card) #}
+  <section class="l-live" id="live" aria-labelledby="l-live-h">
+    <div class="l-live__head">
+      <p class="l-stage-kicker">Live · Web Bluetooth</p>
+      <h2 id="l-live-h">Have one? Talk to it.</h2>
+    </div>
+    <div class="l-live__card" id="l-live-card"><noscript>JavaScript required.</noscript></div>
+  </section>
+
   {# ---------------------------------------------------------------- facts strip #}
   <section class="l-strip" aria-label="Protocol facts">
     <div class="l-facts l-facts--strip">
       <div class="l-fact"><b>56FF</b><span>one GATT service · write <code>33F3</code> · notify <code>33F4</code></span></div>
-      <div class="l-fact"><b>10 B</b><span>header <code>FE FC · cmd · total · index · len</code>, then payload</span></div>
-      <div class="l-fact"><b>Opus</b><span>16 kHz mono, 12 × 40-byte frames per packet</span></div>
-      <div class="l-fact"><b>0 keys</b><span>no auth, no checksum — the ring trusts anyone in range</span></div>
+      <div class="l-fact"><b>10 B</b><span>header <code>FE FC · cmd · total · index · len</code> + payload</span></div>
+      <div class="l-fact"><b>Opus</b><span>16 kHz mono, 12 × 40 B frames per packet</span></div>
+      <div class="l-fact"><b>0 keys</b><span>no auth, no checksum — anyone in range</span></div>
     </div>
   </section>
 
@@ -197,7 +206,7 @@ health_* · ring_command`"]
 record · memo_pull" .-> W
   W -. "claim loop" .-> P
   P -. "write 33F3" .-> R</pre>
-    <p class="l-caption">BLE to the phone, HTTPS to your account, a job to your agent — commands come back the same way. <a href="{{ 'tiny/' | url }}">The tiny side →</a></p>
+    <p class="l-caption">BLE to the phone, HTTPS to your account, a job to your agent — commands return the same way. <a href="{{ 'tiny/' | url }}">The tiny side →</a></p>
   </section>
 
   {# ---------------------------------------------------------------- proven #}
@@ -219,7 +228,7 @@ record · memo_pull" .-> W
   </section>
 
   {# ---------------------------------------------------------------- footer #}
-  <section class="l-footer">
+  <section class="l-footer" aria-label="Family of projects">
     <p class="l-family">A body in the tiny family —
       <a href="https://cagataycali.github.io/scout-the-rover/">scout</a>
       <a href="https://cagataycali.github.io/sticky-the-reterminal/">sticky</a>
@@ -235,6 +244,7 @@ record · memo_pull" .-> W
 </div>
 <script src="{{ 'js/landing/landing.js' | url }}" defer></script>
 <script type="module" src="{{ 'js/landing/ticker.js' | url }}"></script>
+<script type="module" src="{{ 'js/landing/ring-web.js' | url }}"></script>
 <script type="module">
   // Material only boots mermaid inside article content; the landing renders its own diagram — lazily, when it is near.
   const el = document.getElementById("l-arch"); const src = el.textContent;
