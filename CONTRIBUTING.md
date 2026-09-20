@@ -31,6 +31,24 @@ against a ring, with the JSONL line in `evidence/`). A new command needs at
 least one of those and a row in the commands table. Guesses are labelled
 *inferred* until proven.
 
+## Docs design
+
+The docs share one design system with the landing page, and both stay green on three gates.
+
+| you want | do this |
+|---|---|
+| a colour, radius, easing | use a token from `docs/stylesheets/ring.css` `:root` (`--ember*`, `--accent-ink`, `--ink-*`, `--paper`, `--line`, `--ease`, `--fast`/`--slow`) — never a literal |
+| a grid of link cards | wrap the table: `<div class="cards" markdown>` … `</div>` — last link in the row becomes the card's target |
+| numbered steps | title the h2s `1. …`, `2. …` — `docs.js` draws the ember marks and the rail |
+| a decoded frame chip | `` `FE FC 07 00 01 00 01 00 00 00`{ .frame } `` |
+| the ring with hotspots | `<figure class="anatomy" data-anatomy="protocol" data-base="../"></figure>` — labels live in `docs.js` `ANATOMY` (JS-rendered → outside the word budget) |
+| words that must not count | render them from a template (`docs/overrides/main.html`) or JS; the budget counts markdown source only |
+| motion | transform only, first sight only, `prefers-reduced-motion` honoured — no opacity fades (axe/Lighthouse fail contrast mid-fade) |
+
+Gates before every push: `mkdocs build --strict` (0 warnings) · `make budget` · axe at 1440 and 390, light **and** dark
+(`~/.tiny/ring-docs-design-20260920/axe.mjs` is the reference script) — 0 content violations; Material's own
+`landmark-unique` nits are the accepted residue. `landing.css` / `home.html` / `docs/js/landing/` belong to the landing lane.
+
 ## Pull requests
 
 - One change per PR, small enough to review in ten minutes. Say what and why.

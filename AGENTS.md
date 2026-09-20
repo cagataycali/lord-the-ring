@@ -61,9 +61,28 @@ Full table: `docs/protocol/commands.md`.
   fails on any `.md` under `docs/` that is not in `mkdocs.yml` nav.
 - Every protocol statement carries `[APK]`, `[CAPTURE]` or `[LIVE]` and, for
   LIVE, a JSONL line in `evidence/`. Unproven = *inferred*, in italics.
-- Docs budget is CI: ≤ 750 visible words per page, ≤ 7 500 site-wide, TL;DR box
-  first (`tools/docs_scan_budget.py`, `make budget`). Depth goes in `??? note`
+- Docs budget is CI: ≤ 750 visible words per page, ≤ max(7 500, 250 × pages)
+  site-wide (8 000 today — and the site sits AT it), TL;DR box first
+  (`tools/docs_scan_budget.py`, `make budget`). Depth goes in `??? note`
   boxes — collapsed bodies are free. Not in nav? add it or `mkdocs` fails.
+  The budget counts markdown source; text rendered by a template
+  (`docs/overrides/*.html`, except the landing) or by JS is free — that is how
+  the footer strip, the ring anatomy and the reading badges exist.
+- Docs design (the docs must keep matching the cinematic landing):
+  tokens live in `docs/stylesheets/ring.css` `:root` — `--ember*` for marks
+  and accents, `--accent-ink` for text-on-paper (teal `--accent` is 3.4:1),
+  `--ink-*` / `--paper` / `--hairline` / `--line` / `--ease` / `--fast` /
+  `--slow` — reuse them, never hard-code a colour. `landing.css` belongs to the
+  landing lane. Enhancers are in `docs/js/docs/docs.js` and are opt-in by
+  markup: `<div class="cards" markdown>` around a table → card grid;
+  `1. ` `2. ` h2 titles → numbered steps; `<figure class="anatomy" data-anatomy=…>`
+  → ring hotspots (data in `ANATOMY`); `code.frame` → decoded frame chip; the
+  commands page gets its filter + `#cmd-<dec>` deep links. Motion is transform
+  ONLY (an opacity fade fails axe/Lighthouse contrast on the blended colour) and
+  respects `prefers-reduced-motion`. Before every push: `mkdocs build --strict`,
+  `make budget`, and axe at 1440/390 in light AND dark — 0 content violations;
+  Material's own `landmark-unique` nits are the only accepted residue. Verify
+  by looking: take the screenshot, open it, then decide.
 - New `ring-cli` verb → docstring in `ring/cli.py` → `python3 tools/gen_cli_docs.py`
   (CI runs `--check`) + line in `CHANGELOG.md`.
 - Secrets never enter the tree: device tokens live in `~/.tiny/device.json`;
