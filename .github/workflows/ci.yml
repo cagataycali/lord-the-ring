@@ -12,6 +12,7 @@ jobs:
       - run: ruff check ring tests tools
       - run: pytest -q
       - run: ring-cli --help
+      - run: python3 tools/gen_cli_docs.py --check   # docs/driver/cli.md must match --help
   docs-build:
     runs-on: ubuntu-latest
     steps:

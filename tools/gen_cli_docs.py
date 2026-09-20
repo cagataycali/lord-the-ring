@@ -2,6 +2,7 @@
 """Regenerate docs/driver/cli.md from `ring-cli --help` (typer). Run after adding or changing a command.
 
     python3 tools/gen_cli_docs.py            # writes docs/driver/cli.md
+    python3 tools/gen_cli_docs.py --check    # exit 1 if the page is stale (CI)
 """
 import os
 import re
@@ -18,6 +19,7 @@ if not Path(CLI).exists():
 
 HEAD = """---
 description: "Every ring-cli command with its options — generated from the CLI's own --help."
+for: "people holding the ring"
 ---
 
 # CLI reference
@@ -107,6 +109,12 @@ def main() -> None:
     if not names:
         sys.exit("no commands parsed — is ring-cli installed in this venv?")
     doc = HEAD + "\n".join(section(n) for n in names)
+    if "--check" in sys.argv:
+        cur = OUT.read_text() if OUT.exists() else ""
+        if cur != doc:
+            sys.exit(f"{OUT.relative_to(ROOT)} is stale — run python3 tools/gen_cli_docs.py")
+        print(f"{OUT.relative_to(ROOT)}: up to date ({len(names)} commands)")
+        return
     OUT.write_text(doc)
     print(f"{OUT.relative_to(ROOT)}: {len(names)} commands")
 
