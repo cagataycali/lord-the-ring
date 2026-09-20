@@ -55,6 +55,28 @@
     memo.addEventListener("pause", stop); memo.addEventListener("ended", stop);
   }
 
+
+  // ---- easter eggs (T4) --------------------------------------------------------------------------------------------
+  // 1) tap the hero ring four times, fast — the ring's own memo gesture — and the memo plays, the page jumps to the loop
+  const ringwrap = document.querySelector(".l-ringwrap");
+  if (ringwrap && memo) {
+    let taps = [];
+    ringwrap.addEventListener("click", () => {
+      const now = performance.now(); taps = taps.filter((t) => now - t < 1600); taps.push(now);
+      ringwrap.classList.remove("is-tap"); void ringwrap.offsetWidth; ringwrap.classList.add("is-tap");
+      if (taps.length >= 4) { taps = []; ringwrap.classList.add("is-memo"); document.getElementById("loop")?.scrollIntoView({ behavior: reduce.matches ? "instant" : "smooth", block: "end" }); setTimeout(() => { memo.currentTime = 0; memo.play().catch(() => {}); ringwrap.classList.remove("is-memo"); }, reduce.matches ? 0 : 900); }
+    });
+  }
+  // 2) type  f e f c  anywhere (not in a field) — raw mode: every byte on the page burns ember and the ticker runs 4×; type again to leave
+  //    (capture phase: Material binds `f` to search focus — swallow keys only while they extend the word; `s` and `/` still open search)
+  let typed = "";
+  addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea, select, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) { typed = ""; return; }
+    const next = typed + e.key.toLowerCase();
+    if ("fefc".startsWith(next)) { typed = next; e.stopPropagation(); e.preventDefault(); if (typed === "fefc") { typed = ""; document.body.classList.toggle("is-raw"); } }
+    else typed = "fefc".startsWith(e.key.toLowerCase()) ? e.key.toLowerCase() : "";
+  }, true);
+
   // ?ring=black|silver swaps the hero render (also remembered for the session)
   try {
     const q = new URLSearchParams(location.search).get("ring");

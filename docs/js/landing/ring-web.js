@@ -168,3 +168,17 @@ function render(next) {
 }
 if (el) { render("idle"); if (!supported) el.closest("section")?.classList.add("is-unsupported"); }
 window.ringWeb = { state, actions: (n, ...a) => run(n, ...a), demo, stopDemo, disconnect };
+// 3) devtools egg — the codec is yours
+import("./ring-codec.js").then((codec) => {
+  window.ring = { codec, web: window.ringWeb, ticker: () => window.ringTicker };
+  console.log("%c" + [
+    "        .-\"\"\"-.        FE FC 07 00 01 00 01 00 00 00",
+    "      .'       '.      that is all it takes to open the optical sensor.",
+    "     /   .---.   \\     ",
+    "    |   /  o  \\   |    window.ring.codec.describe(window.ring.codec.parse(window.ring.codec.hexToBytes('fefc0b0001000100070029fa656900005f')))",
+    "    |   \\     /   |    window.ring.web.demo()            replay the captured frames",
+    "     \\   '---'   /     window.ring.web.actions('buzz')   (once connected)",
+    "      '.       .'      ",
+    "        '-...-'        tap the hero ring 4×  ·  type  fefc  ·  ?ring=silver",
+  ].join("\n"), "font-family: ui-monospace, Menlo, monospace; color: #ff8a2a");
+});

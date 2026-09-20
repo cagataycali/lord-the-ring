@@ -302,3 +302,13 @@ html:not(.l-js) .l-stage { --p: 1; }
 .l-guard h3 { margin: 0 0 .6rem; font-size: 1.4rem; letter-spacing: -.02em; } .l-guard p { margin: .4rem 0; font-size: .95rem; color: var(--ink-2); } .l-guard ul { margin: .4rem 0 .6rem 1.1rem; padding: 0; font-size: .9rem; columns: 2; }
 .l-guard code { font-size: .8rem; } .l-guard__note { font-size: .85rem !important; } .l-guard__row { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
 @media (max-width: 40em) { .l-live__grid { grid-template-columns: 1fr 1fr; } .l-tile--hr { grid-column: 1 / -1; } .l-guard ul { columns: 1; } .l-act--sm { margin-left: 0; } }
+
+/* ---- easter eggs -------------------------------------------------------------------------------------- */
+.l-ringwrap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.l-ringwrap.is-tap .l-ring { animation: l-tap .35s var(--ease); } @keyframes l-tap { 40% { transform: scale(.97); } }
+.l-ringwrap.is-memo .l-ring { filter: drop-shadow(0 0 28px var(--ember-hot, #ff8a2a)); transition: filter .4s; }
+body.is-raw .l-byte, body.is-raw .l-chip__hex, body.is-raw .l-reply code, body.is-raw .l-fact b, body.is-raw code { color: var(--ember-hot, #ff8a2a) !important; text-shadow: 0 0 10px var(--ember-glow, rgba(255,140,42,.45)); }
+body.is-raw .is-rolling .l-ticker__row { animation-duration: calc(var(--dur, 45s) / 4); }
+body.is-raw .l-chip__read, body.is-raw .l-ticker__read { font-family: var(--md-code-font-family); }
+body.is-raw::after { content: "raw"; position: fixed; right: 1rem; bottom: 1rem; z-index: 50; font: 600 .7rem/1 var(--md-code-font-family); letter-spacing: .1em; text-transform: uppercase; color: var(--ember-hot, #ff8a2a); border: 1px solid currentColor; border-radius: 999px; padding: .4rem .7rem; }
+@media (prefers-reduced-motion: reduce) { .l-ringwrap.is-tap .l-ring { animation: none; } }
