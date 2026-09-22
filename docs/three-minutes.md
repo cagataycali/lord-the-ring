@@ -65,7 +65,7 @@ finger ──BLE──▶ gateway (tiny iOS/Android app, or ring-cli bridge on a
 |---|---|
 | first real night of sleep | the stage mapping (quality/motion codes) is provisional until compared with a worn night |
 | live mic stream off the charger | proven as a fallback file so far; the `0x32/0x33` stream is next on metal |
-| real button tap codes | `cmd 40` codes 1/2 seen synthetically, not yet from a finger |
+| real button tap codes | **from a finger 2026-09-22**: worn Silver ring, tap sequence → `cmd 40` `01` then `02` pairs (5 frames in one batch, then another pair); which touch (tap vs press) maps to which pair, and the ms between edges, still to read from the tiny iOS harness log |
 | alarms | `cmd 55` says both rings lack alarm support — hardware, not us |
 | battery runtime | never measured end to end |
 

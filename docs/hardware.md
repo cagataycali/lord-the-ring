@@ -33,7 +33,7 @@ for: "the curious and anyone opening the ring"
 |---|---|---|
 | **tap 4×** quickly | vibrates once, starts a **voice memo** to flash | state `0x10` in cmd 0x2F; file count +1 when done |
 | tap 4× again | vibrates, stops | `0x3D` count; `0x36 <n>` after a pull |
-| single press (button) | — | cmd 40 event `01`; release `02 → 00` |
+| single press (button) | — | cmd 40 event `01`; release `02 → 00` — **[LIVE 2026-09-22]** first pairs from a worn ring (tiny iOS gateway, `ring_button` events); the ring has no button, so this is the touch/tap detector. 4 quick taps stay the firmware's memo gesture — a clicker built on cmd 40 must reset at the 4th tap |
 | `ring-cli find` | vibrates | cmd 4 echo `01` |
 | set on the cradle | charging | cmd 6 `charging = 1`, pushed every ~30 s |
 
