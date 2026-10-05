@@ -44,3 +44,33 @@
 {"dir": "rx-frame", "flag": 17, "key": "0609", "kf": 0, "data": "", "ts": 1791158544.094264}
 {"kind": "measure-off", "live_rows": 0, "ts": 1791158544.094412}
 {"kind": "done", "pushes": 0, "ts": 1791158545.0952141}
+{"dir": "tx", "raw": "ab010007e57203022000000001", "note": "session", "ts": 1791158684.707189}
+{"dir": "rx", "raw": "ab11000444b803022000", "ts": 1791158684.735522}
+{"dir": "rx-frame", "flag": 17, "key": "0302", "kf": 32, "data": "00", "ts": 1791158684.73615}
+{"dir": "tx", "raw": "ab0100033ca7020b10", "note": "get-vibration-count", "ts": 1791158684.736678}
+{"dir": "rx", "raw": "ab110005d03a020b100303", "ts": 1791158684.7655838}
+{"dir": "rx-frame", "flag": 17, "key": "020b", "kf": 16, "data": "0303", "ts": 1791158684.76613}
+{"dir": "tx", "raw": "ab010004b68102340001", "note": "find-device#0", "ts": 1791158684.767562}
+{"dir": "rx", "raw": "ab11000300b7023400", "ts": 1791158684.795996}
+{"dir": "rx-frame", "flag": 17, "key": "0234", "kf": 0, "data": "", "ts": 1791158684.796538}
+{"kind": "find-device", "n": 0, "acked": true, "ts": 1791158684.796869}
+{"dir": "tx", "raw": "ab010004b68102340001", "note": "find-device#1", "ts": 1791158687.7982929}
+{"dir": "rx", "raw": "ab11000300b7023400", "ts": 1791158687.829479}
+{"dir": "rx-frame", "flag": 17, "key": "0234", "kf": 0, "data": "", "ts": 1791158687.829976}
+{"kind": "find-device", "n": 1, "acked": true, "ts": 1791158687.8302379}
+{"dir": "tx", "raw": "ab010004b68102340001", "note": "find-device#2", "ts": 1791158690.83233}
+{"dir": "rx", "raw": "ab11000300b7023400", "ts": 1791158690.869365}
+{"dir": "rx-frame", "flag": 17, "key": "0234", "kf": 0, "data": "", "ts": 1791158690.869658}
+{"kind": "find-device", "n": 2, "acked": true, "ts": 1791158690.869811}
+{"dir": "tx", "raw": "ab0100086f9f0613000103000000", "note": "vib m1s3", "ts": 1791158693.870772}
+{"kind": "vibrate", "mode": 1, "strength": 3, "acked": false, "ts": 1791158696.8723571}
+{"dir": "tx", "raw": "ab0100086fdb0613000203000000", "note": "vib m2s3", "ts": 1791158699.373282}
+{"kind": "vibrate", "mode": 2, "strength": 3, "acked": false, "ts": 1791158702.3789482}
+{"dir": "tx", "raw": "ab010008ffb6061300ff00000000", "note": "vib m255s0", "ts": 1791158704.880613}
+{"kind": "vibrate", "mode": 255, "strength": 0, "acked": false, "ts": 1791158707.883879}
+{"dir": "tx", "raw": "ab010005153b020b000303", "note": "set-vib level3 count3", "ts": 1791158710.385288}
+{"dir": "rx", "raw": "ab110003f0a6020b00", "ts": 1791158710.417547}
+{"dir": "rx-frame", "flag": 17, "key": "020b", "kf": 0, "data": "", "ts": 1791158710.418242}
+{"dir": "tx", "raw": "ab010004b68102340001", "note": "find-device-after-set", "ts": 1791158710.418677}
+{"dir": "rx", "raw": "ab11000300b7023400", "ts": 1791158710.4460459}
+{"dir": "rx-frame", "flag": 17, "key": "0234", "kf": 0, "data": "", "ts": 1791158710.446667}
