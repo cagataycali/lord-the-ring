@@ -149,3 +149,8 @@ A body in the <b>tiny</b> family:
 <a href="https://github.com/cagataycali/raspberry-the-pi">raspberry-the-pi</a> ·
 <b>lord-the-ring</b>
 </sub></p>
+
+## Second family: RWfit SY15-B
+
+The `SY15-B` (Shenzhen Ruiwo, app RWfit) speaks the vendor-published RW SDK v2 protocol (`AB` frames, CRC-16/ARC) — `docs/PROTOCOL-SY15.md`.
+`ring-cli sy15 battery|steps|find|hr|spo2|sync …` drives it from the Mac; macOS keeps it connected so the phone never has to let go.

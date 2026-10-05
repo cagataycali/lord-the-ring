@@ -262,3 +262,86 @@ def dec_measure_status(f: Frame) -> dict | None:
     if f.key != KEY_MEASURE or len(d) < 3:
         return None
     return {"type": d[0], "raw_status": d[2], "completed": d[2] == 0}
+
+
+# ── function menu (0263) and history ────────────────────────────────────────────────────────────
+
+KEY_HIST_BP = 0x0504
+KEY_HIST_TEMP = 0x0508
+KEY_HIST_HRV = 0x050A
+KEY_HIST_STRESS = 0x050D
+
+# SDK VN(): payload offsets (payload includes the 3-byte triple; data offset = payload offset - 3), bit n of that byte.
+MENU_BITS = {
+    "addressBook": (0x03, 0), "msgNotification": (0x04, 0), "takePhoto": (0x05, 0), "dnd": (0x06, 0), "ledLight": (0x07, 0),
+    "wearDir": (0x08, 0), "healthMonitor": (0x0A, 0), "setBtName": (0x0B, 0), "findDevice": (0x0C, 0), "recovery": (0x0D, 0),
+    "powerOff": (0x0E, 0), "alarm": (0x19, 0), "appFrontAndBack": (0x1E, 0), "supportHrReminder": (0x20, 0),
+    "supportBoReminder": (0x20, 1), "supportUnitSetting": (0x21, 2), "supportMotoVibrationLevel": (0x22, 0),
+    "supportAlarmVibrationDuration": (0x22, 1), "supportVibrationInterval": (0x22, 2), "supportVibrationControl": (0x22, 5),
+    "supportSensorRawACC": (0x23, 0), "supportSensorRawPPG": (0x23, 1), "supportPPGMonitoring": (0x25, 0),
+    "supportTemperatureMonitoring": (0x25, 1), "supportRecording": (0x26, 0), "supportDevicePasswordAuth": (0x2C, 0),
+    "supportDeviceChallenge": (0x2C, 1), "healthDataSwitchEnabled": (0x53, 0),
+    "step": (0x54, 0), "hr": (0x55, 0), "bloodPress": (0x56, 0), "sleep": (0x57, 0), "workout": (0x58, 0), "bloodOxy": (0x59, 0),
+    "hrv": (0x5A, 0), "pressure": (0x5B, 0), "bloodSugar": (0x5C, 0), "temperature": (0x5E, 0),
+}
+
+
+def dec_menu_bytes(data: bytes) -> dict:
+    """0263 reply → feature flags (SDK VN; payload must be ≥ 0x5F bytes = data ≥ 0x5C)."""
+    out: dict = {"length": len(data), "raw": data.hex()}
+    if len(data) < 0x5C:
+        out["short"] = True
+    flags = {}
+    for name, (off, bit) in MENU_BITS.items():
+        i = off - 3
+        flags[name] = bool(len(data) > i and (data[i] >> bit) & 1)
+    health_on = flags.pop("healthDataSwitchEnabled")
+    for k in ("step", "hr", "bloodPress", "sleep", "workout", "bloodOxy", "hrv", "pressure", "bloodSugar", "temperature"):
+        flags[k] = health_on and flags[k]
+    out.update(flags)
+    out["activityDataInterval"] = data[0x2B - 3] if len(data) > 0x2B - 3 and data[0x2B - 3] > 0 else 60
+    out["requires_password"] = flags["supportDevicePasswordAuth"]
+    return out
+
+
+def dec_menu(f: Frame) -> dict:
+    return dec_menu_bytes(f.data)
+
+
+HIST_KINDS = {KEY_HIST_HR: "heart_rate", KEY_HIST_SPO2: "spo2", KEY_HIST_HRV: "hrv", KEY_HIST_STRESS: "stress",
+              KEY_HIST_TEMP: "temperature", KEY_HIST_BP: "blood_pressure"}
+
+
+def dec_history(key: int, body: bytes) -> list[dict]:
+    """Joined history pages (data after the triple) → records.
+    05xx vitals: 6-byte rows like live (SDK Vf). 0502 steps: 16-byte hourly rows (SDK Vg). 0505 sleep: 5-byte rows
+    [ts u32, mode] (SDK VI) — kept raw-ish: mode 1 deep, 2 light, 3/0 awake, 4 rem, 0x11 session start, 0x22 session end."""
+    out: list[dict] = []
+    if key in HIST_KINDS:
+        kind = HIST_KINDS[key]
+        i = 0
+        while i + 6 <= len(body):
+            ts = local_ts(int.from_bytes(body[i:i + 4], "big"))
+            if kind == "blood_pressure":
+                val = {"sys": body[i + 4], "dia": body[i + 5]}
+            elif kind == "temperature":
+                val = body[i + 4] + (body[i + 5] // 10) / 10
+            else:
+                val = body[i + 4]
+            if val and val != 0:
+                out.append({"kind": kind, "ts": ts, "value": val})
+            i += 6
+    elif key == KEY_HIST_STEPS:
+        i = 0
+        while i + 16 <= len(body):
+            out.append({"kind": "steps_hour", "ts": local_ts(int.from_bytes(body[i:i + 4], "big")),
+                        "steps": int.from_bytes(body[i + 5:i + 8], "big"),
+                        "calories_kcal": int.from_bytes(body[i + 8:i + 12], "big") // 10,
+                        "distance_m": int.from_bytes(body[i + 12:i + 16], "big") // 10000})
+            i += 16
+    elif key == KEY_HIST_SLEEP:
+        i = 0
+        while i + 5 <= len(body):
+            out.append({"kind": "sleep", "ts": local_ts(int.from_bytes(body[i:i + 4], "big")), "mode": body[i + 4]})
+            i += 5
+    return out

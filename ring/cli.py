@@ -9,8 +9,10 @@ import typer
 
 from . import commands as C
 from .transport import Evidence, Ring, decode_mfr, find_ring, system_connected_rings
+from .sy15 import sy15_app
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
+app.add_typer(sy15_app, name="sy15", help="RWfit SY15-B ring family (RW SDK v2 protocol) — see docs/PROTOCOL-SY15.md")
 ADDR = typer.Option(None, "--address", "-a", help="CoreBluetooth UUID / MAC of the ring (else auto-scan)")
 EVID = typer.Option("evidence/raw.jsonl", "--evidence", "-e")
 
