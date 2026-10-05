@@ -92,3 +92,15 @@ def test_vibration_encoder_guards():
     with pytest.raises(ValueError):
         C.enc_vibration(1, 4)
     assert C.enc_vibration(7, 0)[-5:] == bytes([7, 0, 0, 0, 0])
+
+
+def test_time_and_timezone_vectors_match_the_ios_twin():
+    """Same instant as RingCodecSY15Tests.timezoneAndClockUseLocalWallClock: 2026-10-04 20:01:55 EDT = 1791158515."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    et = ZoneInfo("America/New_York")
+    d = datetime.fromtimestamp(1791158515, et)
+    assert C.enc_time(d)[-6:].hex() == "1a0a04140137"
+    assert C.enc_timezone(d, platform=2)[-2:].hex() == "f002"
+    # and the ring echoed that very wall clock in the steps header: 0x32556d33 local seconds since 2000
+    assert 0x32556d33 + C.EPOCH_2000 == 1791158515 - 4 * 3600  # "20:01:55 as if UTC" = unix - 4 h (EDT)
