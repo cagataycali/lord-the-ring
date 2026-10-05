@@ -51,6 +51,7 @@ nav:
       - Takeover matrix: tiny/takeover.md
   - Lab:
       - How it was done: reverse-engineering.md
+      - Second ring, RWfit SY15-B: PROTOCOL-SY15.md
       - Hardware: hardware.md
       - FAQ: faq.md
       - Changelog: changelog.md
