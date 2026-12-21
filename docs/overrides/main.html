@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {% set title = page.title if page and page.title else config.site_name %}
+  {% set full_title = config.site_name if title == config.site_name else title ~ " · " ~ config.site_name %}
+  {% set desc = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
+  {% set image = config.site_url.rstrip("/") ~ "/assets/og.png" %}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{ full_title }}" />
+  <meta property="og:description" content="{{ desc }}" />
+  <meta property="og:url" content="{{ page.canonical_url }}" />
+  <meta property="og:image" content="{{ image }}" />
+  {# the repo is private: Material's header stats would 404 twice against api.github.com on every page. Seed its sessionStorage
+     cache with the one fact we can state (the driver version) so it never asks. Key = __md_scope.pathname + ".__source". #}
+  <script>try{var k=new URL("{{ config.extra.scope | d(base_url) }}",location).pathname+".__source";sessionStorage.getItem(k)||sessionStorage.setItem(k,JSON.stringify({version:"v{{ config.extra.version }}"}))}catch(e){}</script>
+  {% if page and page.meta and page.meta.template != "home.html" and page.url.startswith("protocol/") and page.url.count("/") == 1 %}
+  <link rel="preload" as="image" href="{{ base_url }}/assets/landing/ring-black.webp" fetchpriority="high" />
+  {% endif %}
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="lord-the-ring — a $30 AI ring, freed. Three SR116 rings beside the thesis." />
+  <meta property="og:site_name" content="lord-the-ring" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ full_title }}" />
+  <meta name="twitter:description" content="{{ desc }}" />
+  <meta name="twitter:image" content="{{ image }}" />
+  <meta name="theme-color" content="#f3f2ee" />
+  <meta name="color-scheme" content="light dark" />
+  {% if page and page.meta and page.meta.reading_time %}
+  <meta name="reading-time" content="{{ page.meta.reading_time }}" />
+  <meta name="word-count" content="{{ page.meta.word_count }}" />
+  {% endif %}
+  {% if page and page.markdown and "```mermaid" in page.markdown %}
+  {# Material fetches mermaid from unpkg only when window.mermaid is undefined — pre-load it from jsDelivr (unpkg 403s some clients → blank diagram) #}
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" crossorigin="anonymous"></script>
+  <script>
+    /* mermaid's own theme wins over Material's plain `line{}` rule (.actor-line{stroke:#9370DB}) — bind the leftovers to the same tokens */
+    (function () { if (!window.mermaid) return; var init = mermaid.initialize.bind(mermaid)
+      var extra = '.actor-line{stroke:var(--md-mermaid-sequence-actor-line-color)!important;stroke-width:1px!important}'
+        + '.loopLine{stroke:var(--md-mermaid-sequence-loop-border-color)!important;fill:var(--md-mermaid-sequence-loop-bg-color)!important}'
+        + '#sequencenumber,defs circle{fill:var(--md-mermaid-sequence-number-bg-color)!important;stroke:none!important}'
+        + '.labelBox{fill:var(--md-mermaid-sequence-label-bg-color)!important;stroke:var(--md-mermaid-sequence-loop-border-color)!important}'
+        + '.node rect,.node polygon,.node circle{rx:8;ry:8}'
+      mermaid.initialize = function (cfg) { cfg = cfg || {}; cfg.themeCSS = (cfg.themeCSS || '') + extra
+        cfg.flowchart = Object.assign({ useMaxWidth: false, padding: 12, nodeSpacing: 40, rankSpacing: 56 }, cfg.flowchart || {}); cfg.themeVariables = Object.assign({ fontSize: '15px' }, cfg.themeVariables || {}) /* wide LR charts scroll inside their card instead of shrinking to 8 px type */
+        return init(cfg) } })()
+  </script>
+  {% endif %}
+{% endblock %}
+
+{% block footer %}
+  {% if page and page.meta and page.meta.template != "home.html" %}
+  <nav class="family" aria-label="Family of projects and build">
+    <div class="family__inner md-grid">
+      <p class="family__row">
+        <span class="family__eyebrow">a body in the tiny family</span>
+        <a href="https://cagataycali.github.io/scout-the-rover/">scout</a>
+        <a href="https://cagataycali.github.io/sticky-the-reterminal/">sticky</a>
+        <a href="https://cagataycali.github.io/tiny-the-reachy/">reachy</a>
+        <a href="https://cagataycali.github.io/fomo-the-arm/">fomo</a>
+        <a href="https://github.com/cagataycali/q-the-brain">q</a>
+        <a href="https://github.com/cagataycali/raspberry-the-pi">raspberry</a>
+        <b aria-current="true">lord-the-ring</b>
+      </p>
+      <p class="family__row family__row--build">
+        <span class="family__pill"><span class="family__k">driver</span> v{{ config.extra.version }}</span>
+        <span class="family__pill"><span class="family__k">firmware</span> 0x0098</span>
+        <span class="family__pill"><span class="family__k">rings</span> SR116 · JY-Y3</span>
+        <span class="family__pill"><span class="family__k">built</span> {{ build_date_utc.strftime("%Y-%m-%d") }}</span>
+        <a class="family__pill" href="{{ config.repo_url }}/commits/main"><span class="family__k">source</span> main ⇢</a>
+      </p>
+    </div>
+  </nav>
+  {% endif %}
+  {{ super() }}
+{% endblock %}

@@ -1,0 +1,25 @@
+connected True mtu 512
+SVC 0x0001 0000fef5-0000-1000-8000-00805f9b34fb Dialog Semiconductor GmbH
+  CHR 0x0002 5f78df94-798c-46f5-990a-b3eb6a065c88 notify Unknown val=
+    DSC 0x0004 00002902-0000-1000-8000-00805f9b34fb
+  CHR 0x0005 8082caa8-41a6-4021-91c6-56f9b954cc34 read,write Unknown val=
+  CHR 0x0007 724249f0-5ec3-4b5f-8804-42345af08651 read,write Unknown val=
+  CHR 0x0009 6c53db25-47a1-45fe-a022-7c92fb334fd4 read Unknown val=
+  CHR 0x000b 9d84b9a3-000c-49d8-9183-855b673fda31 read,write Unknown val=
+  CHR 0x000d 457871e8-d516-4ca1-9116-57d0b17b9cb2 read,write,write-without-response Unknown val=
+  CHR 0x000f 64b4e8b5-0de5-401b-a21d-acc8db3b913a read Unknown val=
+  CHR 0x0011 42c3dfdd-77be-4d9c-8454-8f875267fb3b read Unknown val=
+  CHR 0x0013 b7de1eea-823d-43bb-a3af-c4903dfce23c read Unknown val=
+SVC 0x0015 000056ff-0000-1000-8000-00805f9b34fb Vendor specific
+  CHR 0x0016 000033f3-0000-1000-8000-00805f9b34fb write,write-without-response Vendor specific val=
+  CHR 0x0018 000033f4-0000-1000-8000-00805f9b34fb notify Vendor specific val=
+    DSC 0x001a 00002902-0000-1000-8000-00805f9b34fb
+SVC 0x001b 0000ff12-0000-1000-8000-00805f9b34fb Vendor specific
+  CHR 0x001c 0000ff15-0000-1000-8000-00805f9b34fb read,write-without-response Vendor specific val=
+  CHR 0x001e 0000ff14-0000-1000-8000-00805f9b34fb notify Vendor specific val=
+    DSC 0x0020 00002902-0000-1000-8000-00805f9b34fb
+SVC 0x002a 0000180f-0000-1000-8000-00805f9b34fb Battery Service
+  CHR 0x002b 00002a19-0000-1000-8000-00805f9b34fb read,notify Battery Level val=64
+    DSC 0x002d 00002902-0000-1000-8000-00805f9b34fb
+SVC 0x002e 0000180a-0000-1000-8000-00805f9b34fb Device Information
+  CHR 0x002f 00002a50-0000-1000-8000-00805f9b34fb read PnP ID val=01ac0520021001

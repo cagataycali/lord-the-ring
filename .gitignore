@@ -1,0 +1,31 @@
+# python — no trailing slash on .venv: a symlinked venv is a file to git
+.venv
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+# docs build
+site/
+# LoraFit APK + decompile (hundreds of MB, vendor property) — cite class · method, never commit the code
+apk/
+docs/raw/
+# private ring data: voice memos, owner health, raw radio captures
+#  - raw btsnoop .log files carry the phone↔ring LE key and every nearby advertiser; commit the decoded .att.jsonl only
+#  - evidence/raw.jsonl and evidence/samples.jsonl are ring-cli's default outputs; curate proof into a named file
+evidence/*.tmp
+evidence/audio.jsonl
+evidence/raw.jsonl
+evidence/samples.jsonl
+captures/*.tmp
+captures/*.log
+captures/.cap.*
+captures/*.opus
+captures/*.wav
+captures/*.mp3
+photos/
+.DS_Store

@@ -1,0 +1,19 @@
+{
+  "_": "Real frames, verbatim from evidence/*.jsonl (our client) and captures/*.att.jsonl (LoraFit HCI capture). No MAC or owner data. Decoded at runtime by ring-codec.js.",
+  "frames": [
+    { "dir": "tx", "hex": "fefc0100010001000700eb74ae6a000000", "src": "evidence/bridge.jsonl" },
+    { "dir": "rx", "hex": "fefc0100010001000700ea0709130b291f", "src": "evidence/bridge.jsonl" },
+    { "dir": "rx", "hex": "fefc4400010001000b000a53523131362d30383844", "src": "evidence/alarms.jsonl" },
+    { "dir": "rx", "hex": "fefc37000100010002000001", "src": "evidence/alarms.jsonl" },
+    { "dir": "tx", "hex": "fefc06000100010002000000", "src": "evidence/attach.jsonl" },
+    { "dir": "rx", "hex": "fefc06000100010002006401", "src": "captures/btsnoop_live_20260919T150509Z.att.jsonl" },
+    { "dir": "rx", "hex": "fefc1d00010001000e002373ae6a00000000000000000000", "src": "evidence/alarms.jsonl" },
+    { "dir": "tx", "hex": "fefc0700010001000000", "src": "evidence/hr.jsonl" },
+    { "dir": "rx", "hex": "fefc0b0001000100070029fa656900005f", "src": "APK self-test vector (docs/protocol/framing.md)" },
+    { "dir": "tx", "hex": "fefc040001000100010001", "src": "evidence/find.jsonl" },
+    { "dir": "rx", "hex": "fefc2f000100010002000000", "src": "captures/btsnoop_lorafit2_20260919T153603Z.att.jsonl" },
+    { "dir": "rx", "hex": "fefc3d000100010002000000", "src": "captures/btsnoop_lorafit2_20260919T153603Z.att.jsonl" },
+    { "dir": "rx", "hex": "fefc2200010001001000036aae6a000000022f6bae6a00000002", "src": "evidence/bridge.jsonl" },
+    { "dir": "rx", "hex": "fefc2d0001000100060080d0ad6a0000", "src": "evidence/bridge.jsonl" }
+  ]
+}
